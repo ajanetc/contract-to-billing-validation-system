@@ -229,6 +229,7 @@ class ExtractedDocument(BaseModel):
     references_document: Optional[Evidenced[str]] = None
     effective_date: Evidenced[date]
     service_start_date: Optional[Evidenced[date]] = None
+    relative_service_start_days: Optional[Evidenced[int]] = None
     term_end_date: Optional[Evidenced[date]] = None
     billing_frequency: Optional[Evidenced[BillingFrequency]] = None
     currency: Evidenced[Literal["USD", "EUR"]]
@@ -238,6 +239,32 @@ class ExtractedDocument(BaseModel):
 
     def to_contract_document(self) -> ContractDocument:
         """Drop evidence and validate as a ContractDocument (raises if inconsistent)."""
+
+        document_type = self.document_type.value
+
+        if document_type in (DocumentType.ORDER_FORM, DocumentType.RENEWAL):
+            missing = [
+                item.sku.value
+                for item in self.line_items
+                if item.discount_percent is None
+            ]
+            if missing:
+                raise ValueError(
+                    "Cannot convert: discount is unknown for SKU(s): "
+                    + ", ".join(missing)
+                )
+
+        if document_type == DocumentType.AMENDMENT:
+            if any(
+                item.discount_percent is not None
+                or item.discount_months is not None
+                for item in self.line_items
+            ):
+                raise ValueError(
+                    "Amendment discount changes require separate handling."
+                )
+
+
         v = lambda e: None if e is None else e.value  # noqa: E731
         return ContractDocument(
             document_type=self.document_type.value,
