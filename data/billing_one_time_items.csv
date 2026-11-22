@@ -1,0 +1,32 @@
+item_id,family_id,kind,amount,charge_date,description,currency
+T0001,F002,fee,1500.00,2025-08-01,Onboarding fee,USD
+T0002,F002,credit,1200.00,2026-03-19,Service credit,USD
+T0003,F003,credit,250.00,2026-04-30,Service credit,USD
+T0004,F004,fee,750.00,2025-07-16,Onboarding fee,USD
+T0005,F006,fee,2500.00,2025-09-01,Tarifa de implementación,EUR
+T0006,F008,fee,1500.00,2025-09-01,Onboarding fee,USD
+T0008,F009,fee,5000.00,2026-02-01,Onboarding fee,USD
+T0009,F009,credit,500.00,2026-02-01,Migration credit,USD
+T0011,F012,fee,1500.00,2025-04-15,Tarifa de implementación,EUR
+T0012,F016,fee,5000.00,2025-06-04,Onboarding fee,USD
+T0014,F016,credit,1200.00,2026-03-10,Service credit,USD
+T0015,F019,credit,500.00,2025-05-04,Migration credit,USD
+T0016,F020,fee,5000.00,2025-03-29,Onboarding fee,USD
+T0017,F022,credit,1000.00,2025-04-15,Crédito de migración,EUR
+T0018,F023,fee,5000.00,2025-08-15,Tarifa de implementación,EUR
+T0019,F024,fee,750.00,2025-11-15,Onboarding fee,USD
+T0020,F025,fee,2500.00,2025-02-15,Onboarding fee,USD
+T0021,F027,fee,1500.00,2026-03-31,Onboarding fee,USD
+T0022,F027,credit,1000.00,2026-03-31,Migration credit,USD
+T0023,F030,credit,500.00,2025-02-01,Migration credit,USD
+T0024,F032,fee,750.00,2025-06-01,Onboarding fee,USD
+T0025,F032,credit,500.00,2025-06-01,Migration credit,USD
+T0026,F033,fee,5000.00,2025-07-15,Onboarding fee,USD
+T0027,F033,credit,2500.00,2025-07-15,Migration credit,USD
+T0029,F034,fee,1500.00,2025-09-15,Tarifa de implementación,EUR
+T0030,F037,credit,2500.00,2026-04-04,Migration credit,USD
+T0031,F039,fee,2500.00,2026-01-31,Tarifa de implementación,EUR
+T0032,F040,credit,2500.00,2026-01-01,Migration credit,USD
+T0033,F042,fee,750.00,2025-05-01,Onboarding fee,USD
+T0034,F045,fee,750.00,2025-07-15,Onboarding fee,USD
+T0035,F047,credit,500.00,2026-04-14,Migration credit,USD

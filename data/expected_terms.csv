@@ -1,0 +1,181 @@
+family_id,customer_name,sku,description,quantity,unit_price,discount_percent,discount_end_date,start_date,end_date,billing_frequency,currency,source_document,previous_quantity,previous_unit_price
+F001,Northwind Foods Co.,SEAT-PRO,Professional User Seat,35,62.50,0,,2025-04-15,2026-06-27,monthly,USD,OF-2025-0001,,
+F001,Northwind Foods Co.,SEAT-PRO,Professional User Seat,45,62.50,0,,2026-06-28,2027-04-14,monthly,USD,AMD-0001-01,35,62.50
+F001,Northwind Foods Co.,SEAT-PRO,Professional User Seat,45,66.88,0,,2027-04-15,2028-04-14,monthly,USD,RNW-0001-01,,
+F002,Meridian Health Partners LLC,PLT-CORE,Platform Subscription - Core,1,1650.00,5,2026-07-31,2025-08-01,2025-10-31,monthly,USD,OF-2025-0002,,
+F002,Meridian Health Partners LLC,PLT-CORE,Platform Subscription - Core,1,1485.00,5,2026-07-31,2025-11-01,2026-03-18,monthly,USD,AMD-0002-01,1,1650.00
+F002,Meridian Health Partners LLC,PLT-CORE,Platform Subscription - Core,2,1485.00,5,2026-07-31,2026-03-19,2026-07-31,monthly,USD,AMD-0002-02,1,1485.00
+F003,Starling Foods Co.,API-10K,"API Access - 10,000 calls per month",5,456.00,0,,2025-12-01,2026-04-29,annual,USD,OF-2025-0003,,
+F003,Starling Foods Co.,API-10K,"API Access - 10,000 calls per month",5,410.40,0,,2026-04-30,2026-11-30,annual,USD,AMD-0003-01,5,456.00
+F003,Starling Foods Co.,SEAT-STD,Standard User Seat,230,35.00,0,,2025-12-01,2026-11-30,annual,USD,OF-2025-0003,,
+F004,Zephyr Manufacturing Inc.,API-10K,"API Access - 10,000 calls per month",5,480.00,25,2026-07-15,2025-07-16,2027-07-15,monthly,USD,OF-2025-0004,,
+F004,Zephyr Manufacturing Inc.,PLT-CORE,Platform Subscription - Core,1,1650.00,10,2025-10-15,2025-07-16,2027-02-28,monthly,USD,OF-2025-0004,,
+F004,Zephyr Manufacturing Inc.,PLT-CORE,Platform Subscription - Core,1,1567.50,10,2025-10-15,2027-03-01,2027-07-15,monthly,USD,AMD-0004-02,1,1650.00
+F004,Zephyr Manufacturing Inc.,SSO-ADD,Single Sign-On Add-on,1,213.75,0,,2025-07-16,2026-10-31,monthly,USD,OF-2025-0004,,
+F004,Zephyr Manufacturing Inc.,SSO-ADD,Single Sign-On Add-on,2,213.75,0,,2026-11-01,2027-07-15,monthly,USD,AMD-0004-01,1,213.75
+F005,Consultoría Ebro S.A.,PLT-ENT,Suscripción a la Plataforma - Enterprise,1,3990.00,25,2026-07-14,2025-07-15,2027-07-14,quarterly,EUR,OF-2025-0005,,
+F005,Consultoría Ebro S.A.,PLT-ENT,Suscripción a la Plataforma - Enterprise,1,4109.70,0,,2027-07-15,2028-07-14,quarterly,EUR,RNW-0005-01,,
+F005,Consultoría Ebro S.A.,SSO-ADD,Complemento de Inicio de Sesión Único,1,225.00,0,,2025-12-01,2027-07-14,quarterly,EUR,AMD-0005-01,,
+F005,Consultoría Ebro S.A.,SSO-ADD,Complemento de Inicio de Sesión Único,1,231.75,0,,2027-07-15,2028-07-14,quarterly,EUR,RNW-0005-01,,
+F006,Servicios Andalucía S.L.,API-10K,Acceso API - 10.000 llamadas al mes,1,456.00,0,,2025-09-01,2026-08-31,quarterly,EUR,OF-2025-0006,,
+F006,Servicios Andalucía S.L.,PLT-ENT,Suscripción a la Plataforma - Enterprise,1,4200.00,0,,2025-09-01,2026-01-30,quarterly,EUR,OF-2025-0006,,
+F006,Servicios Andalucía S.L.,PLT-ENT,Suscripción a la Plataforma - Enterprise,2,4200.00,0,,2026-01-31,2026-08-31,quarterly,EUR,AMD-0006-01,1,4200.00
+F006,Servicios Andalucía S.L.,SEAT-STD,Licencia de Usuario Estándar,150,38.50,0,,2025-09-01,2026-03-31,quarterly,EUR,OF-2025-0006,,
+F006,Servicios Andalucía S.L.,SEAT-STD,Licencia de Usuario Estándar,105,38.50,0,,2026-04-01,2026-08-31,quarterly,EUR,AMD-0006-02,150,38.50
+F007,Ravenwood Analytics Corp.,API-10K,"API Access - 10,000 calls per month",5,528.00,0,,2025-10-31,2026-10-30,monthly,USD,OF-2025-0007,,
+F007,Ravenwood Analytics Corp.,SSO-ADD,Single Sign-On Add-on,1,202.50,0,,2025-10-31,2026-10-30,monthly,USD,OF-2025-0007,,
+F007,Ravenwood Analytics Corp.,SUP-PREM,Premium Support,1,825.00,0,,2026-08-01,2026-10-30,monthly,USD,AMD-0007-01,,
+F008,Sagebrush Energy Services LLC,PLT-ENT,Platform Subscription - Enterprise,1,4200.00,0,,2025-09-01,2026-08-31,quarterly,USD,OF-2025-0008,,
+F008,Sagebrush Energy Services LLC,PLT-ENT,Platform Subscription - Enterprise,1,4410.00,0,,2026-09-01,2027-08-31,annual,USD,RNW-0008-01,,
+F008,Sagebrush Energy Services LLC,SUP-PREM,Premium Support,1,750.00,0,,2025-09-01,2026-08-31,quarterly,USD,OF-2025-0008,,
+F008,Sagebrush Energy Services LLC,SUP-PREM,Premium Support,1,787.50,0,,2026-09-01,2027-08-31,annual,USD,RNW-0008-01,,
+F009,Orchard Foods Co.,SSO-ADD,Single Sign-On Add-on,1,202.50,0,,2026-02-01,2026-03-31,monthly,USD,OF-2026-0009,,
+F009,Orchard Foods Co.,SSO-ADD,Single Sign-On Add-on,3,202.50,0,,2026-04-01,2027-01-31,monthly,USD,AMD-0009-01,1,202.50
+F010,Larkspur Health Partners LLC,API-10K,"API Access - 10,000 calls per month",5,432.00,0,,2026-08-01,2027-01-14,monthly,USD,AMD-0010-01,,
+F010,Larkspur Health Partners LLC,PLT-CORE,Platform Subscription - Core,1,1350.00,0,,2026-04-28,2026-07-31,monthly,USD,OF-2026-0010,,
+F010,Larkspur Health Partners LLC,PLT-CORE,Platform Subscription - Core,1,1417.50,0,,2026-08-01,2027-01-14,monthly,USD,AMD-0010-01,1,1350.00
+F010,Larkspur Health Partners LLC,SEAT-STD,Standard User Seat,175,31.50,0,,2026-04-28,2027-01-14,monthly,USD,OF-2026-0010,,
+F011,Trailhead Retail Holdings Inc.,API-10K,"API Access - 10,000 calls per month",5,456.00,0,,2025-05-01,2027-04-30,annual,USD,OF-2025-0011,,
+F011,Trailhead Retail Holdings Inc.,SEAT-PRO,Professional User Seat,80,56.25,0,,2025-05-01,2026-08-17,annual,USD,OF-2025-0011,,
+F011,Trailhead Retail Holdings Inc.,SEAT-PRO,Professional User Seat,80,50.63,0,,2026-08-18,2027-04-30,annual,USD,AMD-0011-01,80,56.25
+F012,Industrias Duero S.L.,SSO-ADD,Complemento de Inicio de Sesión Único,1,213.75,0,,2025-04-15,2026-02-04,annual,EUR,OF-2025-0012,,
+F012,Industrias Duero S.L.,SSO-ADD,Complemento de Inicio de Sesión Único,2,213.75,0,,2026-02-05,2027-04-14,annual,EUR,AMD-0012-01,1,213.75
+F012,Industrias Duero S.L.,SUP-PREM,Soporte Premium,1,750.00,0,,2025-04-15,2027-04-14,annual,EUR,OF-2025-0012,,
+F013,Vantage Health Partners LLC,PLT-ENT,Platform Subscription - Enterprise,1,4620.00,0,,2025-07-15,2025-12-31,monthly,USD,OF-2025-0013,,
+F013,Vantage Health Partners LLC,PLT-ENT,Platform Subscription - Enterprise,3,4620.00,0,,2026-01-01,2026-03-30,monthly,USD,AMD-0013-01,1,4620.00
+F013,Vantage Health Partners LLC,SUP-PREM,Premium Support,1,712.50,0,,2025-07-15,2026-03-30,monthly,USD,OF-2025-0013,,
+F014,Starling Manufacturing Inc.,ANL-ADD,Analytics Add-on,35,20.63,0,,2025-05-01,2026-01-04,quarterly,USD,OF-2025-0014,,
+F014,Starling Manufacturing Inc.,PLT-CORE,Platform Subscription - Core,1,1350.00,0,,2025-05-01,2026-01-04,quarterly,USD,OF-2025-0014,,
+F015,Oakmont Foods Co.,ANL-ADD,Analytics Add-on,15,18.75,0,,2027-11-25,2028-03-08,monthly,USD,AMD-0015-01,,
+F015,Oakmont Foods Co.,ANL-ADD,Analytics Add-on,15,19.69,0,,2028-03-09,2029-03-08,monthly,USD,RNW-0015-01,,
+F015,Oakmont Foods Co.,PLT-ENT,Platform Subscription - Enterprise,1,3780.00,20,2028-03-08,2026-03-09,2028-03-08,monthly,USD,OF-2026-0015,,
+F015,Oakmont Foods Co.,PLT-ENT,Platform Subscription - Enterprise,1,3969.00,0,,2028-03-09,2029-03-08,monthly,USD,RNW-0015-01,,
+F015,Oakmont Foods Co.,SUP-PREM,Premium Support,1,750.00,25,2028-03-08,2026-03-09,2028-03-08,monthly,USD,OF-2026-0015,,
+F015,Oakmont Foods Co.,SUP-PREM,Premium Support,1,787.50,0,,2028-03-09,2029-03-08,monthly,USD,RNW-0015-01,,
+F016,Redstone Health Partners LLC,PLT-ENT,Platform Subscription - Enterprise,1,4200.00,20,2025-09-03,2025-06-04,2026-03-09,monthly,USD,OF-2025-0016,,
+F016,Redstone Health Partners LLC,PLT-ENT,Platform Subscription - Enterprise,2,4200.00,20,2025-09-03,2026-03-10,2026-06-03,monthly,USD,AMD-0016-01,1,4200.00
+F016,Redstone Health Partners LLC,PLT-ENT,Platform Subscription - Enterprise,2,4494.00,0,,2026-06-04,2027-06-03,annual,USD,RNW-0016-01,,
+F016,Redstone Health Partners LLC,SSO-ADD,Single Sign-On Add-on,1,225.00,0,,2026-03-10,2026-06-03,monthly,USD,AMD-0016-01,,
+F016,Redstone Health Partners LLC,SSO-ADD,Single Sign-On Add-on,1,240.75,0,,2026-06-04,2027-06-03,annual,USD,RNW-0016-01,,
+F017,Evergreen Hospitality Group LLC,SUP-PREM,Premium Support,1,675.00,10,2025-11-05,2025-08-06,2027-08-05,quarterly,USD,OF-2025-0017,,
+F017,Evergreen Hospitality Group LLC,SUP-PREM,Premium Support,1,675.00,0,,2027-08-06,2028-08-05,monthly,USD,RNW-0017-01,,
+F018,Hostelería Mar Azul S.L.,SEAT-STD,Licencia de Usuario Estándar,145,33.25,0,,2026-01-15,2028-01-14,monthly,EUR,OF-2026-0018,,
+F018,Hostelería Mar Azul S.L.,SEAT-STD,Licencia de Usuario Estándar,145,33.25,0,,2028-01-15,2029-01-14,monthly,EUR,RNW-0018-01,,
+F018,Hostelería Mar Azul S.L.,SSO-ADD,Complemento de Inicio de Sesión Único,1,225.00,0,,2026-01-15,2028-01-14,monthly,EUR,OF-2026-0018,,
+F018,Hostelería Mar Azul S.L.,SSO-ADD,Complemento de Inicio de Sesión Único,1,225.00,0,,2028-01-15,2029-01-14,monthly,EUR,RNW-0018-01,,
+F019,Westbrook Manufacturing Inc.,API-10K,"API Access - 10,000 calls per month",1,480.00,0,,2025-05-04,2025-07-12,annual,USD,OF-2025-0019,,
+F019,Westbrook Manufacturing Inc.,API-10K,"API Access - 10,000 calls per month",2,480.00,0,,2025-07-13,2025-10-15,annual,USD,AMD-0019-01,1,480.00
+F019,Westbrook Manufacturing Inc.,API-10K,"API Access - 10,000 calls per month",7,480.00,0,,2025-10-16,2026-02-15,annual,USD,AMD-0019-02,2,480.00
+F019,Westbrook Manufacturing Inc.,PLT-CORE,Platform Subscription - Core,1,1350.00,0,,2025-05-04,2025-10-15,annual,USD,OF-2025-0019,,
+F019,Westbrook Manufacturing Inc.,PLT-CORE,Platform Subscription - Core,1,1215.00,0,,2025-10-16,2026-02-15,annual,USD,AMD-0019-02,1,1350.00
+F019,Westbrook Manufacturing Inc.,SEAT-PRO,Professional User Seat,90,68.75,0,,2025-05-04,2026-02-15,annual,USD,OF-2025-0019,,
+F020,Silverline Property Management Co.,SUP-PREM,Premium Support,1,750.00,0,,2025-03-29,2027-03-28,monthly,USD,OF-2025-0020,,
+F020,Silverline Property Management Co.,SUP-PREM,Premium Support,1,750.00,0,,2027-03-29,2028-03-28,monthly,USD,RNW-0020-01,,
+F021,Riverbend Hospitality Group LLC,PLT-CORE,Platform Subscription - Core,1,1500.00,5,2025-10-08,2025-04-09,2026-12-30,quarterly,USD,OF-2025-0021,,
+F021,Riverbend Hospitality Group LLC,SEAT-PRO,Professional User Seat,105,62.50,10,2025-07-08,2025-04-09,2026-12-30,quarterly,USD,OF-2025-0021,,
+F021,Riverbend Hospitality Group LLC,SUP-PREM,Premium Support,1,825.00,5,2028-04-08,2025-04-09,2026-12-30,quarterly,USD,OF-2025-0021,,
+F022,Tecnologías Iberia S.L.,ANL-ADD,Complemento de Analítica,175,20.63,0,,2025-04-15,2025-09-30,quarterly,EUR,OF-2025-0022,,
+F022,Tecnologías Iberia S.L.,ANL-ADD,Complemento de Analítica,175,19.60,0,,2025-10-01,2026-01-29,quarterly,EUR,AMD-0022-01,175,20.63
+F022,Tecnologías Iberia S.L.,SUP-PREM,Soporte Premium,1,750.00,20,2026-04-14,2025-04-15,2025-09-30,quarterly,EUR,OF-2025-0022,,
+F022,Tecnologías Iberia S.L.,SUP-PREM,Soporte Premium,2,750.00,20,2026-04-14,2025-10-01,2025-11-30,quarterly,EUR,AMD-0022-01,1,750.00
+F022,Tecnologías Iberia S.L.,SUP-PREM,Soporte Premium,7,750.00,20,2026-04-14,2025-12-01,2026-01-29,quarterly,EUR,AMD-0022-02,2,750.00
+F023,Restauración Tajo S.A.,SSO-ADD,Complemento de Inicio de Sesión Único,1,202.50,0,,2025-08-15,2025-12-31,monthly,EUR,OF-2025-0023,,
+F023,Restauración Tajo S.A.,SSO-ADD,Complemento de Inicio de Sesión Único,3,202.50,0,,2026-01-01,2026-08-14,monthly,EUR,AMD-0023-01,1,202.50
+F023,Restauración Tajo S.A.,SSO-ADD,Complemento de Inicio de Sesión Único,3,208.58,20,2026-11-14,2026-08-15,2027-08-14,quarterly,EUR,RNW-0023-01,,
+F024,Oakmont Property Management Co.,PLT-ENT,Platform Subscription - Enterprise,1,3780.00,20,2026-02-14,2025-11-15,2026-11-14,monthly,USD,OF-2025-0024,,
+F024,Oakmont Property Management Co.,PLT-ENT,Platform Subscription - Enterprise,1,4044.60,0,,2026-11-15,2027-11-14,monthly,USD,RNW-0024-01,,
+F025,Foxglove Analytics Corp.,ANL-ADD,Analytics Add-on,150,18.75,0,,2025-02-15,2025-06-18,annual,USD,OF-2025-0025,,
+F025,Foxglove Analytics Corp.,ANL-ADD,Analytics Add-on,195,18.75,0,,2025-06-19,2026-02-14,annual,USD,AMD-0025-01,150,18.75
+F026,Starling Property Management Co.,ANL-ADD,Analytics Add-on,85,17.81,0,,2025-05-01,2026-11-13,monthly,USD,OF-2025-0026,,
+F026,Starling Property Management Co.,API-10K,"API Access - 10,000 calls per month",1,456.00,0,,2025-05-01,2026-06-20,monthly,USD,OF-2025-0026,,
+F026,Starling Property Management Co.,API-10K,"API Access - 10,000 calls per month",2,456.00,0,,2026-06-21,2026-11-13,monthly,USD,AMD-0026-01,1,456.00
+F026,Starling Property Management Co.,PLT-ENT,Platform Subscription - Enterprise,1,4620.00,0,,2025-05-01,2026-06-20,monthly,USD,OF-2025-0026,,
+F026,Starling Property Management Co.,PLT-ENT,Platform Subscription - Enterprise,2,4620.00,0,,2026-06-21,2026-11-13,monthly,USD,AMD-0026-01,1,4620.00
+F027,Evergreen Analytics Corp.,PLT-ENT,Platform Subscription - Enterprise,1,4200.00,0,,2026-07-01,2027-03-30,quarterly,USD,AMD-0027-01,,
+F027,Evergreen Analytics Corp.,PLT-ENT,Platform Subscription - Enterprise,1,4326.00,0,,2027-03-31,2028-03-30,quarterly,USD,RNW-0027-01,,
+F027,Evergreen Analytics Corp.,SSO-ADD,Single Sign-On Add-on,1,202.50,0,,2026-03-31,2026-06-30,quarterly,USD,OF-2026-0027,,
+F027,Evergreen Analytics Corp.,SSO-ADD,Single Sign-On Add-on,3,202.50,0,,2026-07-01,2027-03-30,quarterly,USD,AMD-0027-01,1,202.50
+F027,Evergreen Analytics Corp.,SSO-ADD,Single Sign-On Add-on,3,208.58,0,,2027-03-31,2028-03-30,quarterly,USD,RNW-0027-01,,
+F028,Cedar Ridge Retail Holdings Inc.,API-10K,"API Access - 10,000 calls per month",5,480.00,20,2025-12-31,2025-10-01,2027-09-30,monthly,USD,OF-2025-0028,,
+F028,Cedar Ridge Retail Holdings Inc.,API-10K,"API Access - 10,000 calls per month",5,513.60,0,,2027-10-01,2028-09-30,monthly,USD,RNW-0028-01,,
+F028,Cedar Ridge Retail Holdings Inc.,SEAT-PRO,Professional User Seat,75,59.38,0,,2025-10-01,2027-09-30,monthly,USD,OF-2025-0028,,
+F028,Cedar Ridge Retail Holdings Inc.,SEAT-PRO,Professional User Seat,75,63.54,0,,2027-10-01,2028-09-30,monthly,USD,RNW-0028-01,,
+F029,Summit Lane Health Partners LLC,PLT-ENT,Platform Subscription - Enterprise,1,4200.00,0,,2025-12-01,2027-08-26,monthly,USD,OF-2025-0029,,
+F029,Summit Lane Health Partners LLC,PLT-ENT,Platform Subscription - Enterprise,2,4200.00,0,,2027-08-27,2027-11-30,monthly,USD,AMD-0029-01,1,4200.00
+F029,Summit Lane Health Partners LLC,SSO-ADD,Single Sign-On Add-on,1,225.00,0,,2025-12-01,2027-11-30,monthly,USD,OF-2025-0029,,
+F030,Lakeshore Hospitality Group LLC,SEAT-PRO,Professional User Seat,80,59.38,20,2025-04-30,2025-02-01,2027-01-31,quarterly,USD,OF-2025-0030,,
+F030,Lakeshore Hospitality Group LLC,SEAT-PRO,Professional User Seat,80,63.54,25,2027-07-31,2027-02-01,2028-01-31,quarterly,USD,RNW-0030-01,,
+F030,Lakeshore Hospitality Group LLC,SSO-ADD,Single Sign-On Add-on,1,225.00,20,2027-01-31,2025-02-01,2025-10-31,quarterly,USD,OF-2025-0030,,
+F030,Lakeshore Hospitality Group LLC,SSO-ADD,Single Sign-On Add-on,3,225.00,20,2027-01-31,2025-11-01,2027-01-31,quarterly,USD,AMD-0030-01,1,225.00
+F030,Lakeshore Hospitality Group LLC,SSO-ADD,Single Sign-On Add-on,3,240.75,10,2027-07-31,2027-02-01,2028-01-31,quarterly,USD,RNW-0030-01,,
+F031,Orchard Manufacturing Inc.,API-10K,"API Access - 10,000 calls per month",5,432.00,0,,2026-12-09,2028-03-31,quarterly,USD,AMD-0031-01,,
+F031,Orchard Manufacturing Inc.,PLT-ENT,Platform Subscription - Enterprise,1,4620.00,0,,2026-04-01,2028-03-31,quarterly,USD,OF-2026-0031,,
+F031,Orchard Manufacturing Inc.,SEAT-STD,Standard User Seat,125,35.00,0,,2026-04-01,2026-12-08,quarterly,USD,OF-2026-0031,,
+F031,Orchard Manufacturing Inc.,SEAT-STD,Standard User Seat,125,36.75,0,,2026-12-09,2028-03-31,quarterly,USD,AMD-0031-01,125,35.00
+F032,Copperfield Energy Services LLC,API-10K,"API Access - 10,000 calls per month",5,432.00,0,,2025-06-01,2026-11-30,annual,USD,OF-2025-0032,,
+F032,Copperfield Energy Services LLC,API-10K,"API Access - 10,000 calls per month",5,410.40,0,,2026-12-01,2027-03-26,annual,USD,AMD-0032-01,5,432.00
+F032,Copperfield Energy Services LLC,SEAT-PRO,Professional User Seat,110,56.25,0,,2025-06-01,2027-03-26,annual,USD,OF-2025-0032,,
+F032,Copperfield Energy Services LLC,SSO-ADD,Single Sign-On Add-on,1,247.50,0,,2025-06-01,2027-03-26,annual,USD,OF-2025-0032,,
+F033,Westbrook Analytics Corp.,PLT-ENT,Platform Subscription - Enterprise,1,3780.00,0,,2025-07-15,2028-07-14,quarterly,USD,OF-2025-0033,,
+F033,Westbrook Analytics Corp.,SEAT-PRO,Professional User Seat,80,62.50,0,,2025-07-15,2026-10-31,quarterly,USD,OF-2025-0033,,
+F033,Westbrook Analytics Corp.,SEAT-PRO,Professional User Seat,80,65.63,0,,2026-11-01,2027-04-30,quarterly,USD,AMD-0033-01,80,62.50
+F033,Westbrook Analytics Corp.,SEAT-PRO,Professional User Seat,80,62.35,0,,2027-05-01,2028-07-14,quarterly,USD,AMD-0033-02,80,65.63
+F033,Westbrook Analytics Corp.,SSO-ADD,Single Sign-On Add-on,1,213.75,0,,2025-07-15,2028-07-14,quarterly,USD,OF-2025-0033,,
+F034,Industrias Duero S.A.,API-10K,Acceso API - 10.000 llamadas al mes,1,480.00,10,2027-09-14,2025-09-15,2027-09-14,monthly,EUR,OF-2025-0034,,
+F034,Industrias Duero S.A.,API-10K,Acceso API - 10.000 llamadas al mes,1,513.60,0,,2027-09-15,2028-09-14,monthly,EUR,RNW-0034-01,,
+F034,Industrias Duero S.A.,PLT-CORE,Suscripción a la Plataforma - Core,1,1425.00,25,2025-12-14,2025-09-15,2027-09-14,monthly,EUR,OF-2025-0034,,
+F034,Industrias Duero S.A.,PLT-CORE,Suscripción a la Plataforma - Core,1,1524.75,0,,2027-09-15,2028-09-14,monthly,EUR,RNW-0034-01,,
+F035,Kestrel Foods Co.,SSO-ADD,Single Sign-On Add-on,1,202.50,5,2026-09-14,2026-03-15,2028-02-29,quarterly,USD,OF-2026-0035,,
+F035,Kestrel Foods Co.,SSO-ADD,Single Sign-On Add-on,3,202.50,5,2026-09-14,2028-03-01,2029-03-14,quarterly,USD,AMD-0035-01,1,202.50
+F036,Nimbus Retail Holdings Inc.,ANL-ADD,Analytics Add-on,65,16.88,0,,2025-12-01,2026-02-11,monthly,USD,OF-2025-0036,,
+F037,Trailhead Health Partners LLC,ANL-ADD,Analytics Add-on,150,17.81,0,,2026-04-04,2028-04-03,quarterly,USD,OF-2026-0037,,
+F037,Trailhead Health Partners LLC,ANL-ADD,Analytics Add-on,150,19.06,0,,2028-04-04,2029-04-03,quarterly,USD,RNW-0037-01,,
+F037,Trailhead Health Partners LLC,API-10K,"API Access - 10,000 calls per month",5,480.00,0,,2026-04-04,2026-11-30,quarterly,USD,OF-2026-0037,,
+F037,Trailhead Health Partners LLC,API-10K,"API Access - 10,000 calls per month",10,480.00,0,,2026-12-01,2028-04-03,quarterly,USD,AMD-0037-02,5,480.00
+F037,Trailhead Health Partners LLC,API-10K,"API Access - 10,000 calls per month",10,513.60,0,,2028-04-04,2029-04-03,quarterly,USD,RNW-0037-01,,
+F037,Trailhead Health Partners LLC,SEAT-STD,Standard User Seat,240,33.25,0,,2026-07-01,2028-04-03,quarterly,USD,AMD-0037-01,,
+F037,Trailhead Health Partners LLC,SEAT-STD,Standard User Seat,240,35.58,0,,2028-04-04,2029-04-03,quarterly,USD,RNW-0037-01,,
+F037,Trailhead Health Partners LLC,SUP-PREM,Premium Support,1,712.50,0,,2026-04-04,2028-04-03,quarterly,USD,OF-2026-0037,,
+F037,Trailhead Health Partners LLC,SUP-PREM,Premium Support,1,762.38,0,,2028-04-04,2029-04-03,quarterly,USD,RNW-0037-01,,
+F038,Birchwood Foods Co.,API-10K,"API Access - 10,000 calls per month",1,528.00,0,,2026-04-14,2029-04-13,quarterly,USD,OF-2026-0038,,
+F038,Birchwood Foods Co.,PLT-ENT,Platform Subscription - Enterprise,1,4620.00,0,,2026-04-14,2029-04-13,quarterly,USD,OF-2026-0038,,
+F038,Birchwood Foods Co.,SEAT-STD,Standard User Seat,15,35.00,0,,2026-04-14,2029-04-13,quarterly,USD,OF-2026-0038,,
+F038,Birchwood Foods Co.,SSO-ADD,Single Sign-On Add-on,1,225.00,0,,2027-06-01,2029-04-13,quarterly,USD,AMD-0038-01,,
+F039,Hoteles Costa Brava S.L.,PLT-CORE,Suscripción a la Plataforma - Core,1,1425.00,20,2026-04-29,2026-01-31,2026-09-08,monthly,EUR,OF-2026-0039,,
+F039,Hoteles Costa Brava S.L.,SEAT-STD,Licencia de Usuario Estándar,195,35.00,10,2027-01-30,2026-01-31,2026-03-31,monthly,EUR,OF-2026-0039,,
+F039,Hoteles Costa Brava S.L.,SEAT-STD,Licencia de Usuario Estándar,135,35.00,10,2027-01-30,2026-04-01,2026-09-08,monthly,EUR,AMD-0039-01,195,35.00
+F039,Hoteles Costa Brava S.L.,SSO-ADD,Complemento de Inicio de Sesión Único,1,213.75,0,,2026-01-31,2026-09-08,monthly,EUR,OF-2026-0039,,
+F040,Birchwood Manufacturing Inc.,SEAT-PRO,Professional User Seat,55,68.75,0,,2026-01-01,2027-10-31,annual,USD,OF-2026-0040,,
+F040,Birchwood Manufacturing Inc.,SEAT-PRO,Professional User Seat,55,65.31,0,,2027-11-01,2027-12-31,annual,USD,AMD-0040-02,55,68.75
+F040,Birchwood Manufacturing Inc.,SEAT-PRO,Professional User Seat,55,69.88,0,,2028-01-01,2028-12-31,annual,USD,RNW-0040-01,,
+F040,Birchwood Manufacturing Inc.,SEAT-STD,Standard User Seat,190,35.00,0,,2026-01-01,2027-08-31,annual,USD,OF-2026-0040,,
+F040,Birchwood Manufacturing Inc.,SEAT-STD,Standard User Seat,190,33.25,0,,2027-09-01,2027-12-31,annual,USD,AMD-0040-01,190,35.00
+F040,Birchwood Manufacturing Inc.,SEAT-STD,Standard User Seat,190,35.58,0,,2028-01-01,2028-12-31,annual,USD,RNW-0040-01,,
+F040,Birchwood Manufacturing Inc.,SSO-ADD,Single Sign-On Add-on,1,225.00,0,,2026-01-01,2027-12-31,annual,USD,OF-2026-0040,,
+F040,Birchwood Manufacturing Inc.,SSO-ADD,Single Sign-On Add-on,1,240.75,0,,2028-01-01,2028-12-31,annual,USD,RNW-0040-01,,
+F041,Evergreen Learning Systems Inc.,ANL-ADD,Analytics Add-on,100,16.88,0,,2026-04-01,2027-03-31,quarterly,USD,OF-2026-0041,,
+F041,Evergreen Learning Systems Inc.,SEAT-STD,Standard User Seat,145,35.00,5,2026-09-30,2026-04-01,2027-03-31,quarterly,USD,OF-2026-0041,,
+F041,Evergreen Learning Systems Inc.,SUP-PREM,Premium Support,1,750.00,0,,2026-04-01,2027-03-31,quarterly,USD,OF-2026-0041,,
+F042,Northwind Manufacturing Inc.,PLT-CORE,Platform Subscription - Core,1,1350.00,0,,2025-05-01,2026-04-30,quarterly,USD,OF-2025-0042,,
+F042,Northwind Manufacturing Inc.,PLT-CORE,Platform Subscription - Core,1,1350.00,25,2026-07-31,2026-05-01,2027-04-30,quarterly,USD,RNW-0042-01,,
+F042,Northwind Manufacturing Inc.,SEAT-PRO,Professional User Seat,40,62.50,0,,2025-05-01,2026-04-30,quarterly,USD,OF-2025-0042,,
+F042,Northwind Manufacturing Inc.,SEAT-PRO,Professional User Seat,40,62.50,5,2026-10-31,2026-05-01,2027-04-30,quarterly,USD,RNW-0042-01,,
+F042,Northwind Manufacturing Inc.,SEAT-STD,Standard User Seat,25,35.00,0,,2025-05-01,2026-04-30,quarterly,USD,OF-2025-0042,,
+F042,Northwind Manufacturing Inc.,SEAT-STD,Standard User Seat,25,35.00,20,2026-10-31,2026-05-01,2027-04-30,quarterly,USD,RNW-0042-01,,
+F043,Silverline Manufacturing Inc.,ANL-ADD,Analytics Add-on,185,16.88,0,,2025-11-15,2026-01-31,monthly,USD,OF-2025-0043,,
+F043,Silverline Manufacturing Inc.,ANL-ADD,Analytics Add-on,130,16.88,0,,2026-02-01,2026-07-29,monthly,USD,AMD-0043-01,185,16.88
+F043,Silverline Manufacturing Inc.,ANL-ADD,Analytics Add-on,170,16.88,0,,2026-07-30,2026-10-10,monthly,USD,AMD-0043-02,130,16.88
+F044,Copperfield Hospitality Group LLC,SEAT-STD,Standard User Seat,205,31.50,20,2026-01-29,2025-10-30,2026-04-30,monthly,USD,OF-2025-0044,,
+F044,Copperfield Hospitality Group LLC,SEAT-STD,Standard User Seat,145,31.50,20,2026-01-29,2026-05-01,2026-07-23,monthly,USD,AMD-0044-01,205,31.50
+F044,Copperfield Hospitality Group LLC,SEAT-STD,Standard User Seat,190,31.50,20,2026-01-29,2026-07-24,2026-10-29,monthly,USD,AMD-0044-02,145,31.50
+F045,Kestrel Analytics Corp.,API-10K,"API Access - 10,000 calls per month",1,456.00,0,,2026-01-07,2026-06-04,annual,USD,AMD-0045-01,,
+F045,Kestrel Analytics Corp.,SEAT-PRO,Professional User Seat,80,62.50,0,,2025-07-15,2026-01-06,annual,USD,OF-2025-0045,,
+F045,Kestrel Analytics Corp.,SEAT-PRO,Professional User Seat,105,62.50,0,,2026-01-07,2026-04-30,annual,USD,AMD-0045-01,80,62.50
+F045,Kestrel Analytics Corp.,SEAT-PRO,Professional User Seat,135,62.50,0,,2026-05-01,2026-06-04,annual,USD,AMD-0045-02,105,62.50
+F046,Evergreen Retail Holdings Inc.,SUP-PREM,Premium Support,1,675.00,5,2026-07-14,2026-01-15,2026-06-29,quarterly,USD,OF-2026-0046,,
+F046,Evergreen Retail Holdings Inc.,SUP-PREM,Premium Support,1,742.50,5,2026-07-14,2026-06-30,2027-01-14,quarterly,USD,AMD-0046-01,1,675.00
+F047,Ironwood Energy Services LLC,API-10K,"API Access - 10,000 calls per month",5,480.00,20,2026-07-13,2026-04-14,2026-11-06,monthly,USD,OF-2026-0047,,
+F047,Ironwood Energy Services LLC,PLT-ENT,Platform Subscription - Enterprise,1,4200.00,20,2027-04-13,2026-04-14,2026-11-06,monthly,USD,OF-2026-0047,,
+F048,Foxglove Health Partners LLC,SUP-PREM,Premium Support,1,712.50,0,,2025-02-15,2025-04-30,monthly,USD,OF-2025-0048,,
+F048,Foxglove Health Partners LLC,SUP-PREM,Premium Support,3,712.50,0,,2025-05-01,2025-07-31,monthly,USD,AMD-0048-01,1,712.50
+F048,Foxglove Health Partners LLC,SUP-PREM,Premium Support,8,712.50,0,,2025-08-01,2026-02-14,monthly,USD,AMD-0048-02,3,712.50

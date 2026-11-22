@@ -1,0 +1,181 @@
+setup_id,family_id,customer_name,sku,quantity,unit_price,discount_percent,discount_end_date,start_date,end_date,billing_frequency,currency
+S0001,F001,Northwind Foods Co.,SEAT-PRO,35,62.50,0,,2025-04-15,2026-06-27,monthly,USD
+S0002,F001,Northwind Foods Co.,SEAT-PRO,45,62.50,0,,2026-06-28,2027-04-14,monthly,USD
+S0003,F001,Northwind Foods Co.,SEAT-PRO,45,66.88,0,,2027-04-15,2028-04-14,monthly,USD
+S0004,F002,Meridian Health Partners LLC,PLT-CORE,1,1650.00,5,2026-07-31,2025-08-01,2025-10-31,monthly,USD
+S0005,F002,Meridian Health Partners LLC,PLT-CORE,1,1485.00,5,2026-07-31,2025-11-01,2026-03-18,quarterly,USD
+S0006,F002,Meridian Health Partners LLC,PLT-CORE,2,1485.00,5,2026-07-31,2026-03-19,2026-07-31,monthly,USD
+S0007,F003,Starling Foods Co.,API-10K,5,456.00,0,,2025-12-01,2026-04-29,annual,USD
+S0008,F003,Starling Foods Co.,API-10K,5,410.40,0,,2026-04-30,2026-11-30,annual,USD
+S0009,F003,Starling Foods Co.,SEAT-STD,230,35.00,0,,2025-12-01,2026-11-30,annual,USD
+S0010,F004,Zephyr Manufacturing Inc.,API-10K,5,480.00,25,2026-07-15,2025-07-16,2027-07-15,monthly,USD
+S0011,F004,Zephyr Manufacturing Inc.,PLT-CORE,1,1650.00,10,2025-10-15,2025-07-16,2027-02-28,monthly,USD
+S0012,F004,Zephyr Manufacturing Inc.,PLT-CORE,1,1567.50,10,2025-10-15,2027-03-01,2027-07-15,monthly,USD
+S0013,F004,Zephyr Manufacturing Inc.,SSO-ADD,1,213.75,0,,2025-07-16,2026-10-31,monthly,USD
+S0014,F004,Zephyr Manufacturing Inc.,SSO-ADD,2,213.75,0,,2026-11-01,2027-07-15,monthly,USD
+S0015,F005,Consultoría Ebro S.A.,PLT-ENT,1,3990.00,25,2026-07-14,2025-07-15,2027-07-14,quarterly,EUR
+S0016,F005,Consultoría Ebro S.A.,PLT-ENT,1,4109.70,0,,2027-07-15,2028-07-14,quarterly,EUR
+S0017,F005,Consultoría Ebro S.A.,SSO-ADD,3,225.00,0,,2025-12-01,2027-07-14,quarterly,EUR
+S0018,F005,Consultoría Ebro S.A.,SSO-ADD,1,231.75,0,,2027-07-15,2028-07-14,quarterly,EUR
+S0019,F006,Servicios Andalucía S.L.,API-10K,1,456.00,0,,2025-09-01,2026-08-31,quarterly,EUR
+S0020,F006,Servicios Andalucía S.L.,PLT-ENT,1,4200.00,0,,2025-09-01,2026-01-30,quarterly,EUR
+S0021,F006,Servicios Andalucía S.L.,PLT-ENT,2,4200.00,0,,2026-01-31,2026-08-31,quarterly,EUR
+S0022,F006,Servicios Andalucía S.L.,SEAT-STD,150,38.50,0,,2025-09-01,2026-03-31,quarterly,EUR
+S0023,F006,Servicios Andalucía S.L.,SEAT-STD,105,38.50,0,,2026-04-01,2026-08-31,quarterly,EUR
+S0024,F007,Ravenwood Analytics Corp.,API-10K,5,528.00,0,,2025-10-31,2026-10-30,monthly,USD
+S0025,F007,Ravenwood Analytics Corp.,SSO-ADD,1,202.50,0,,2025-10-31,2026-10-30,monthly,USD
+S0026,F007,Ravenwood Analytics Corp.,SUP-PREM,1,825.00,0,,2026-08-01,2026-10-30,monthly,USD
+S0027,F008,Sagebrush Energy Services LLC,PLT-ENT,1,4200.00,0,,2025-09-01,2026-08-31,quarterly,USD
+S0028,F008,Sagebrush Energy Services LLC,PLT-ENT,1,4851.00,0,,2026-09-01,2027-08-31,annual,USD
+S0029,F008,Sagebrush Energy Services LLC,SUP-PREM,1,750.00,0,,2025-09-01,2026-08-31,quarterly,USD
+S0030,F008,Sagebrush Energy Services LLC,SUP-PREM,1,787.50,0,,2026-09-01,2027-08-31,annual,USD
+S0031,F009,Orchard Foods Co.,SSO-ADD,1,202.50,0,,2026-02-01,2026-03-31,monthly,USD
+S0032,F009,Orchard Foods Co.,SSO-ADD,3,202.50,0,,2026-04-01,2027-01-31,monthly,USD
+S0033,F010,Larkspur Health Partners LLC,API-10K,5,432.00,0,,2026-08-01,2027-01-14,monthly,USD
+S0034,F010,Larkspur Health Partners LLC,PLT-CORE,1,1350.00,0,,2026-04-28,2026-07-31,monthly,USD
+S0035,F010,Larkspur Health Partners LLC,PLT-CORE,1,1417.50,0,,2026-08-01,2027-01-14,monthly,USD
+S0036,F010,Larkspur Health Partners LLC,SEAT-STD,175,31.50,0,,2026-04-28,2027-01-14,monthly,USD
+S0037,F011,Trailhead Retail Holdings Inc.,API-10K,5,456.00,0,,2025-05-01,2027-04-30,quarterly,USD
+S0038,F011,Trailhead Retail Holdings Inc.,SEAT-PRO,80,56.25,0,,2025-05-01,2026-08-17,annual,USD
+S0039,F011,Trailhead Retail Holdings Inc.,SEAT-PRO,80,50.63,0,,2026-08-18,2027-04-30,annual,USD
+S0040,F012,Industrias Duero S.L.,SSO-ADD,1,213.75,0,,2025-04-15,2026-02-04,annual,EUR
+S0041,F012,Industrias Duero S.L.,SSO-ADD,2,213.75,0,,2026-02-05,2027-04-14,annual,EUR
+S0042,F012,Industrias Duero S.L.,SUP-PREM,1,750.00,0,,2025-04-15,2027-04-14,annual,EUR
+S0043,F013,Vantage Health Partners LLC,PLT-ENT,1,4620.00,0,,2025-07-15,2025-12-31,monthly,USD
+S0044,F013,Vantage Health Partners LLC,PLT-ENT,1,4620.00,0,,2026-01-01,2026-03-30,monthly,USD
+S0045,F013,Vantage Health Partners LLC,SUP-PREM,1,641.25,0,,2025-07-15,2026-03-30,monthly,USD
+S0046,F014,Starling Manufacturing Inc.,ANL-ADD,35,20.63,0,,2025-05-01,2026-01-04,quarterly,USD
+S0047,F014,Starling Manufacturing Inc.,PLT-CORE,1,1350.00,0,,2025-05-01,2026-01-04,quarterly,USD
+S0048,F015,Oakmont Foods Co.,ANL-ADD,15,18.75,0,,2027-11-25,2028-03-08,monthly,USD
+S0049,F015,Oakmont Foods Co.,ANL-ADD,15,19.69,0,,2028-03-09,2029-03-08,monthly,USD
+S0050,F015,Oakmont Foods Co.,PLT-ENT,1,3780.00,20,2028-03-08,2026-03-09,2028-03-08,monthly,USD
+S0051,F015,Oakmont Foods Co.,PLT-ENT,1,3969.00,0,,2028-03-09,2029-03-08,monthly,USD
+S0052,F015,Oakmont Foods Co.,SUP-PREM,1,750.00,25,2028-03-08,2026-03-09,2028-03-08,monthly,USD
+S0053,F015,Oakmont Foods Co.,SUP-PREM,1,787.50,0,,2028-03-09,2029-03-08,monthly,USD
+S0054,F016,Redstone Health Partners LLC,PLT-ENT,1,4200.00,20,2025-09-03,2025-06-04,2026-03-09,monthly,USD
+S0055,F016,Redstone Health Partners LLC,PLT-ENT,2,4200.00,20,2025-09-03,2026-03-10,2026-06-03,monthly,USD
+S0056,F016,Redstone Health Partners LLC,PLT-ENT,2,4494.00,0,,2026-06-04,2027-06-03,annual,USD
+S0057,F016,Redstone Health Partners LLC,SSO-ADD,1,225.00,0,,2026-03-10,2026-06-03,monthly,USD
+S0058,F016,Redstone Health Partners LLC,SSO-ADD,1,240.75,0,,2026-06-04,2027-06-03,annual,USD
+S0059,F017,Evergreen Hospitality Group LLC,SUP-PREM,1,675.00,10,2025-11-05,2025-08-06,2027-08-05,quarterly,USD
+S0060,F017,Evergreen Hospitality Group LLC,SUP-PREM,1,675.00,0,,2027-08-06,2028-08-05,monthly,USD
+S0061,F018,Hostelería Mar Azul S.L.,SEAT-STD,145,33.25,0,,2026-01-01,2028-01-14,monthly,EUR
+S0062,F018,Hostelería Mar Azul S.L.,SEAT-STD,145,33.25,0,,2028-01-15,2029-01-14,monthly,EUR
+S0063,F018,Hostelería Mar Azul S.L.,SSO-ADD,1,225.00,0,,2026-01-15,2028-01-14,monthly,EUR
+S0064,F018,Hostelería Mar Azul S.L.,SSO-ADD,1,225.00,0,,2028-01-15,2029-01-14,monthly,EUR
+S0065,F019,Westbrook Manufacturing Inc.,API-10K,1,480.00,0,,2025-05-04,2025-07-12,annual,USD
+S0066,F019,Westbrook Manufacturing Inc.,API-10K,2,480.00,0,,2025-07-13,2025-10-15,annual,USD
+S0067,F019,Westbrook Manufacturing Inc.,API-10K,2,480.00,0,,2025-10-16,2026-02-15,annual,USD
+S0068,F019,Westbrook Manufacturing Inc.,PLT-CORE,1,1350.00,0,,2025-05-04,2025-10-15,annual,USD
+S0069,F019,Westbrook Manufacturing Inc.,PLT-CORE,1,1215.00,0,,2025-10-16,2026-02-15,annual,USD
+S0070,F019,Westbrook Manufacturing Inc.,SEAT-PRO,90,68.75,0,,2025-05-04,2026-02-15,annual,USD
+S0071,F020,Silverline Property Management Co.,SUP-PREM,1,750.00,0,,2025-03-29,2027-03-28,monthly,USD
+S0072,F020,Silverline Property Management Co.,SUP-PREM,1,750.00,0,,2027-03-29,2028-03-28,annual,USD
+S0073,F021,Riverbend Hospitality Group LLC,PLT-CORE,1,1500.00,5,2026-01-08,2025-04-09,2026-12-30,quarterly,USD
+S0074,F021,Riverbend Hospitality Group LLC,SEAT-PRO,105,62.50,10,2025-07-08,2025-04-09,2026-12-30,quarterly,USD
+S0075,F021,Riverbend Hospitality Group LLC,SUP-PREM,1,825.00,5,2028-04-08,2025-04-09,2026-12-30,quarterly,USD
+S0076,F022,Tecnologías Iberia S.L.,ANL-ADD,175,20.63,0,,2025-04-15,2025-09-30,quarterly,EUR
+S0077,F022,Tecnologías Iberia S.L.,ANL-ADD,175,19.60,0,,2025-10-01,2026-04-14,quarterly,EUR
+S0078,F022,Tecnologías Iberia S.L.,SUP-PREM,1,750.00,20,2026-04-14,2025-04-15,2025-09-30,quarterly,EUR
+S0079,F022,Tecnologías Iberia S.L.,SUP-PREM,2,750.00,20,2026-04-14,2025-10-01,2025-11-30,quarterly,EUR
+S0080,F022,Tecnologías Iberia S.L.,SUP-PREM,7,750.00,20,2026-04-14,2025-12-01,2026-01-29,quarterly,EUR
+S0081,F023,Restauración Tajo S.A.,SSO-ADD,1,202.50,0,,2025-08-15,2025-12-31,monthly,EUR
+S0082,F023,Restauración Tajo S.A.,SSO-ADD,3,202.50,0,,2026-01-01,2026-08-14,monthly,EUR
+S0083,F023,Restauración Tajo S.A.,SSO-ADD,3,208.58,20,2027-02-14,2026-08-15,2027-08-14,quarterly,EUR
+S0084,F024,Oakmont Property Management Co.,PLT-ENT,1,3780.00,20,2026-02-14,2025-11-15,2026-11-14,monthly,USD
+S0085,F024,Oakmont Property Management Co.,PLT-ENT,1,4044.60,0,,2026-11-15,2027-11-14,monthly,USD
+S0086,F025,Foxglove Analytics Corp.,ANL-ADD,150,18.75,0,,2025-02-15,2025-06-18,annual,USD
+S0087,F025,Foxglove Analytics Corp.,ANL-ADD,195,18.75,0,,2025-06-19,2026-02-14,annual,USD
+S0088,F026,Starling Property Management Co.,ANL-ADD,85,17.81,0,,2025-05-01,2026-11-13,monthly,USD
+S0089,F026,Starling Property Management Co.,API-10K,1,456.00,0,,2025-05-01,2026-06-20,monthly,USD
+S0090,F026,Starling Property Management Co.,API-10K,2,456.00,0,,2026-06-21,2027-04-30,monthly,USD
+S0091,F026,Starling Property Management Co.,PLT-ENT,1,4620.00,0,,2025-05-01,2026-06-20,monthly,USD
+S0092,F026,Starling Property Management Co.,PLT-ENT,2,4620.00,0,,2026-06-21,2027-04-30,monthly,USD
+S0093,F027,Evergreen Analytics Corp.,PLT-ENT,1,4200.00,0,,2026-07-01,2027-03-30,quarterly,USD
+S0094,F027,Evergreen Analytics Corp.,PLT-ENT,1,4326.00,0,,2027-03-31,2028-03-30,quarterly,USD
+S0095,F027,Evergreen Analytics Corp.,SSO-ADD,1,202.50,0,,2026-03-01,2026-06-30,quarterly,USD
+S0096,F027,Evergreen Analytics Corp.,SSO-ADD,3,202.50,0,,2026-07-01,2027-03-30,quarterly,USD
+S0097,F027,Evergreen Analytics Corp.,SSO-ADD,3,208.58,0,,2027-03-31,2028-03-30,quarterly,USD
+S0098,F028,Cedar Ridge Retail Holdings Inc.,API-10K,5,480.00,20,2025-12-31,2025-10-01,2027-09-30,monthly,USD
+S0099,F028,Cedar Ridge Retail Holdings Inc.,API-10K,5,513.60,0,,2027-10-01,2028-09-30,monthly,USD
+S0100,F028,Cedar Ridge Retail Holdings Inc.,SEAT-PRO,75,59.38,0,,2025-10-01,2027-09-30,monthly,USD
+S0101,F028,Cedar Ridge Retail Holdings Inc.,SEAT-PRO,75,63.54,0,,2027-10-01,2028-09-30,monthly,USD
+S0102,F029,Summit Lane Health Partners LLC,PLT-ENT,1,4200.00,0,,2025-12-31,2027-08-26,monthly,USD
+S0103,F029,Summit Lane Health Partners LLC,PLT-ENT,2,4200.00,0,,2027-08-27,2027-11-30,monthly,USD
+S0104,F029,Summit Lane Health Partners LLC,SSO-ADD,1,225.00,0,,2025-12-01,2027-11-30,monthly,USD
+S0105,F030,Lakeshore Hospitality Group LLC,SEAT-PRO,80,59.38,20,2025-04-30,2025-02-01,2027-01-31,quarterly,USD
+S0106,F030,Lakeshore Hospitality Group LLC,SEAT-PRO,80,63.54,25,2027-07-31,2027-02-01,2028-01-31,quarterly,USD
+S0107,F030,Lakeshore Hospitality Group LLC,SSO-ADD,1,225.00,20,2027-01-31,2025-02-01,2025-10-31,quarterly,USD
+S0108,F030,Lakeshore Hospitality Group LLC,SSO-ADD,3,225.00,20,2027-01-31,2025-11-01,2027-01-31,quarterly,USD
+S0109,F030,Lakeshore Hospitality Group LLC,SSO-ADD,3,240.75,10,2027-07-31,2027-02-01,2028-01-31,quarterly,USD
+S0110,F031,Orchard Manufacturing Inc.,API-10K,5,432.00,0,,2026-12-09,2028-03-31,quarterly,USD
+S0111,F031,Orchard Manufacturing Inc.,PLT-ENT,1,4620.00,0,,2026-04-01,2028-03-31,quarterly,USD
+S0112,F031,Orchard Manufacturing Inc.,SEAT-STD,125,35.00,0,,2026-04-01,2026-12-08,quarterly,USD
+S0113,F031,Orchard Manufacturing Inc.,SEAT-STD,125,36.75,0,,2026-12-09,2028-03-31,quarterly,USD
+S0114,F032,Copperfield Energy Services LLC,API-10K,5,432.00,0,,2025-06-01,2026-11-30,annual,USD
+S0115,F032,Copperfield Energy Services LLC,API-10K,5,432.00,0,,2026-12-01,2027-03-26,annual,USD
+S0116,F032,Copperfield Energy Services LLC,SEAT-PRO,110,56.25,0,,2025-06-01,2027-03-26,annual,USD
+S0117,F032,Copperfield Energy Services LLC,SSO-ADD,1,247.50,0,,2025-06-01,2027-03-26,annual,USD
+S0118,F033,Westbrook Analytics Corp.,PLT-ENT,1,3780.00,0,,2025-07-15,2028-07-14,quarterly,USD
+S0119,F033,Westbrook Analytics Corp.,SEAT-PRO,80,62.50,0,,2025-07-15,2026-10-31,quarterly,USD
+S0120,F033,Westbrook Analytics Corp.,SEAT-PRO,80,65.63,0,,2026-11-01,2027-04-30,quarterly,USD
+S0121,F033,Westbrook Analytics Corp.,SEAT-PRO,80,62.35,0,,2027-05-01,2028-07-14,quarterly,USD
+S0122,F033,Westbrook Analytics Corp.,SSO-ADD,1,213.75,0,,2025-07-15,2028-07-14,quarterly,USD
+S0123,F034,Industrias Duero S.A.,API-10K,1,480.00,0,,2025-09-15,2027-09-14,monthly,EUR
+S0124,F034,Industrias Duero S.A.,API-10K,1,513.60,0,,2027-09-15,2028-09-14,monthly,EUR
+S0125,F034,Industrias Duero S.A.,PLT-CORE,1,1425.00,25,2025-12-14,2025-09-15,2027-09-14,monthly,EUR
+S0126,F034,Industrias Duero S.A.,PLT-CORE,3,1524.75,0,,2027-09-15,2028-09-14,monthly,EUR
+S0127,F035,Kestrel Foods Co.,SSO-ADD,1,202.50,5,2026-09-14,2026-03-15,2028-02-29,quarterly,USD
+S0128,F035,Kestrel Foods Co.,SSO-ADD,3,202.50,5,2026-09-14,2028-03-01,2029-03-14,quarterly,USD
+S0129,F036,Nimbus Retail Holdings Inc.,ANL-ADD,65,16.88,0,,2025-12-01,2026-02-11,monthly,USD
+S0130,F037,Trailhead Health Partners LLC,ANL-ADD,150,17.81,0,,2026-04-04,2028-04-03,quarterly,USD
+S0131,F037,Trailhead Health Partners LLC,ANL-ADD,160,19.06,0,,2028-04-04,2029-04-03,quarterly,USD
+S0132,F037,Trailhead Health Partners LLC,API-10K,5,480.00,0,,2026-04-04,2026-11-30,quarterly,USD
+S0133,F037,Trailhead Health Partners LLC,API-10K,10,480.00,0,,2026-12-01,2028-04-03,quarterly,USD
+S0134,F037,Trailhead Health Partners LLC,API-10K,10,513.60,0,,2028-04-04,2029-04-03,quarterly,USD
+S0135,F037,Trailhead Health Partners LLC,SEAT-STD,240,33.25,0,,2026-07-01,2028-04-03,quarterly,USD
+S0136,F037,Trailhead Health Partners LLC,SEAT-STD,240,35.58,0,,2028-04-04,2029-04-03,monthly,USD
+S0137,F037,Trailhead Health Partners LLC,SUP-PREM,1,712.50,0,,2026-04-04,2028-04-03,quarterly,USD
+S0138,F037,Trailhead Health Partners LLC,SUP-PREM,1,762.38,0,,2028-04-04,2029-04-03,quarterly,USD
+S0139,F038,Birchwood Foods Co.,API-10K,1,528.00,0,,2026-04-14,2029-04-13,quarterly,USD
+S0140,F038,Birchwood Foods Co.,PLT-ENT,1,4620.00,0,,2026-04-14,2029-04-13,quarterly,USD
+S0141,F038,Birchwood Foods Co.,SEAT-STD,15,35.00,0,,2026-04-14,2029-04-13,quarterly,USD
+S0142,F038,Birchwood Foods Co.,SSO-ADD,1,247.50,0,,2027-06-01,2029-04-13,quarterly,USD
+S0143,F039,Hoteles Costa Brava S.L.,PLT-CORE,1,1425.00,20,2026-04-29,2026-01-31,2026-09-08,monthly,EUR
+S0144,F039,Hoteles Costa Brava S.L.,SEAT-STD,195,35.00,10,2027-01-30,2026-01-31,2026-03-31,monthly,EUR
+S0145,F039,Hoteles Costa Brava S.L.,SEAT-STD,135,35.00,0,,2026-04-01,2026-09-08,monthly,EUR
+S0146,F039,Hoteles Costa Brava S.L.,SSO-ADD,1,213.75,0,,2026-01-31,2026-09-08,monthly,EUR
+S0147,F040,Birchwood Manufacturing Inc.,SEAT-PRO,55,68.75,0,,2026-01-01,2027-10-31,annual,USD
+S0148,F040,Birchwood Manufacturing Inc.,SEAT-PRO,55,65.31,0,,2027-11-01,2027-12-31,annual,USD
+S0149,F040,Birchwood Manufacturing Inc.,SEAT-PRO,55,69.88,0,,2028-01-01,2028-12-31,annual,USD
+S0150,F040,Birchwood Manufacturing Inc.,SEAT-STD,190,35.00,0,,2026-01-01,2027-08-31,annual,USD
+S0151,F040,Birchwood Manufacturing Inc.,SEAT-STD,190,33.25,0,,2027-09-01,2027-12-31,annual,USD
+S0152,F040,Birchwood Manufacturing Inc.,SEAT-STD,190,35.58,0,,2028-01-01,2028-12-31,annual,USD
+S0153,F040,Birchwood Manufacturing Inc.,SSO-ADD,1,225.00,0,,2026-01-01,2027-12-31,annual,USD
+S0154,F040,Birchwood Manufacturing Inc.,SSO-ADD,1,240.75,0,,2028-01-01,2028-12-31,annual,USD
+S0155,F041,Evergreen Learning Systems Inc.,ANL-ADD,100,16.88,0,,2026-04-01,2027-03-31,quarterly,USD
+S0156,F041,Evergreen Learning Systems Inc.,SEAT-STD,145,35.00,5,2026-09-30,2026-04-01,2027-03-31,quarterly,USD
+S0157,F041,Evergreen Learning Systems Inc.,SUP-PREM,1,750.00,0,,2026-04-01,2027-03-31,quarterly,USD
+S0158,F042,Northwind Manufacturing Inc.,PLT-CORE,1,1350.00,0,,2025-05-01,2026-04-30,quarterly,USD
+S0159,F042,Northwind Manufacturing Inc.,PLT-CORE,1,1350.00,25,2026-07-31,2026-05-01,2027-04-30,quarterly,USD
+S0160,F042,Northwind Manufacturing Inc.,SEAT-PRO,40,62.50,0,,2025-05-01,2026-04-30,quarterly,USD
+S0161,F042,Northwind Manufacturing Inc.,SEAT-PRO,40,62.50,0,,2026-05-01,2027-04-30,quarterly,USD
+S0162,F042,Northwind Manufacturing Inc.,SEAT-STD,25,35.00,0,,2025-05-01,2026-04-30,quarterly,USD
+S0163,F042,Northwind Manufacturing Inc.,SEAT-STD,25,35.00,20,2026-10-31,2026-05-01,2027-04-30,quarterly,USD
+S0164,F043,Silverline Manufacturing Inc.,ANL-ADD,185,16.88,0,,2025-11-15,2026-01-31,monthly,USD
+S0165,F043,Silverline Manufacturing Inc.,ANL-ADD,130,16.88,0,,2026-02-01,2026-07-29,monthly,USD
+S0166,F043,Silverline Manufacturing Inc.,ANL-ADD,175,16.88,0,,2026-07-30,2026-10-10,monthly,USD
+S0167,F044,Copperfield Hospitality Group LLC,SEAT-STD,205,31.50,20,2026-01-29,2025-10-30,2026-04-30,monthly,USD
+S0168,F044,Copperfield Hospitality Group LLC,SEAT-STD,145,31.50,20,2026-01-29,2026-05-01,2026-07-23,monthly,USD
+S0169,F044,Copperfield Hospitality Group LLC,SEAT-STD,190,31.50,20,2026-01-29,2026-07-24,2026-10-29,monthly,USD
+S0170,F045,Kestrel Analytics Corp.,API-10K,1,456.00,0,,2026-01-07,2026-06-04,annual,USD
+S0171,F045,Kestrel Analytics Corp.,SEAT-PRO,80,62.50,0,,2025-07-15,2026-01-06,annual,USD
+S0172,F045,Kestrel Analytics Corp.,SEAT-PRO,105,62.50,0,,2026-01-07,2026-04-30,annual,USD
+S0173,F045,Kestrel Analytics Corp.,SEAT-PRO,135,62.50,0,,2026-05-01,2026-06-04,annual,USD
+S0174,F046,Evergreen Retail Holdings Inc.,SUP-PREM,1,675.00,5,2026-07-14,2026-01-15,2026-06-29,quarterly,USD
+S0175,F046,Evergreen Retail Holdings Inc.,SUP-PREM,1,675.00,5,2026-07-14,2026-06-30,2027-01-14,quarterly,USD
+S0176,F047,Ironwood Energy Services LLC,API-10K,5,480.00,20,2026-10-13,2026-04-14,2026-11-06,monthly,USD
+S0177,F047,Ironwood Energy Services LLC,PLT-ENT,1,4200.00,20,2027-04-13,2026-04-14,2026-11-06,monthly,USD
+S0178,F048,Foxglove Health Partners LLC,SUP-PREM,1,712.50,0,,2025-02-15,2025-04-30,monthly,USD
+S0179,F048,Foxglove Health Partners LLC,SUP-PREM,3,712.50,0,,2025-05-01,2025-07-31,monthly,USD
+S0180,F048,Foxglove Health Partners LLC,SUP-PREM,8,712.50,0,,2025-08-01,2026-02-14,monthly,USD
