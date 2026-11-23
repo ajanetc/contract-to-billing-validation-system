@@ -1,15 +1,15 @@
-"""Validate a saved Claude extraction response."""
+"""Read and validate saved Claude extraction responses."""
 
 import json
 import re
 from decimal import Decimal
 
+from contract_billing.resolve_dates import resolve_service_start
 from contract_billing.schemas import ExtractedDocument
 
-from contract_billing.resolve_dates import resolve_service_start
 
-def validate_saved_extraction(result: dict) -> ExtractedDocument:
-    """Read and validate an extraction from a saved API response."""
+def parse_saved_extraction(result: dict) -> ExtractedDocument:
+    """Parse and validate the extraction schema without approving billing."""
     response = result["response"]
 
     if response.get("stop_reason") != "end_turn":
@@ -31,11 +31,15 @@ def validate_saved_extraction(result: dict) -> ExtractedDocument:
     if fenced:
         text = fenced.group(1)
 
-    # Preserve decimal precision when JSON contains numbers such as 456.00.
+    # Preserve decimal precision for JSON numbers.
     data = json.loads(text, parse_float=Decimal)
 
     extracted = ExtractedDocument.model_validate(data)
-    resolved = resolve_service_start(extracted)
-    resolved.to_contract_document()
+    return resolve_service_start(extracted)
 
-    return resolved
+
+def validate_saved_extraction(result: dict) -> ExtractedDocument:
+    """Parse an extraction and enforce the existing conversion safeguards."""
+    extracted = parse_saved_extraction(result)
+    extracted.to_contract_document()
+    return extracted
