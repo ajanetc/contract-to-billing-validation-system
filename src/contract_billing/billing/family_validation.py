@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from ..check_evidence import check_document_evidence
 from ..extraction_records import extraction_to_record
 from ..reconstruction import ReconstructedTerm, reconstruct_family
-from ..schemas import DocumentType, ExtractedDocument
+from ..schemas import DocumentType, ExtractedDocument, ScheduleLine
 from .comparison import ComparisonResult, compare_billing_setup
 from .exposure import (
     FamilyExposureSummary,
@@ -19,6 +19,13 @@ from .one_time_comparison import (
     compare_extracted_one_time_items,
 )
 from .reconstruction_adapter import reconstructed_terms_to_rows
+from .schedule_adapter import (
+    ExpectedScheduleResult,
+    ScheduleFinding,
+    build_configured_schedule,
+    build_expected_schedule,
+    compare_recurring_schedules,
+)
 from .term_context import extract_billing_context
 from .term_frequency import frequency_for_term
 
@@ -45,6 +52,9 @@ class FamilyValidationReport:
     recurring_exposures: tuple[FindingExposure, ...]
     one_time_exposures: tuple[FindingExposure, ...]
     exposure_summary: FamilyExposureSummary
+    expected_schedule: ExpectedScheduleResult
+    configured_recurring_schedule: tuple[ScheduleLine, ...]
+    schedule_findings: tuple[ScheduleFinding, ...]
 
 
 def _order_form_customer(extractions: list[ExtractedDocument]) -> str:
@@ -224,6 +234,21 @@ def validate_family_extractions(
         skipped_recurring_fields=skipped_fields,
     )
 
+    expected_schedule = build_expected_schedule(
+        terms,
+        records,
+        customer_name=customer,
+    )
+    configured_recurring_schedule = build_configured_schedule(
+        family_setup_rows,
+        reference_windows=expected_schedule.windows,
+        include_one_time=False,
+    )
+    schedule_findings = compare_recurring_schedules(
+        expected_schedule,
+        configured_recurring_schedule,
+    )
+
     return FamilyValidationReport(
         family_id=family_id,
         document_ids=tuple(document_ids),
@@ -237,4 +262,7 @@ def validate_family_extractions(
         recurring_exposures=tuple(recurring_exposures),
         one_time_exposures=tuple(one_time_exposures),
         exposure_summary=exposure_summary,
+        expected_schedule=expected_schedule,
+        configured_recurring_schedule=configured_recurring_schedule,
+        schedule_findings=tuple(schedule_findings),
     )

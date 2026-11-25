@@ -308,6 +308,47 @@ def report_family(family_id, document_ids, model, revision, version):
         )
     )
 
+    exp_sched = report.expected_schedule
+    print("\n=== Expected recurring billing schedule ===")
+    print(f"  Quantified schedule lines: {len(exp_sched.lines)}")
+    for line in exp_sched.lines[:12]:
+        print(
+            f"    {line.period_start} to {line.period_end} / {line.sku} / "
+            f"{line.amount} {line.currency} ({line.term_document})"
+        )
+    if len(exp_sched.lines) > 12:
+        print(f"    ... ({len(exp_sched.lines) - 12} additional schedule lines)")
+    print(
+        "  Unscheduled recurring period-SKU segments: "
+        f"{len(exp_sched.unscheduled_segments)}"
+    )
+    print(
+        f"  Configured recurring schedule lines: "
+        f"{len(report.configured_recurring_schedule)}"
+    )
+    sched_mismatches = [
+        f for f in report.schedule_findings if f.status == "mismatch"
+    ]
+    sched_reviews = [
+        f for f in report.schedule_findings if f.status == "needs_review"
+    ]
+    print(
+        f"  Schedule reconciliation findings: "
+        f"{len(sched_mismatches)} mismatch(es), "
+        f"{len(sched_reviews)} needs_review"
+    )
+    for finding in sched_mismatches[:12]:
+        var_text = (
+            f", variance={finding.variance:+.2f} {finding.currency}"
+            if finding.variance is not None and finding.currency is not None
+            else ""
+        )
+        print(
+            f"    {finding.sku} / {finding.period_start} to "
+            f"{finding.period_end} / expected={finding.expected_amount}, "
+            f"actual={finding.actual_amount}{var_text} / {finding.reason}"
+        )
+
     print("\nQuote presence does not prove semantic correctness.")
 
 

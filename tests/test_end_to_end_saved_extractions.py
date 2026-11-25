@@ -10,6 +10,7 @@ from contract_billing.billing.family_validation import (
 from contract_billing.billing.reconstruction_adapter import (
     reconstructed_terms_to_rows,
 )
+from contract_billing.billing.schedule_adapter import build_expected_schedule
 from contract_billing.billing.term_context import extract_billing_context
 from contract_billing.billing.term_frequency import frequency_for_term
 from contract_billing.extraction_records import extraction_to_record
@@ -120,6 +121,23 @@ def test_f008_end_to_end_detects_planted_price_and_missing_credit():
     assert summary.skipped_recurring_fields == ()
     assert not summary.is_complete
 
+    # Expected & configured recurring schedules reconciled via schedule.py.
+    assert len(report.expected_schedule.lines) == 2
+    assert len(report.expected_schedule.unscheduled_segments) == 8
+    assert report.expected_schedule.unscheduled_one_time_count == 2
+    assert not report.expected_schedule.is_complete
+
+    sched_mismatches = [
+        f for f in report.schedule_findings if f.status == "mismatch"
+    ]
+    assert len(sched_mismatches) == 1
+    assert sched_mismatches[0].sku == "PLT-ENT"
+    assert sched_mismatches[0].period_start == date(2026, 9, 1)
+    assert sched_mismatches[0].period_end == date(2027, 8, 31)
+    assert sched_mismatches[0].expected_amount == Decimal("52920.00")
+    assert sched_mismatches[0].actual_amount == Decimal("58212.00")
+    assert sched_mismatches[0].variance == Decimal("5292.00")
+
 
 def test_f003_end_to_end_handles_amendment_and_one_time_credit():
     doc_ids = ("OF-2025-0003", "AMD-0003-01")
@@ -161,6 +179,10 @@ def test_f003_end_to_end_handles_amendment_and_one_time_credit():
     assert summary.unresolved_finding_count == 9
     assert summary.skipped_recurring_fields == ()
     assert not summary.is_complete
+
+    assert report.expected_schedule.lines == ()
+    assert len(report.expected_schedule.unscheduled_segments) == 2
+    assert not any(f.status == "mismatch" for f in report.schedule_findings)
 
 
 def test_family_validation_marks_skipped_unit_price_check_incomplete():
@@ -227,3 +249,18 @@ def test_spanish_relative_start_order_form_reconstructs_with_sources():
 
     rows = reconstructed_terms_to_rows(terms)
     assert rows[0]["discount_end_date"] == "2026-07-14"
+
+    schedule_result = build_expected_schedule(terms, [record])
+    assert schedule_result.is_complete
+    assert len(schedule_result.lines) == 8
+    assert [ln.amount for ln in schedule_result.lines] == [
+        Decimal("8977.50"),
+        Decimal("8977.50"),
+        Decimal("9022.55"),
+        Decimal("8932.45"),
+        Decimal("11970.00"),
+        Decimal("11970.00"),
+        Decimal("12030.06"),
+        Decimal("11909.94"),
+    ]
+    assert sum(ln.amount for ln in schedule_result.lines) == Decimal("83790.00")
