@@ -102,7 +102,7 @@ def test_f008_end_to_end_detects_planted_price_and_missing_credit():
     assert one_time_reviews[0].field == "charge_date"
     assert one_time_reviews[0].actual == date(2025, 9, 1)
 
-    # Exposure assertions: E003 ($5,292 overcharge) + E028 ($2,500 overcharge).
+    # Modeled setup variance: E003 (+$5,292.00) + E028 (+$2,500.00).
     price_idx = report.recurring_findings.index(price_error)
     assert report.recurring_exposures[price_idx].variance == Decimal("5292.00")
     assert report.recurring_exposures[price_idx].exposure == Decimal("5292.00")
@@ -111,7 +111,14 @@ def test_f008_end_to_end_detects_planted_price_and_missing_credit():
     assert report.one_time_exposures[credit_idx].variance == Decimal("2500.00")
     assert report.one_time_exposures[credit_idx].exposure == Decimal("2500.00")
 
-    assert report.total_exposure_by_currency == {"USD": Decimal("7792.00")}
+    summary = report.exposure_summary
+    assert summary.charge_exposure_by_currency == {"USD": Decimal("7792.00")}
+    assert summary.net_charge_variance_by_currency == {"USD": Decimal("7792.00")}
+    assert summary.cadence_exposure_by_currency == {}
+    assert summary.quantified_finding_count == 2
+    assert summary.unresolved_finding_count == 5
+    assert summary.skipped_recurring_fields == ()
+    assert not summary.is_complete
 
 
 def test_f003_end_to_end_handles_amendment_and_one_time_credit():
@@ -146,7 +153,43 @@ def test_f003_end_to_end_handles_amendment_and_one_time_credit():
     assert credit_review.field == "charge_date"
     assert credit_review.status == "needs_review"
     assert credit_review.actual == date(2026, 4, 30)
-    assert report.total_exposure_by_currency == {}
+
+    summary = report.exposure_summary
+    assert summary.charge_exposure_by_currency == {}
+    assert summary.cadence_exposure_by_currency == {}
+    assert summary.quantified_finding_count == 0
+    assert summary.unresolved_finding_count == 9
+    assert summary.skipped_recurring_fields == ()
+    assert not summary.is_complete
+
+
+def test_family_validation_marks_skipped_unit_price_check_incomplete():
+    doc_ids = ("OF-2025-0003", "AMD-0003-01")
+    extractions = {doc_id: _load_fixture_extraction(doc_id) for doc_id in doc_ids}
+    pages = {doc_id: _load_pages(doc_id) for doc_id in doc_ids}
+
+    # Replace explicit "USD" quote with bare "$" (present on page 1) so
+    # currency is not explicitly established while evidence check still passes.
+    order = extractions["OF-2025-0003"]
+    extractions["OF-2025-0003"] = order.model_copy(
+        update={
+            "currency": order.currency.model_copy(update={"quote": "$"}),
+        }
+    )
+
+    report = validate_family_extractions(
+        family_id="F003",
+        document_ids=doc_ids,
+        extractions_by_doc=extractions,
+        pages_by_doc=pages,
+        configured_recurring_rows=_load_csv("billing_setup.csv"),
+        configured_one_time_rows=_load_csv("billing_one_time_items.csv"),
+    )
+
+    assert "unit_price" not in report.checked_recurring_fields
+    assert report.skipped_recurring_fields == ("unit_price",)
+    assert report.exposure_summary.skipped_recurring_fields == ("unit_price",)
+    assert not report.exposure_summary.is_complete
 
 
 def test_spanish_relative_start_order_form_reconstructs_with_sources():

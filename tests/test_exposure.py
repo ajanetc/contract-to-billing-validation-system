@@ -1,4 +1,4 @@
-"""Tests for dollar exposure calculations on recurring and one-time findings."""
+"""Tests for modeled billing-setup variance on recurring and one-time findings."""
 
 from datetime import date
 from decimal import Decimal
@@ -31,7 +31,7 @@ def _row(**overrides):
     return base
 
 
-def test_price_mismatch_computes_exact_overcharge():
+def test_price_mismatch_computes_exact_modeled_variance():
     expected = [_row(unit_price="4410.00", billing_frequency="annual")]
     configured = [_row(unit_price="4851.00", billing_frequency="annual")]
     findings = compare_billing_setup(expected, configured, fields=("unit_price",))
@@ -63,7 +63,7 @@ def test_extra_coverage_after_termination_uses_daily_proration():
     assert exposures[0].exposure == Decimal("160.00")
 
 
-def test_discount_running_too_long_computes_underbilling_variance():
+def test_discount_running_too_long_computes_negative_modeled_variance():
     expected = [
         _row(
             quantity=10,
@@ -95,7 +95,7 @@ def test_discount_running_too_long_computes_underbilling_variance():
     assert exposures[0].exposure == Decimal("200.00")
 
 
-def test_frequency_mismatch_reports_first_period_cadence_exposure():
+def test_frequency_mismatch_reports_first_period_cadence_separately():
     expected = [_row(unit_price="1000.00", billing_frequency="monthly")]
     configured = [_row(unit_price="1000.00", billing_frequency="annual")]
     findings = compare_billing_setup(
@@ -103,6 +103,7 @@ def test_frequency_mismatch_reports_first_period_cadence_exposure():
     )
 
     exposures = estimate_recurring_exposures(findings, expected, configured)
+    summary = summarize_family_exposure(findings, exposures, [], [])
 
     assert len(exposures) == 1
     assert exposures[0].basis == "first_period_cadence"
@@ -110,6 +111,13 @@ def test_frequency_mismatch_reports_first_period_cadence_exposure():
     assert exposures[0].actual_amount == Decimal("12000.00")
     assert exposures[0].variance == Decimal("11000.00")
     assert exposures[0].exposure == Decimal("11000.00")
+
+    # Standalone cadence variance stays out of charge_exposure_by_currency.
+    assert summary.charge_exposure_by_currency == {}
+    assert summary.net_charge_variance_by_currency == {}
+    assert summary.cadence_exposure_by_currency == {"USD": Decimal("11000.00")}
+    assert summary.net_cadence_variance_by_currency == {"USD": Decimal("11000.00")}
+    assert summary.is_complete
 
 
 def test_unknown_discount_or_missing_expected_currency_stays_unknown():
@@ -122,12 +130,24 @@ def test_unknown_discount_or_missing_expected_currency_stays_unknown():
     exposures = estimate_recurring_exposures(
         findings, expected, configured, default_currency=None
     )
+    summary = summarize_family_exposure(
+        findings,
+        exposures,
+        [],
+        [],
+        skipped_recurring_fields=("unit_price",),
+    )
 
     assert exposures[0].exposure is None
     assert exposures[0].basis == "unknown"
+    assert summary.charge_exposure_by_currency == {}
+    assert summary.quantified_finding_count == 0
+    assert summary.unresolved_finding_count == 1
+    assert summary.skipped_recurring_fields == ("unit_price",)
+    assert not summary.is_complete
 
 
-def test_summarize_family_exposure_does_not_double_count_same_segment():
+def test_summarize_family_exposure_separates_charge_and_cadence_without_double_counting():
     expected = [
         _row(quantity=1, unit_price="100.00", billing_frequency="monthly")
     ]
@@ -141,10 +161,86 @@ def test_summarize_family_exposure_does_not_double_count_same_segment():
     )
     exposures = estimate_recurring_exposures(findings, expected, configured)
 
-    totals = summarize_family_exposure(findings, exposures, [], [])
+    summary = summarize_family_exposure(findings, exposures, [], [])
 
-    # Expected: 12 * 100 = 1200; Actual: 12 * 2 * 150 = 3600 -> 2400 once.
-    assert totals == {"USD": Decimal("2400.00")}
+    # Accrual: 12 * 100 = 1200 vs 12 * 2 * 150 = 3600 -> 2400 counted once.
+    # First-period cadence: 100 vs 3600 -> 3500 reported separately, not mixed or dropped.
+    assert summary.charge_exposure_by_currency == {"USD": Decimal("2400.00")}
+    assert summary.net_charge_variance_by_currency == {"USD": Decimal("2400.00")}
+    assert summary.cadence_exposure_by_currency == {"USD": Decimal("3500.00")}
+    assert summary.net_cadence_variance_by_currency == {"USD": Decimal("3500.00")}
+    assert summary.quantified_finding_count == 3
+    assert summary.unresolved_finding_count == 0
+    assert summary.is_complete
+
+
+def test_summarize_family_exposure_distinguishes_gross_and_net_variance():
+    expected = [_row(unit_price="4410.00", billing_frequency="annual")]
+    configured = [_row(unit_price="4851.00", billing_frequency="annual")]
+    rec_findings = compare_billing_setup(
+        expected, configured, fields=("unit_price",)
+    )
+    rec_exposures = estimate_recurring_exposures(
+        rec_findings, expected, configured
+    )
+
+    extracted_one_time = [
+        {
+            "family_id": "F001",
+            "kind": "fee",
+            "description": "Onboarding fee",
+            "amount": Decimal("1500.00"),
+            "currency": "USD",
+        }
+    ]
+    ot_findings = compare_extracted_one_time_items(extracted_one_time, [])
+    ot_exposures = estimate_one_time_exposures(
+        ot_findings, extracted_one_time, []
+    )
+
+    summary = summarize_family_exposure(
+        rec_findings, rec_exposures, ot_findings, ot_exposures
+    )
+
+    # +5292.00 recurring and -1500.00 missing fee -> gross 6792.00, net +3792.00.
+    assert summary.charge_exposure_by_currency == {"USD": Decimal("6792.00")}
+    assert summary.net_charge_variance_by_currency == {"USD": Decimal("3792.00")}
+    assert summary.quantified_finding_count == 2
+    assert summary.unresolved_finding_count == 0
+
+
+def test_ambiguous_one_time_descriptions_stay_unresolved_in_exposure():
+    extracted = [
+        {
+            "family_id": "F001",
+            "kind": "fee",
+            "description": "Implementation fee",
+            "amount": Decimal("1500.00"),
+            "currency": "USD",
+        }
+    ]
+    configured = [
+        {
+            "item_id": "T0001",
+            "family_id": "F001",
+            "kind": "fee",
+            "charge_date": "2026-01-01",
+            "description": "Onboarding fee",
+            "amount": "1500.00",
+            "currency": "USD",
+        }
+    ]
+
+    findings = compare_extracted_one_time_items(extracted, configured)
+    exposures = estimate_one_time_exposures(findings, extracted, configured)
+    summary = summarize_family_exposure([], [], findings, exposures)
+
+    assert len(findings) == 2
+    assert all(f.status == "needs_review" for f in findings)
+    assert all(exp.exposure is None and exp.basis == "unknown" for exp in exposures)
+    assert summary.charge_exposure_by_currency == {}
+    assert summary.unresolved_finding_count == 2
+    assert not summary.is_complete
 
 
 def test_one_time_missing_credit_and_missing_fee_signs():

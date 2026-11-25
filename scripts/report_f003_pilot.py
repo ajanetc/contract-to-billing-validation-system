@@ -197,9 +197,10 @@ def report_family(family_id, document_ids, model, revision, version):
     print(f"Findings: {len(report.recurring_findings)}")
     for finding, exp in zip(report.recurring_findings, report.recurring_exposures):
         exposure_text = (
-            f" / exposure={exp.exposure} {exp.currency} ({exp.basis})"
-            if exp.exposure is not None
-            else ""
+            f" / variance={exp.variance:+.2f} {exp.currency}, "
+            f"exposure={exp.exposure} {exp.currency} ({exp.basis})"
+            if exp.exposure is not None and exp.variance is not None
+            else " / variance=unknown"
         )
         print(
             f"  {finding.sku} / {finding.start_date} to "
@@ -231,9 +232,10 @@ def report_family(family_id, document_ids, model, revision, version):
     print(f"One-time findings: {len(report.one_time_findings)}")
     for finding, exp in zip(report.one_time_findings, report.one_time_exposures):
         exposure_text = (
-            f" / exposure={exp.exposure} {exp.currency}"
-            if exp.exposure is not None
-            else ""
+            f" / variance={exp.variance:+.2f} {exp.currency}, "
+            f"exposure={exp.exposure} {exp.currency} ({exp.basis})"
+            if exp.exposure is not None and exp.variance is not None
+            else " / variance=unknown"
         )
         print(
             f"  {finding.kind} / {finding.description} / {finding.field} / "
@@ -241,12 +243,70 @@ def report_family(family_id, document_ids, model, revision, version):
             f"actual={finding.actual} / reason={finding.reason}{exposure_text}"
         )
 
-    print("\n=== Known dollar exposure ===")
-    if report.total_exposure_by_currency:
-        for currency, total in sorted(report.total_exposure_by_currency.items()):
-            print(f"  Total ({currency}): {total}")
+    summary = report.exposure_summary
+    print("\n=== Modeled billing-setup variance ===")
+    if summary.charge_exposure_by_currency:
+        qualifier = (
+            "complete"
+            if summary.is_complete
+            else (
+                f"incomplete subtotal; excludes {summary.unresolved_finding_count} "
+                f"unresolved finding(s)"
+                + (
+                    f" and skipped {', '.join(summary.skipped_recurring_fields)}"
+                    if summary.skipped_recurring_fields
+                    else ""
+                )
+            )
+        )
+        for currency in sorted(summary.charge_exposure_by_currency):
+            gross = summary.charge_exposure_by_currency[currency]
+            net = summary.net_charge_variance_by_currency[currency]
+            print(
+                f"  Charge variance ({currency}): gross={gross}, "
+                f"net={net:+.2f} ({qualifier})"
+            )
+    elif summary.is_complete:
+        print(
+            "  Charge variance: 0.00 "
+            "(complete; 0 unresolved findings, no skipped checks)"
+        )
     else:
-        print("  Total: 0.00 (no confirmed monetary mismatches)")
+        print(
+            "  Charge variance: no quantified mismatches "
+            f"(incomplete; {summary.unresolved_finding_count} unresolved finding(s)"
+            + (
+                f", skipped {', '.join(summary.skipped_recurring_fields)}"
+                if summary.skipped_recurring_fields
+                else ""
+            )
+            + ")"
+        )
+
+    if summary.cadence_exposure_by_currency:
+        for currency in sorted(summary.cadence_exposure_by_currency):
+            gross = summary.cadence_exposure_by_currency[currency]
+            net = summary.net_cadence_variance_by_currency[currency]
+            print(
+                f"  First-period cadence variance ({currency}): "
+                f"gross={gross}, net={net:+.2f}"
+            )
+    else:
+        print("  First-period cadence variance: none")
+
+    print(f"  Quantified findings: {summary.quantified_finding_count}")
+    print(
+        "  Unresolved findings (unknown variance): "
+        f"{summary.unresolved_finding_count}"
+    )
+    print(
+        "  Skipped recurring checks: "
+        + (
+            ", ".join(summary.skipped_recurring_fields)
+            if summary.skipped_recurring_fields
+            else "none"
+        )
+    )
 
     print("\nQuote presence does not prove semantic correctness.")
 

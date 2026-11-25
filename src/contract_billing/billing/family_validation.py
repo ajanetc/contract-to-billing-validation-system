@@ -1,7 +1,6 @@
 """Validate a complete contract family from extracted documents against billing setup."""
 
 from dataclasses import dataclass
-from decimal import Decimal
 
 from ..check_evidence import check_document_evidence
 from ..extraction_records import extraction_to_record
@@ -9,6 +8,7 @@ from ..reconstruction import ReconstructedTerm, reconstruct_family
 from ..schemas import DocumentType, ExtractedDocument
 from .comparison import ComparisonResult, compare_billing_setup
 from .exposure import (
+    FamilyExposureSummary,
     FindingExposure,
     estimate_one_time_exposures,
     estimate_recurring_exposures,
@@ -22,6 +22,14 @@ from .reconstruction_adapter import reconstructed_terms_to_rows
 from .term_context import extract_billing_context
 from .term_frequency import frequency_for_term
 
+ALL_RECURRING_FIELDS = (
+    "quantity",
+    "unit_price",
+    "billing_frequency",
+    "discount_percent",
+    "discount_end_date",
+)
+
 
 @dataclass(frozen=True)
 class FamilyValidationReport:
@@ -31,11 +39,12 @@ class FamilyValidationReport:
     terms: list[ReconstructedTerm]
     recurring_rows: list[dict]
     checked_recurring_fields: tuple[str, ...]
+    skipped_recurring_fields: tuple[str, ...]
     recurring_findings: list[ComparisonResult]
     one_time_findings: list[OneTimeFinding]
     recurring_exposures: tuple[FindingExposure, ...]
     one_time_exposures: tuple[FindingExposure, ...]
-    total_exposure_by_currency: dict[str, Decimal]
+    exposure_summary: FamilyExposureSummary
 
 
 def _order_form_customer(extractions: list[ExtractedDocument]) -> str:
@@ -171,6 +180,9 @@ def validate_family_extractions(
         )
 
     checked_fields = _checked_recurring_fields(contexts, family_setup_rows)
+    skipped_fields = tuple(
+        field for field in ALL_RECURRING_FIELDS if field not in checked_fields
+    )
     recurring_findings = compare_billing_setup(
         expected_rows,
         family_setup_rows,
@@ -204,11 +216,12 @@ def validate_family_extractions(
         extracted_one_time,
         family_one_time_rows,
     )
-    total_exposure = summarize_family_exposure(
+    exposure_summary = summarize_family_exposure(
         recurring_findings,
         recurring_exposures,
         one_time_findings,
         one_time_exposures,
+        skipped_recurring_fields=skipped_fields,
     )
 
     return FamilyValidationReport(
@@ -218,9 +231,10 @@ def validate_family_extractions(
         terms=terms,
         recurring_rows=expected_rows,
         checked_recurring_fields=checked_fields,
+        skipped_recurring_fields=skipped_fields,
         recurring_findings=recurring_findings,
         one_time_findings=one_time_findings,
         recurring_exposures=tuple(recurring_exposures),
         one_time_exposures=tuple(one_time_exposures),
-        total_exposure_by_currency=total_exposure,
+        exposure_summary=exposure_summary,
     )

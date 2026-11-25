@@ -7,9 +7,11 @@ from contract_billing.dates import add_months, term_end
 from contract_billing.money import MoneyError, format_money, parse_amount, round_money, to_money
 
 
-def test_to_money_rejects_float_and_sub_cent():
+def test_to_money_rejects_float_bool_and_sub_cent():
     with pytest.raises(MoneyError):
         to_money(19.99)
+    with pytest.raises(MoneyError):
+        to_money(True)
     with pytest.raises(MoneyError):
         to_money("10.005")
     assert to_money("10.5") == Decimal("10.50")

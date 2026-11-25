@@ -12,7 +12,7 @@ This project reads SaaS contract PDFs (English and Spanish), extracts the billin
 |---|---|---|
 | 1 | Data formats, money/date rules, expected-schedule engine, synthetic contract PDFs + answer key + billing setup with planted errors, tests | ✅ Done |
 | 2 | LLM extraction with evidence (quote + page), relative-start resolution, evidence & accuracy eval, saved-response runner | ✅ Done (pilot on 8 PDFs) |
-| 3 | Effective-dated term reconstruction, recurring/one-time/frequency billing-setup checks, modeled setup variance (`exposure.py`), saved-extraction E2E tests | 🚧 In progress (hardening variance reporting & edge tests) |
+| 3 | Effective-dated term reconstruction, recurring/one-time/frequency billing-setup checks, modeled setup variance (`exposure.py`), saved-extraction E2E tests | ✅ Done |
 | 4 | Full-batch E2E evaluation (correct terms vs AI terms), review-routing model | ⏳ Next |
 | 5 | Streamlit + SQLite review app, write-up | |
 
@@ -86,7 +86,7 @@ scripts/                        # dataset generation, extraction runner, eval & 
 tests/                          # unit, dataset-integrity, and saved-extraction E2E tests
 ```
 
-## Tests (213)
+## Tests (235)
 
 - Hand-worked schedule examples (proration, mid-year amendment with discount, discount ending mid-quarter, termination cut-off, one-time items)
 - Money and date rules (float/sub-cent rejection, EN vs ES parsing, month-end clamping)

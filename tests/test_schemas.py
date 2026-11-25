@@ -4,7 +4,16 @@ from decimal import Decimal
 import pytest
 from pydantic import ValidationError
 
-from contract_billing.schemas import ContractDocument, ExtractedDocument, LineItem
+from contract_billing.schemas import (
+    BillingOneTimeItem,
+    BillingSetupRow,
+    ContractDocument,
+    ExtractedDocument,
+    ExtractedLineItem,
+    ExtractedOneTimeCharge,
+    LineItem,
+    OneTimeCharge,
+)
 
 from conftest import ev
 
@@ -115,3 +124,69 @@ def test_amendment_discount_change_is_blocked():
             document_type="amendment",
             discount=ev("10"),
         ).to_contract_document()
+
+
+@pytest.mark.parametrize("bad_money", [10.5, 19.99, True, "10.005", Decimal("10.005")])
+def test_schemas_reject_float_bool_and_sub_cent_across_entry_points(bad_money):
+    with pytest.raises(ValidationError):
+        LineItem(sku="X", description="x", quantity=1, unit_price=bad_money)
+    with pytest.raises(ValidationError):
+        OneTimeCharge(kind="fee", amount=bad_money, description="Onboarding")
+    with pytest.raises(ValidationError):
+        BillingSetupRow(
+            setup_id="S1",
+            family_id="F1",
+            customer_name="Acme",
+            sku="X",
+            quantity=1,
+            unit_price=bad_money,
+            discount_percent="0",
+            discount_end_date=None,
+            start_date=date(2026, 1, 1),
+            end_date=date(2026, 12, 31),
+            billing_frequency="monthly",
+            currency="USD",
+        )
+    with pytest.raises(ValidationError):
+        BillingOneTimeItem(
+            item_id="T1",
+            family_id="F1",
+            kind="fee",
+            amount=bad_money,
+            charge_date=date(2026, 1, 1),
+            description="Fee",
+            currency="USD",
+        )
+    with pytest.raises(ValidationError):
+        ExtractedLineItem(
+            sku=ev("X"),
+            description=ev("x"),
+            quantity=ev(1),
+            unit_price=ev(bad_money),
+        )
+    with pytest.raises(ValidationError):
+        ExtractedOneTimeCharge(
+            kind=ev("fee"),
+            amount=ev(bad_money),
+            description=ev("Fee"),
+        )
+
+
+@pytest.mark.parametrize("bad_discount", [10.0, True, "100", "-1"])
+def test_schemas_reject_float_bool_and_out_of_range_discounts(bad_discount):
+    with pytest.raises(ValidationError):
+        LineItem(
+            sku="X",
+            description="x",
+            quantity=1,
+            unit_price="10.00",
+            discount_percent=bad_discount,
+        )
+    with pytest.raises(ValidationError):
+        ExtractedLineItem(
+            sku=ev("X"),
+            description=ev("x"),
+            quantity=ev(1),
+            unit_price=ev("10.00"),
+            discount_percent=ev(bad_discount),
+        )

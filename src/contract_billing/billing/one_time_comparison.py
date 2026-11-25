@@ -8,8 +8,10 @@ the exact charge date required by a contract.
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 from typing import Literal
+
+from ..money import to_money
 
 
 @dataclass(frozen=True)
@@ -54,15 +56,7 @@ def _required_amount(row):
     if value is None or isinstance(value, (bool, float)):
         raise ValueError("Missing or invalid amount")
 
-    try:
-        amount = Decimal(str(value))
-    except (InvalidOperation, ValueError) as error:
-        raise ValueError(f"Invalid amount: {value!r}") from error
-
-    if not amount.is_finite():
-        raise ValueError(f"Invalid amount: {value!r}")
-
-    return amount
+    return to_money(value)
 
 
 def _prepare_expected(rows):
@@ -365,6 +359,20 @@ def compare_extracted_one_time_items(extracted_rows, configured_rows):
     for item in configured:
         configured_groups[_key(item)].append(item)
 
+    unmatched_expected_kinds = {
+        (family_id, kind)
+        for (family_id, kind, desc), items in expected_groups.items()
+        if items and not configured_groups[(family_id, kind, desc)]
+    }
+    unmatched_configured_kinds = {
+        (family_id, kind)
+        for (family_id, kind, desc), items in configured_groups.items()
+        if items and not expected_groups[(family_id, kind, desc)]
+    }
+    ambiguous_description_kinds = (
+        unmatched_expected_kinds & unmatched_configured_kinds
+    )
+
     findings = []
 
     for key in sorted(set(expected_groups) | set(configured_groups)):
@@ -388,33 +396,45 @@ def compare_extracted_one_time_items(extracted_rows, configured_rows):
             continue
 
         if expected_items and not configured_items:
+            ambiguous = (family_id, kind) in ambiguous_description_kinds
             findings.append(
                 OneTimeFinding(
                     family_id=family_id,
                     kind=kind,
                     description=description,
                     field="coverage",
-                    status="mismatch",
+                    status="needs_review" if ambiguous else "mismatch",
                     expected="present",
                     actual="missing",
-                    reason="No configured item matches this extracted item",
+                    reason=(
+                        "Unmatched extracted and configured items of the same "
+                        "kind have different descriptions"
+                        if ambiguous
+                        else "No configured item matches this extracted item"
+                    ),
                 )
             )
             continue
 
         if configured_items and not expected_items:
             actual_item = configured_items[0]
+            ambiguous = (family_id, kind) in ambiguous_description_kinds
             findings.append(
                 OneTimeFinding(
                     family_id=family_id,
                     kind=kind,
                     description=description,
                     field="coverage",
-                    status="mismatch",
+                    status="needs_review" if ambiguous else "mismatch",
                     expected="missing",
                     actual="present",
                     charge_date=actual_item["charge_date"],
-                    reason="No extracted item matches this configured item",
+                    reason=(
+                        "Unmatched extracted and configured items of the same "
+                        "kind have different descriptions"
+                        if ambiguous
+                        else "No extracted item matches this configured item"
+                    ),
                 )
             )
             continue

@@ -1,4 +1,8 @@
-"""Dollar exposure estimation using the billing schedule accrual rules."""
+"""Modeled billing-setup variance estimation using schedule accrual rules.
+
+Amounts represent potential setup variance (configured minus expected) under the
+synthetic schedule rules—not actual issued invoices, receivables, or payments.
+"""
 
 from dataclasses import dataclass
 from datetime import date
@@ -20,7 +24,7 @@ class FindingExposure:
     currency: str | None
     expected_amount: Decimal | None
     actual_amount: Decimal | None
-    variance: Decimal | None  # actual - expected (+ overbilled, - underbilled)
+    variance: Decimal | None  # configured - expected (+ higher configured, - lower configured)
     exposure: Decimal | None  # abs(variance)
     basis: Literal[
         "segment_accrual",
@@ -29,6 +33,24 @@ class FindingExposure:
         "unknown",
     ]
     note: str = ""
+
+
+@dataclass(frozen=True)
+class FamilyExposureSummary:
+    charge_exposure_by_currency: dict[str, Decimal]
+    net_charge_variance_by_currency: dict[str, Decimal]
+    cadence_exposure_by_currency: dict[str, Decimal]
+    net_cadence_variance_by_currency: dict[str, Decimal]
+    quantified_finding_count: int
+    unresolved_finding_count: int
+    skipped_recurring_fields: tuple[str, ...] = ()
+
+    @property
+    def is_complete(self) -> bool:
+        return (
+            self.unresolved_finding_count == 0
+            and not self.skipped_recurring_fields
+        )
 
 
 def _unknown_exposure(
@@ -84,6 +106,12 @@ def _row_to_effective_term(
 
     if raw_disc in (None, ""):
         return None
+
+    if isinstance(raw_qty, (bool, float)):
+        raise ValueError("Quantity must not be a float or boolean")
+
+    if isinstance(raw_disc, (bool, float)):
+        raise ValueError("Discount percentage must not be a float or boolean")
 
     discount_percent = Decimal(str(raw_disc))
     discount_end = _parse_optional_date(row.get("discount_end_date"))
@@ -307,7 +335,7 @@ def estimate_recurring_exposures(
                     variance=variance,
                     exposure=abs(variance),
                     basis="first_period_cadence",
-                    note="First-period invoice difference from billing cadence",
+                    note="Modeled first-period charge difference under configured vs. expected cadence",
                 )
             )
             continue
@@ -451,34 +479,97 @@ def estimate_one_time_exposures(
 
 def summarize_family_exposure(
     recurring_findings: list[ComparisonResult],
-    recurring_exposures: list[FindingExposure],
+    recurring_exposures: list[FindingExposure] | tuple[FindingExposure, ...],
     one_time_findings: list[OneTimeFinding],
-    one_time_exposures: list[FindingExposure],
-) -> dict[str, Decimal]:
-    """Sum known dollar exposure per currency without double-counting segments."""
-    totals: dict[str, Decimal] = {}
-    seen_segments: set[tuple] = set()
+    one_time_exposures: list[FindingExposure] | tuple[FindingExposure, ...],
+    skipped_recurring_fields: tuple[str, ...] = (),
+) -> FamilyExposureSummary:
+    """Summarize modeled charge variance, cadence variance, and unresolved counts.
 
-    # Count monetary segment accrual errors before cadence-only differences
-    # so a segment with both does not lose its accrual exposure.
-    for basis in ("segment_accrual", "first_period_cadence"):
-        for finding, exp in zip(recurring_findings, recurring_exposures):
-            if exp.basis != basis or exp.exposure is None or exp.currency is None:
+    Charge variance (segment_accrual + one_time_amount) and first-period cadence
+    variance (first_period_cadence) are kept separate because they measure
+    different economic quantities. Recurring segments are deduplicated within
+    each category by (currency, sku, start_date, end_date).
+    """
+    if len(recurring_findings) != len(recurring_exposures):
+        raise ValueError("Recurring findings and exposures must have equal length")
+    if len(one_time_findings) != len(one_time_exposures):
+        raise ValueError("One-time findings and exposures must have equal length")
+
+    charge_gross: dict[str, Decimal] = {}
+    charge_net: dict[str, Decimal] = {}
+    cadence_gross: dict[str, Decimal] = {}
+    cadence_net: dict[str, Decimal] = {}
+
+    seen_charge_segments: set[tuple] = set()
+    seen_cadence_segments: set[tuple] = set()
+
+    quantified_count = 0
+    unresolved_count = 0
+
+    for finding, exp in zip(recurring_findings, recurring_exposures):
+        if (
+            exp.basis == "unknown"
+            or exp.exposure is None
+            or exp.variance is None
+            or exp.currency is None
+        ):
+            unresolved_count += 1
+            continue
+
+        quantified_count += 1
+        seg_key = (
+            exp.currency,
+            finding.sku,
+            finding.start_date,
+            finding.end_date,
+        )
+
+        if exp.basis == "segment_accrual":
+            if seg_key in seen_charge_segments:
                 continue
-            seg_key = (
-                exp.currency,
-                finding.sku,
-                finding.start_date,
-                finding.end_date,
+            seen_charge_segments.add(seg_key)
+            charge_gross[exp.currency] = (
+                charge_gross.get(exp.currency, ZERO) + exp.exposure
             )
-            if seg_key in seen_segments:
+            charge_net[exp.currency] = (
+                charge_net.get(exp.currency, ZERO) + exp.variance
+            )
+        elif exp.basis == "first_period_cadence":
+            if seg_key in seen_cadence_segments:
                 continue
-            seen_segments.add(seg_key)
-            totals[exp.currency] = totals.get(exp.currency, ZERO) + exp.exposure
+            seen_cadence_segments.add(seg_key)
+            cadence_gross[exp.currency] = (
+                cadence_gross.get(exp.currency, ZERO) + exp.exposure
+            )
+            cadence_net[exp.currency] = (
+                cadence_net.get(exp.currency, ZERO) + exp.variance
+            )
 
     for _, exp in zip(one_time_findings, one_time_exposures):
-        if exp.exposure is None or exp.currency is None:
+        if (
+            exp.basis == "unknown"
+            or exp.exposure is None
+            or exp.variance is None
+            or exp.currency is None
+        ):
+            unresolved_count += 1
             continue
-        totals[exp.currency] = totals.get(exp.currency, ZERO) + exp.exposure
 
-    return totals
+        quantified_count += 1
+        charge_gross[exp.currency] = (
+            charge_gross.get(exp.currency, ZERO) + exp.exposure
+        )
+        charge_net[exp.currency] = (
+            charge_net.get(exp.currency, ZERO) + exp.variance
+        )
+
+    return FamilyExposureSummary(
+        charge_exposure_by_currency=charge_gross,
+        net_charge_variance_by_currency=charge_net,
+        cadence_exposure_by_currency=cadence_gross,
+        net_cadence_variance_by_currency=cadence_net,
+        quantified_finding_count=quantified_count,
+        unresolved_finding_count=unresolved_count,
+        skipped_recurring_fields=tuple(skipped_recurring_fields),
+    )

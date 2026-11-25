@@ -12,9 +12,9 @@ class MoneyError(ValueError):
 
 
 def to_money(value: Decimal | int | str) -> Decimal:
-    """Convert to an exact 2-decimal amount. Rejects floats and sub-cent values."""
-    if isinstance(value, float):
-        raise MoneyError("Floats are not accepted for money; pass str or Decimal.")
+    """Convert to an exact 2-decimal amount. Rejects floats, booleans, and sub-cent values."""
+    if isinstance(value, (float, bool)):
+        raise MoneyError("Floats and booleans are not accepted for money; pass str or Decimal.")
     try:
         d = Decimal(str(value))
     except InvalidOperation as exc:
