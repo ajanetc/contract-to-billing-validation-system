@@ -54,6 +54,8 @@ def main():
     )
 
     print("Result:", "loaded from cache" if was_cached else "saved")
+    if result.get("elapsed_seconds") is not None:
+        print(f"Elapsed seconds: {result['elapsed_seconds']:.3f}")
     print("Token usage:", result["response"].get("usage", {}))
 
     review = review_saved_extraction(result, pages)

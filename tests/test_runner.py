@@ -41,6 +41,8 @@ def test_saves_response_and_usage(tmp_path):
 
     assert not was_cached
     assert result["response"]["usage"]["input_tokens"] == 100
+    assert isinstance(result["elapsed_seconds"], float)
+    assert result["elapsed_seconds"] >= 0.0
     assert client.messages.calls == 1
     assert len(list(tmp_path.glob("*.json"))) == 1
     assert not list(tmp_path.glob("*.pending"))

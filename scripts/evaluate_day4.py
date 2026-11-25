@@ -1,0 +1,241 @@
+"""Run Day 4 evaluation on saved extractions: accuracy ranges, Prompt A/B, E2E, and routing."""
+
+import argparse
+import csv
+import json
+from pathlib import Path
+
+from contract_billing.evaluation import (
+    compare_prompt_versions,
+    evaluate_end_to_end_vs_truth,
+    evaluate_saved_extractions,
+    load_saved_by_doc,
+)
+from contract_billing.pdf_reader import read_pdf_pages
+from contract_billing.prompts import PROMPT_REVISION
+from contract_billing.routing import (
+    compute_document_review_label,
+    extract_routing_features,
+    run_routing_experiment,
+)
+
+
+def _fmt_interval(iv) -> str:
+    if iv.total == 0:
+        return "n/a (0/0)"
+    return (
+        f"{iv.accuracy * 100:.1f}% "
+        f"[{iv.ci_low * 100:.1f}%, {iv.ci_high * 100:.1f}%] "
+        f"({iv.correct}/{iv.total})"
+    )
+
+
+def build_markdown_report(
+    model: str,
+    revision: str,
+    results_dir: str,
+) -> str:
+    data_dir = Path("data")
+    summary_a = evaluate_saved_extractions(
+        data_dir=data_dir,
+        results_dir=results_dir,
+        model=model,
+        prompt_revision=revision,
+        prompt_version="A",
+    )
+    summary_b = evaluate_saved_extractions(
+        data_dir=data_dir,
+        results_dir=results_dir,
+        model=model,
+        prompt_revision=revision,
+        prompt_version="B",
+    )
+    ab = compare_prompt_versions(summary_a, summary_b)
+    e2e = evaluate_end_to_end_vs_truth(
+        data_dir=data_dir,
+        results_dir=results_dir,
+        model=model,
+        prompt_revision=revision,
+        prompt_version="A",
+    )
+
+    ak_by_doc = {
+        d["doc_id"]: d
+        for d in json.loads(
+            (data_dir / "answer_key.json").read_text(encoding="utf-8")
+        )["documents"]
+    }
+    with (data_dir / "documents_index.csv").open(newline="", encoding="utf-8") as fh:
+        idx_by_doc = {r["doc_id"]: r for r in csv.DictReader(fh)}
+
+    saved_a = load_saved_by_doc(
+        results_dir=results_dir,
+        model=model,
+        prompt_revision=revision,
+        prompt_version="A",
+    )
+    routing_rows = []
+    for doc_id in sorted(saved_a):
+        idx_row = idx_by_doc[doc_id]
+        pages = read_pdf_pages(data_dir / idx_row["file"])
+        feats = extract_routing_features(
+            doc_id, idx_row["family_id"], saved_a[doc_id], pages
+        )
+        label = compute_document_review_label(
+            doc_id,
+            idx_row["family_id"],
+            saved_a[doc_id],
+            pages,
+            ak_by_doc[doc_id],
+        )
+        routing_rows.append(
+            {
+                "doc_id": doc_id,
+                "family_id": idx_row["family_id"],
+                "y_true": label,
+                **feats,
+            }
+        )
+    routing = run_routing_experiment(routing_rows)
+
+    lines = [
+        "# Day 4 Evaluation Report (Synthetic Benchmark)",
+        "",
+        f"- **Model:** `{model}`",
+        f"- **Prompt revision:** `{revision}`",
+        f"- **Prompt A documents evaluated:** `{summary_a.documents_evaluated}` of `125`",
+        f"- **Prompt B documents evaluated:** `{summary_b.documents_evaluated}` of `125`",
+        "",
+        "> All contracts, customers, and billing setups are synthetic. Results below reflect an experimental evaluation on saved responses, not production claims.",
+        "",
+        "## 1. Prompt A Extraction Accuracy (95% Wilson Ranges)",
+        "",
+        f"- **Schema parse rate:** `{summary_a.parse_passed_count}/{summary_a.documents_evaluated}`",
+        f"- **Documents with 100% quotes verified on stated PDF page:** `{summary_a.all_quotes_verified_count}/{summary_a.documents_evaluated}`",
+        f"- **Overall field accuracy (including answer-key `0` discount placeholders):** {_fmt_interval(summary_a.overall_accuracy)}",
+        f"- **Explicitly evidenced field accuracy:** {_fmt_interval(summary_a.explicit_field_accuracy)}",
+        "",
+        "### By Document Type",
+        "| Document Type | Accuracy [95% CI] (Correct / Applicable) |",
+        "|---|---|",
+    ]
+    for k, iv in summary_a.by_document_type.items():
+        lines.append(f"| `{k}` | {_fmt_interval(iv)} |")
+
+    lines += [
+        "",
+        "### By Layout",
+        "| Layout | Accuracy [95% CI] (Correct / Applicable) |",
+        "|---|---|",
+    ]
+    for k, iv in summary_a.by_layout.items():
+        lines.append(f"| `{k}` | {_fmt_interval(iv)} |")
+
+    lines += [
+        "",
+        "### By Language",
+        "| Language | Accuracy [95% CI] (Correct / Applicable) |",
+        "|---|---|",
+    ]
+    for k, iv in summary_a.by_language.items():
+        lines.append(f"| `{k}` | {_fmt_interval(iv)} |")
+
+    lines += [
+        "",
+        "### By Field",
+        "| Field | Accuracy [95% CI] (Correct / Applicable) |",
+        "|---|---|",
+    ]
+    for k, iv in summary_a.by_field.items():
+        lines.append(f"| `{k}` | {_fmt_interval(iv)} |")
+
+    lines += [
+        "",
+        "## 2. Prompt A vs. Prompt B (Paired Documents)",
+        "",
+        f"Paired documents (`N = {len(ab['paired_document_ids'])}`): "
+        + (", ".join(f"`{d}`" for d in ab["paired_document_ids"]) or "none"),
+        "",
+        "| Metric | Prompt A | Prompt B |",
+        "|---|---|---|",
+        f"| Parse passed | `{ab['version_A']['parse_passed']}/{ab['version_A']['documents']}` | `{ab['version_B']['parse_passed']}/{ab['version_B']['documents']}` |",
+        f"| All quotes verified | `{ab['version_A']['all_quotes_verified']}/{ab['version_A']['documents']}` | `{ab['version_B']['all_quotes_verified']}/{ab['version_B']['documents']}` |",
+        f"| Overall field accuracy | {_fmt_interval(ab['version_A']['overall_accuracy'])} | {_fmt_interval(ab['version_B']['overall_accuracy'])} |",
+        f"| Explicit field accuracy | {_fmt_interval(ab['version_A']['explicit_field_accuracy'])} | {_fmt_interval(ab['version_B']['explicit_field_accuracy'])} |",
+        f"| Mean input / output tokens | `{ab['version_A']['mean_input_tokens']} / {ab['version_A']['mean_output_tokens']}` | `{ab['version_B']['mean_input_tokens']} / {ab['version_B']['mean_output_tokens']}` |",
+        f"| Estimated cost (USD) | `${ab['version_A']['total_cost_usd']}` | `${ab['version_B']['total_cost_usd']}` |",
+        f"| Mean elapsed seconds | `{ab['version_A']['mean_elapsed_seconds'] or 'not recorded in earlier cache'}` | `{ab['version_B']['mean_elapsed_seconds'] or 'not recorded in earlier cache'}` |",
+        "",
+        "## 3. End-to-End Test: True Terms vs. AI-Extracted Terms",
+        "",
+        f"- **Complete families evaluated (`N = {len(e2e.evaluated_families)}`):** "
+        + (", ".join(f"`{f}`" for f in e2e.evaluated_families) or "none"),
+        f"- **Blocked families (evidence/parse gate):** `{e2e.blocked_families or 'none'}`",
+        f"- **True planted errors in evaluated families (`{len(e2e.true_planted_error_ids)}`):** "
+        + (", ".join(f"`{e}`" for e in e2e.true_planted_error_ids) or "none"),
+        f"- **True modeled charge variance:** `{dict(e2e.true_charge_exposure_by_currency)}`",
+        "",
+        "| Mode | Planted Errors Caught | Missed Errors | False Alarms | Families Sent to Review | Quantified Charge Variance | Unquantified / Missed Variance |",
+        "|---|---:|---|---:|---:|---|---|",
+        f"| **Without human review** *(auto-mismatch only)* | `{e2e.without_human_review.planted_errors_caught}/{e2e.without_human_review.planted_errors_total}` | `{list(e2e.without_human_review.missed_errors) or 'none'}` | `{e2e.without_human_review.false_alarm_count}` | `0/{len(e2e.evaluated_families)}` | `{e2e.without_human_review.quantified_charge_exposure_by_currency}` | `{e2e.without_human_review.unquantified_or_missed_charge_exposure_by_currency or 'none'}` |",
+        f"| **With human review** *(reviewing incomplete/blocked)* | `{e2e.with_human_review.planted_errors_caught}/{e2e.with_human_review.planted_errors_total}` | `{list(e2e.with_human_review.missed_errors) or 'none'}` | `{e2e.with_human_review.false_alarm_count}` | `{e2e.with_human_review.families_sent_to_review}/{len(e2e.evaluated_families)}` | `{e2e.with_human_review.quantified_charge_exposure_by_currency}` | `{e2e.with_human_review.unquantified_or_missed_charge_exposure_by_currency or 'none'}` |",
+        "",
+        "## 4. Review Routing Experiment (Rule Baseline vs. Logistic Regression)",
+        "",
+        f"- **Dataset:** `{routing.n_documents}` documents across `{routing.n_families}` families (`{routing.n_positive_documents}` documents with an extraction error, missing quote, or underived active discount).",
+        f"- **Cross-validation:** `{routing.n_folds}`-fold `GroupKFold` grouped by `family_id` ({routing.note})",
+        "",
+        "| Router | Precision | Recall (% Errors Caught) | F1 | % Sent to Review | TP / FP / TN / FN |",
+        "|---|---:|---:|---:|---:|---|",
+    ]
+    models_to_show = [routing.rule_focused, routing.rule_conservative]
+    if routing.logistic_regression_cv is not None:
+        models_to_show.append(routing.logistic_regression_cv)
+    for m in models_to_show:
+        lines.append(
+            f"| `{m.name}` | `{m.precision * 100:.1f}%` | `{m.share_of_errors_caught * 100:.1f}%` | "
+            f"`{m.f1:.3f}` | `{m.share_sent_to_review * 100:.1f}%` | "
+            f"`{m.tp} / {m.fp} / {m.tn} / {m.fn}` |"
+        )
+
+    lines += [
+        "",
+        "## 5. Observed Failure Patterns & Proposed Fixes",
+        "",
+    ]
+    for pat in summary_a.failure_patterns:
+        docs_str = ", ".join(f"`{d}`" for d in pat.affected_documents)
+        lines.append(
+            f"- **{pat.title}** (`{pat.count}` occurrence(s) across {docs_str}): {pat.proposed_fix}"
+        )
+
+    return "\n".join(lines) + "\n"
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model", default="claude-sonnet-4-6")
+    parser.add_argument("--revision", default=PROMPT_REVISION)
+    parser.add_argument("--results-dir", default="results/extractions")
+    parser.add_argument(
+        "--output",
+        default=None,
+        help="Optional path to write Markdown report (e.g. reports/day4_evaluation.md)",
+    )
+    args = parser.parse_args(argv)
+
+    report_md = build_markdown_report(
+        model=args.model,
+        revision=args.revision,
+        results_dir=args.results_dir,
+    )
+    print(report_md)
+    if args.output:
+        out_path = Path(args.output)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(report_md, encoding="utf-8")
+        print(f"Saved report to {out_path}")
+
+
+if __name__ == "__main__":
+    main()

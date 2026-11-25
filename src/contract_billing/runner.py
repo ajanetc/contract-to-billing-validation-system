@@ -1,6 +1,7 @@
 """Run an extraction request and save its complete response."""
 
 import json
+import time
 from pathlib import Path
 
 from contract_billing.extractor import MAX_OUTPUT_TOKENS, request_extraction
@@ -51,7 +52,9 @@ def run_extraction(
             "Review it before retrying."
         ) from None
 
+    started = time.perf_counter()
     response = request_extraction(client, pages, version, model)
+    elapsed_seconds = round(time.perf_counter() - started, 3)
 
     result = {
         "document_id": document_id,
@@ -59,6 +62,7 @@ def run_extraction(
         "prompt_revision": PROMPT_REVISION,
         "model": model,
         "max_tokens": MAX_OUTPUT_TOKENS,
+        "elapsed_seconds": elapsed_seconds,
         "response": response.model_dump(mode="json"),
     }
 
