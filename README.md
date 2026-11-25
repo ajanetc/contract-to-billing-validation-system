@@ -11,9 +11,9 @@ This project reads SaaS contract PDFs (English and Spanish), extracts the billin
 | Day | Scope | Status |
 |---|---|---|
 | 1 | Data formats, money/date rules, expected-schedule engine, synthetic contract PDFs + answer key + billing setup with planted errors, tests | ✅ Done |
-| 2 | LLM extraction with evidence (quote + page), extraction accuracy eval | ⏳ Next |
-| 3 | Effective-dated terms from AI output, billing-setup checks with $ exposure | |
-| 4 | End-to-end test (correct terms vs AI terms), review-routing model | |
+| 2 | LLM extraction with evidence (quote + page), relative-start resolution, evidence & accuracy eval, saved-response runner | ✅ Done (pilot on 8 PDFs) |
+| 3 | Effective-dated term reconstruction, recurring/one-time/frequency billing-setup checks, modeled setup variance (`exposure.py`), saved-extraction E2E tests | 🚧 In progress (hardening variance reporting & edge tests) |
+| 4 | Full-batch E2E evaluation (correct terms vs AI terms), review-routing model | ⏳ Next |
 | 5 | Streamlit + SQLite review app, write-up | |
 
 ## Quick start
@@ -64,16 +64,32 @@ These are written down so the expected numbers can be checked by hand.
 
 ```
 src/contract_billing/
-  money.py, dates.py        # exact money, EN/ES amount parsing, month math
-  schemas.py                # ContractDocument (answer key + AI target), evidence-wrapped extraction format
-  billing/schedule.py       # expected billing schedule engine
-  generation/               # synthetic families, PDF rendering, billing setup with planted errors
-scripts/generate_dataset.py
-tests/                      # hand-worked schedule examples, dataset integrity, determinism
+  money.py, dates.py            # exact money, EN/ES amount parsing, month math
+  schemas.py                    # ContractDocument + evidence-wrapped ExtractedDocument
+  pdf_reader.py, prompts.py     # PDF text extraction and Claude extraction prompts
+  extractor.py, runner.py       # Anthropic extraction runner with fingerprinted JSON cache
+  validate_extraction.py        # saved-response parsing, relative-start resolution, strict guards
+  review_extraction.py          # parse vs. strict conversion review + PDF quote checking
+  extraction_records.py         # ExtractedDocument -> reconstruction record bridge
+  reconstruction.py             # effective-dated term segments + inherited discounts
+  discount_dates.py             # conservative EN/ES discount end-date derivation
+  billing/
+    schedule.py                 # expected billing schedule engine
+    comparison.py               # recurring term coverage, price, discount, frequency checks
+    one_time_comparison.py      # one-time fee/credit checks (schedule + extracted items)
+    term_context.py             # evidenced currency and billing-frequency extraction
+    term_frequency.py           # conservative per-segment billing-frequency assignment
+    exposure.py                 # modeled setup variance using schedule accrual rules
+    family_validation.py        # end-to-end family validation from extracted documents
+  generation/                   # synthetic families, PDF rendering, billing setup with planted errors
+scripts/                        # dataset generation, extraction runner, eval & pilot check scripts
+tests/                          # unit, dataset-integrity, and saved-extraction E2E tests
 ```
 
-## Tests (28)
+## Tests (213)
 
 - Hand-worked schedule examples (proration, mid-year amendment with discount, discount ending mid-quarter, termination cut-off, one-time items)
 - Money and date rules (float/sub-cent rejection, EN vs ES parsing, month-end clamping)
-- Dataset checks: same seed → byte-identical output; every document validates; every billing field's evidence text is actually on the recorded PDF page; the stale summary value is never the answer; term segments don't overlap; full months equal quantity × price; every planted error shows up in the setup and every other row matches the truth.
+- Dataset checks: same seed → byte-identical output; every document validates; every billing field's evidence text is actually on the recorded PDF page; the stale summary value is never the answer; term segments don't overlap; full months equal quantity × price; every planted error shows up in the setup and every other row matches the truth
+- Extraction, evidence, reconstruction, billing-comparison, and modeled-variance checks (relative starts, Spanish dates/durations, unknown-discount safeguards, frequency & one-time checks)
+- End-to-end integration tests using saved Claude responses to synthetic contract PDFs (`F003` and `F008` through `billing_setup.csv` / `billing_one_time_items.csv` comparison, plus Spanish relative-start reconstruction on `OF-2025-0005`) without reading `answer_key.json`.

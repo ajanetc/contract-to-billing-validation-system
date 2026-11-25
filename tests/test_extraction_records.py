@@ -96,3 +96,35 @@ def test_relative_start_is_not_silently_converted():
 
     with pytest.raises(ValueError, match="Relative service starts"):
         extraction_to_record(extracted, "OF-1", "F1")
+
+
+def test_resolved_relative_start_preserves_offset_and_effective_evidence():
+    from contract_billing.resolve_dates import resolve_service_start
+
+    data = example_extraction().model_dump(mode="json")
+    data["service_start_date"] = None
+    data["relative_service_start_days"] = evidence(
+        30, "thirty days after the Effective Date"
+    )
+    resolved = resolve_service_start(ExtractedDocument.model_validate(data))
+
+    record = extraction_to_record(resolved, "OF-1", "F1")
+
+    assert record["fields"]["service_start_date"] == "2026-01-31"
+    assert record["fields"]["relative_service_start_days"] == 30
+    assert {
+        "field": "relative_service_start_days",
+        "text": "thirty days after the Effective Date",
+        "page": 1,
+    } in record["evidence"]
+
+
+def test_inconsistent_resolved_relative_start_is_rejected():
+    data = example_extraction().model_dump(mode="json")
+    data["relative_service_start_days"] = evidence(
+        30, "thirty days after the Effective Date"
+    )
+    extracted = ExtractedDocument.model_validate(data)
+
+    with pytest.raises(ValueError, match="does not match relative offset"):
+        extraction_to_record(extracted, "OF-1", "F1")

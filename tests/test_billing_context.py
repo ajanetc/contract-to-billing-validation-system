@@ -47,6 +47,12 @@ def test_explicit_context_retains_sources():
         ("quarterly", "Trimestral"),
         ("annual", "Anual"),
         ("annual", "Annually"),
+        ("quarterly", "Fees are billed quarterly in USD."),
+        ("annual", "Billing Frequency Annually"),
+        (
+            "quarterly",
+            "Los importes se facturan con periodicidad trimestral en EUR",
+        ),
     ],
 )
 def test_supported_frequency_quotes(value, quote):
@@ -58,6 +64,35 @@ def test_supported_frequency_quotes(value, quote):
 
     assert context.billing_frequency.value == value
     assert context.billing_frequency.status == "explicit"
+
+
+def test_conflicting_frequency_quote_stays_unknown():
+    doc = document()
+    doc["evidence"][0]["text"] = "Monthly or quarterly"
+
+    context = extract_billing_context(doc)
+
+    assert context.billing_frequency.value is None
+    assert context.billing_frequency.status == "unknown"
+
+
+@pytest.mark.parametrize(
+    ("value", "quote"),
+    [
+        ("USD", "Fees are billed quarterly in USD."),
+        ("USD", "Currency USD"),
+        ("EUR", "Los importes se facturan con periodicidad trimestral en EUR"),
+    ],
+)
+def test_supported_narrative_currency_quotes(value, quote):
+    doc = document()
+    doc["fields"]["currency"] = value
+    doc["evidence"][1]["text"] = quote
+
+    context = extract_billing_context(doc)
+
+    assert context.currency.value == value
+    assert context.currency.status == "explicit"
 
 
 def test_missing_frequency_evidence_stays_unknown():

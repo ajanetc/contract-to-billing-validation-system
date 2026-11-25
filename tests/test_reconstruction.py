@@ -1,27 +1,18 @@
-import copy
-import json
+"""Tests for contract family term reconstruction and safety guards."""
+
 from datetime import date
 from decimal import Decimal
-from pathlib import Path
+
+import pytest
 
 from contract_billing.reconstruction import reconstruct_family
 
-
-def get_document(document_id):
-    path = Path(__file__).resolve().parents[1] / "data" / "answer_key.json"
-
-    with path.open(encoding="utf-8") as file:
-        answer_key = json.load(file)
-
-    return next(
-        doc for doc in answer_key["documents"]
-        if doc["doc_id"] == document_id
-    )
+from conftest import answer_key_document, answer_key_family
 
 
 def test_amendment_preserves_history_and_inherits_discount():
-    order = get_document("OF-2025-0002")
-    amendment = get_document("AMD-0002-01")
+    order = answer_key_document("OF-2025-0002")
+    amendment = answer_key_document("AMD-0002-01")
 
     terms = reconstruct_family([order, amendment])
     core = sorted(
@@ -53,7 +44,7 @@ def test_amendment_preserves_history_and_inherits_discount():
 
 
 def test_unsupported_zero_remains_unknown():
-    order = copy.deepcopy(get_document("OF-2025-0004"))
+    order = answer_key_document("OF-2025-0004")
     items = order["fields"]["line_items"]
 
     index = next(
@@ -61,7 +52,6 @@ def test_unsupported_zero_remains_unknown():
         if item["sku"] == "SSO-ADD"
     )
 
-    # Create a case with zero in the key but no supporting evidence.
     items[index]["discount_percent"] = "0"
     field = f"line_items[{index}].discount_percent"
     order["evidence"] = [
@@ -77,9 +67,9 @@ def test_unsupported_zero_remains_unknown():
 
 
 def test_renewal_starts_a_new_term_after_the_original():
-    order = get_document("OF-2025-0001")
-    amendment = get_document("AMD-0001-01")
-    renewal = get_document("RNW-0001-01")
+    order = answer_key_document("OF-2025-0001")
+    amendment = answer_key_document("AMD-0001-01")
+    renewal = answer_key_document("RNW-0001-01")
 
     terms = reconstruct_family([renewal, amendment, order])
     seats = sorted(
@@ -99,11 +89,83 @@ def test_renewal_starts_a_new_term_after_the_original():
 
 
 def test_termination_uses_termination_date_not_notice_date():
-    order = get_document("OF-2026-0010")
-    termination = get_document("TRM-0010-01")
+    order = answer_key_document("OF-2026-0010")
+    termination = answer_key_document("TRM-0010-01")
 
     terms = reconstruct_family([order, termination])
 
     assert terms
     assert all(term.end_date <= date(2027, 1, 14) for term in terms)
     assert max(term.end_date for term in terms) == date(2027, 1, 14)
+
+
+def test_amendment_can_add_a_product_without_assuming_a_discount():
+    family = answer_key_family("F005")
+    order = next(
+        doc for doc in family
+        if doc["fields"]["document_type"] == "order_form"
+    )
+    amendment = next(
+        doc for doc in family
+        if doc["fields"]["document_type"] == "amendment"
+        and any(
+            item["sku"] == "SSO-ADD"
+            for item in doc["fields"]["line_items"]
+        )
+    )
+
+    assert all(
+        item["sku"] != "SSO-ADD"
+        for item in order["fields"]["line_items"]
+    )
+
+    items = amendment["fields"]["line_items"]
+    index = next(
+        i for i, item in enumerate(items)
+        if item["sku"] == "SSO-ADD"
+    )
+
+    items[index]["discount_percent"] = "0"
+    discount_field = f"line_items[{index}].discount_percent"
+    amendment["evidence"] = [
+        entry for entry in amendment["evidence"]
+        if entry["field"] != discount_field
+    ]
+
+    terms = reconstruct_family([order, amendment])
+    added = next(term for term in terms if term.sku == "SSO-ADD")
+
+    assert added.start_date == date.fromisoformat(
+        amendment["fields"]["effective_date"]
+    )
+    assert added.end_date == date.fromisoformat(
+        order["fields"]["term_end_date"]
+    )
+    assert added.quantity.value == items[index]["quantity"]
+    assert added.unit_price.value == Decimal(items[index]["unit_price"])
+    assert added.unit_price.source_document == amendment["doc_id"]
+    assert added.discount_percent.status == "unknown"
+    assert added.discount_percent.value is None
+
+
+def test_amendment_date_without_evidence_is_rejected():
+    order = answer_key_document("OF-2025-0002")
+    amendment = answer_key_document("AMD-0002-01")
+
+    amendment["evidence"] = [
+        entry for entry in amendment["evidence"]
+        if entry["field"] != "effective_date"
+    ]
+
+    with pytest.raises(ValueError, match="evidence"):
+        reconstruct_family([order, amendment])
+
+
+def test_amendment_discount_duration_is_not_silently_ignored():
+    order = answer_key_document("OF-2025-0002")
+    amendment = answer_key_document("AMD-0002-01")
+
+    amendment["fields"]["line_items"][0]["discount_months"] = 3
+
+    with pytest.raises(ValueError, match="discount"):
+        reconstruct_family([order, amendment])

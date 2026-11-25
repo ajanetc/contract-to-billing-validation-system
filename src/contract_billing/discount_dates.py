@@ -77,8 +77,16 @@ def _evidence_source(document, field):
     )
 
 
+_RELATIVE_WORD_DAYS = {
+    "thirty": 30,
+    "treinta": 30,
+    "forty-five": 45,
+    "cuarenta y cinco": 45,
+}
+
+
 def _date_from_supported_quote(quote):
-    """Parse an exact ISO or supported English date quote."""
+    """Parse an exact ISO or supported English/Spanish date quote."""
     text = quote.strip()
 
     try:
@@ -91,6 +99,40 @@ def _date_from_supported_quote(quote):
             return datetime.strptime(text, date_format).date()
         except ValueError:
             continue
+
+    spanish = _spanish_date_from_quote(text)
+    if spanish is not None:
+        return spanish
+
+    effective_spanish = re.fullmatch(
+        r"entra en vigor el (.+)",
+        text,
+        flags=re.IGNORECASE,
+    )
+    if effective_spanish is not None:
+        return _spanish_date_from_quote(effective_spanish.group(1))
+
+    return None
+
+
+def _relative_days_from_quote(quote):
+    """Parse supported English or Spanish relative service-start wording."""
+    text = quote.strip()
+    patterns = (
+        r"([a-z0-9-]+)\s+days after the effective date",
+        r"(?:el plazo de suscripci[oó]n comienza\s+)?([a-z0-9-]+(?:\s+y\s+[a-z]+)?)\s+d[ií]as despu[eé]s de la fecha de entrada en vigor",
+    )
+
+    for pattern in patterns:
+        match = re.fullmatch(pattern, text, flags=re.IGNORECASE)
+        if match is None:
+            continue
+
+        token = " ".join(match.group(1).lower().split())
+        if token.isdigit():
+            return int(token)
+        if token in _RELATIVE_WORD_DAYS:
+            return _RELATIVE_WORD_DAYS[token]
 
     return None
 
@@ -134,14 +176,13 @@ def _supported_start_sources(document, start_date):
     if _spanish_date_from_quote(start_source.quote) == start_date:
         return (start_source,)
 
-    # Narrow relative-date case supported by the F047 document.
-    relative_match = re.fullmatch(
-        r"thirty days after the effective date",
-        start_source.quote.strip(),
-        flags=re.IGNORECASE,
-    )
+    # Supported English or Spanish relative-date wording.
+    quoted_days = _relative_days_from_quote(start_source.quote)
+    if quoted_days is None:
+        return None
 
-    if relative_match is None:
+    recorded_days = document["fields"].get("relative_service_start_days")
+    if recorded_days is not None and recorded_days != quoted_days:
         return None
 
     effective_source = _evidence_source(document, "effective_date")
@@ -162,7 +203,7 @@ def _supported_start_sources(document, start_date):
     if quoted_effective_date != effective_date:
         return None
 
-    if effective_date + timedelta(days=30) != start_date:
+    if effective_date + timedelta(days=quoted_days) != start_date:
         return None
 
     return (effective_source, start_source)
@@ -227,25 +268,37 @@ def _duration_matches(quote, months, discount_source, discount_percent):
         return int(english.group(1)) == months
 
     spanish = re.fullmatch(
-        r"durante los primeros (\d+) meses",
+        r"(?:con un descuento del (\d+(?:[.,]\d+)?)\s*%\s+)?durante los primeros (\d+) meses",
         quote.strip(),
         flags=re.IGNORECASE,
     )
 
-    if spanish is None or int(spanish.group(1)) != months:
+    if spanish is None or int(spanish.group(2)) != months:
         return False
 
-    # For this Spanish case, require a separate numeric percentage quote.
+    if spanish.group(1) is not None:
+        inline_percent = Decimal(spanish.group(1).replace(",", "."))
+        if inline_percent != discount_percent:
+            return False
+
+    # For this Spanish case, require a matching percentage quote as well.
     # Wording that includes additional conditions remains unknown.
     if discount_source is None:
         return False
 
     percent_match = re.fullmatch(
-        r"(\d+(?:[.,]\d+)?)\s*%",
+        r"(?:con un descuento del\s+)?(\d+(?:[.,]\d+)?)\s*%(?:\s+durante los primeros (\d+) meses)?",
         discount_source.quote.strip(),
+        flags=re.IGNORECASE,
     )
 
     if percent_match is None:
+        return False
+
+    if (
+        percent_match.group(2) is not None
+        and int(percent_match.group(2)) != months
+    ):
         return False
 
     quoted_percent = Decimal(percent_match.group(1).replace(",", "."))

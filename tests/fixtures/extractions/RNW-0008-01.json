@@ -1,0 +1,40 @@
+{
+  "document_id": "RNW-0008-01",
+  "prompt_version": "A",
+  "prompt_revision": "relative-and-discount-v2",
+  "model": "claude-sonnet-4-6",
+  "max_tokens": 4096,
+  "response": {
+    "id": "msg_011ChKDoTcCvQXqDhAxFMsu9",
+    "container": null,
+    "content": [
+      {
+        "citations": null,
+        "text": "```json\n{\n  \"document_type\": {\n    \"value\": \"renewal\",\n    \"quote\": \"RENEWAL ORDER FORM\",\n    \"page\": 1\n  },\n  \"language\": \"en\",\n  \"customer_name\": {\n    \"value\": \"Sagebrush Energy Services LLC\",\n    \"quote\": \"Customer: Sagebrush Energy Services LLC\",\n    \"page\": 1\n  },\n  \"document_number\": {\n    \"value\": \"RNW-0008-01\",\n    \"quote\": \"Document No.: RNW-0008-01\",\n    \"page\": 1\n  },\n  \"references_document\": {\n    \"value\": \"OF-2025-0008\",\n    \"quote\": \"Renews Order Form No. OF-2025-0008\",\n    \"page\": 2\n  },\n  \"effective_date\": {\n    \"value\": \"2026-09-01\",\n    \"quote\": \"Effective Date 1 September 2026\",\n    \"page\": 2\n  },\n  \"service_start_date\": {\n    \"value\": \"2026-09-01\",\n    \"quote\": \"Service Start Date 1 September 2026\",\n    \"page\": 2\n  },\n  \"relative_service_start_days\": null,\n  \"term_end_date\": {\n    \"value\": \"2027-08-31\",\n    \"quote\": \"Term End Date 31 August 2027\",\n    \"page\": 2\n  },\n  \"billing_frequency\": {\n    \"value\": \"annual\",\n    \"quote\": \"Billing Frequency Annually\",\n    \"page\": 2\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"quote\": \"Currency USD\",\n    \"page\": 2\n  },\n  \"line_items\": [\n    {\n      \"sku\": {\n        \"value\": \"PLT-ENT\",\n        \"quote\": \"PLT-ENT\",\n        \"page\": 2\n      },\n      \"description\": {\n        \"value\": \"Platform Subscription - Enterprise\",\n        \"quote\": \"Platform Subscription - Enterprise\",\n        \"page\": 2\n      },\n      \"quantity\": {\n        \"value\": 1,\n        \"quote\": \"1\",\n        \"page\": 2\n      },\n      \"unit_price\": {\n        \"value\": \"4410.00\",\n        \"quote\": \"$4,410.00\",\n        \"page\": 2\n      },\n      \"discount_percent\": {\n        \"value\": 0,\n        \"quote\": \"None\",\n        \"page\": 2\n      },\n      \"discount_months\": null\n    },\n    {\n      \"sku\": {\n        \"value\": \"SUP-PREM\",\n        \"quote\": \"SUP-PREM\",\n        \"page\": 2\n      },\n      \"description\": {\n        \"value\": \"Premium Support\",\n        \"quote\": \"Premium Support\",\n        \"page\": 2\n      },\n      \"quantity\": {\n        \"value\": 1,\n        \"quote\": \"1\",\n        \"page\": 2\n      },\n      \"unit_price\": {\n        \"value\": \"787.50\",\n        \"quote\": \"$787.50\",\n        \"page\": 2\n      },\n      \"discount_percent\": {\n        \"value\": 0,\n        \"quote\": \"None\",\n        \"page\": 2\n      },\n      \"discount_months\": null\n    }\n  ],\n  \"one_time_charges\": [],\n  \"termination_date\": null\n}\n```",
+        "type": "text"
+      }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-4-6",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "inference_geo": "global",
+      "input_tokens": 2701,
+      "output_tokens": 871,
+      "output_tokens_details": null,
+      "server_tool_use": null,
+      "service_tier": "standard",
+      "speed": "standard"
+    }
+  }
+}

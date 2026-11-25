@@ -4,6 +4,8 @@ This preserves recorded quotes but does not check them against the PDF or
 establish that they semantically support the extracted values.
 """
 
+from datetime import timedelta
+
 from contract_billing.schemas import ExtractedDocument
 
 
@@ -55,10 +57,18 @@ def extraction_to_record(
     if extracted.document_number.value != document_id:
         raise ValueError("Extracted document number does not match document ID")
 
-    # A derived start needs special provenance handling that this bridge
-    # does not yet implement.
     if extracted.relative_service_start_days is not None:
-        raise ValueError("Relative service starts are not supported yet")
+        if extracted.service_start_date is None:
+            raise ValueError(
+                "Relative service starts must be resolved before conversion"
+            )
+        expected_start = extracted.effective_date.value + timedelta(
+            days=extracted.relative_service_start_days.value
+        )
+        if extracted.service_start_date.value != expected_start:
+            raise ValueError(
+                "Resolved service start date does not match relative offset"
+            )
 
     evidence = []
     fields = _flatten_evidence(

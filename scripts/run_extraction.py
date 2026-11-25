@@ -57,14 +57,30 @@ def main():
     print("Token usage:", result["response"].get("usage", {}))
 
     review = review_saved_extraction(result, pages)
-    print("Format validation passed:", review["validation_passed"])
+    parse_passed = review.get("parse_passed", review["validation_passed"])
+    strict_passed = review.get(
+        "strict_conversion_passed",
+        review["validation_passed"],
+    )
 
-    if review["validation_passed"]:
+    print("Format parsing passed:", parse_passed)
+    print("Strict billing conversion passed:", strict_passed)
+
+    if parse_passed:
         checks = review["evidence_checks"]
         found = sum(check["quote_found"] for check in checks)
         print(f"Quotes found on stated pages: {found}/{len(checks)}")
+        if not strict_passed:
+            print(
+                "Strict conversion note:",
+                review.get("strict_conversion_error")
+                or review.get("validation_error"),
+            )
     else:
-        print("Validation issue:", review["validation_error"])
+        print(
+            "Validation issue:",
+            review.get("parse_error") or review.get("validation_error"),
+        )
 
 
 if __name__ == "__main__":

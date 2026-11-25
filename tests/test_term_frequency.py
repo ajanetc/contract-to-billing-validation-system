@@ -1,22 +1,10 @@
-import json
 from dataclasses import replace
 from datetime import date
-from pathlib import Path
 
 from contract_billing.billing.term_frequency import frequency_for_term
 from contract_billing.reconstruction import reconstruct_family
 
-
-def get_family(family_id):
-    path = Path(__file__).resolve().parents[1] / "data" / "answer_key.json"
-
-    with path.open(encoding="utf-8") as file:
-        answer_key = json.load(file)
-
-    return [
-        doc for doc in answer_key["documents"]
-        if doc["family_id"] == family_id
-    ]
+from conftest import answer_key_family
 
 
 def get_term(documents, sku, start):
@@ -27,7 +15,7 @@ def get_term(documents, sku, start):
 
 
 def test_original_segment_before_amendment_uses_order_frequency():
-    documents = get_family("F001")
+    documents = answer_key_family("F001")
     term = get_term(documents, "SEAT-PRO", date(2025, 4, 15))
 
     frequency = frequency_for_term(term, documents)
@@ -38,7 +26,7 @@ def test_original_segment_before_amendment_uses_order_frequency():
 
 
 def test_segment_after_amendment_stays_unknown():
-    documents = get_family("F001")
+    documents = answer_key_family("F001")
     term = get_term(documents, "SEAT-PRO", date(2026, 6, 28))
 
     frequency = frequency_for_term(term, documents)
@@ -48,7 +36,7 @@ def test_segment_after_amendment_stays_unknown():
 
 
 def test_segment_spanning_amendment_stays_unknown():
-    documents = get_family("F001")
+    documents = answer_key_family("F001")
     term = get_term(documents, "SEAT-PRO", date(2025, 4, 15))
 
     # Invent a segment spanning the amendment to test the safeguard.
@@ -61,7 +49,7 @@ def test_segment_spanning_amendment_stays_unknown():
 
 
 def test_renewal_uses_its_own_frequency():
-    documents = get_family("F023")
+    documents = answer_key_family("F023")
     term = get_term(documents, "SSO-ADD", date(2026, 8, 15))
 
     frequency = frequency_for_term(term, documents)
@@ -72,7 +60,7 @@ def test_renewal_uses_its_own_frequency():
 
 
 def test_missing_order_frequency_evidence_stays_unknown():
-    documents = get_family("F001")
+    documents = answer_key_family("F001")
     term = get_term(documents, "SEAT-PRO", date(2025, 4, 15))
 
     order = next(

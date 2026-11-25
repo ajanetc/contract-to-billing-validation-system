@@ -312,3 +312,184 @@ def compare_one_time_items(expected_rows, configured_rows):
                 )
 
     return findings
+
+
+def _prepare_extracted_one_time(rows):
+    prepared = []
+
+    for row in rows:
+        kind = _required_text(row, "kind")
+        if kind not in {"fee", "credit"}:
+            raise ValueError(f"Unsupported extracted item kind: {kind}")
+
+        amount = _required_amount(row)
+        if amount <= 0:
+            raise ValueError("Extracted one-time amount must be positive")
+
+        raw_currency = row.get("currency")
+        if raw_currency is None or raw_currency == "":
+            currency = None
+        elif isinstance(raw_currency, str) and raw_currency.strip():
+            currency = raw_currency.strip().upper()
+        else:
+            raise ValueError("Invalid currency on extracted one-time item")
+
+        prepared.append(
+            {
+                "family_id": _required_text(row, "family_id"),
+                "kind": kind,
+                "description": _required_text(row, "description"),
+                "amount": amount,
+                "currency": currency,
+            }
+        )
+
+    return prepared
+
+
+def compare_extracted_one_time_items(extracted_rows, configured_rows):
+    """Compare extracted one-time items against configured items.
+
+    Extracted items lack a structured charge_date field, so matched items route
+    charge timing to needs_review without inventing a date.
+    """
+    expected = _prepare_extracted_one_time(extracted_rows)
+    configured = _prepare_configured(configured_rows)
+
+    expected_groups = defaultdict(list)
+    configured_groups = defaultdict(list)
+
+    for item in expected:
+        expected_groups[_key(item)].append(item)
+
+    for item in configured:
+        configured_groups[_key(item)].append(item)
+
+    findings = []
+
+    for key in sorted(set(expected_groups) | set(configured_groups)):
+        family_id, kind, description = key
+        expected_items = expected_groups[key]
+        configured_items = configured_groups[key]
+
+        if len(expected_items) > 1 or len(configured_items) > 1:
+            findings.append(
+                OneTimeFinding(
+                    family_id=family_id,
+                    kind=kind,
+                    description=description,
+                    field="coverage",
+                    status="needs_review",
+                    expected=len(expected_items),
+                    actual=len(configured_items),
+                    reason="Multiple one-time items share the same description",
+                )
+            )
+            continue
+
+        if expected_items and not configured_items:
+            findings.append(
+                OneTimeFinding(
+                    family_id=family_id,
+                    kind=kind,
+                    description=description,
+                    field="coverage",
+                    status="mismatch",
+                    expected="present",
+                    actual="missing",
+                    reason="No configured item matches this extracted item",
+                )
+            )
+            continue
+
+        if configured_items and not expected_items:
+            actual_item = configured_items[0]
+            findings.append(
+                OneTimeFinding(
+                    family_id=family_id,
+                    kind=kind,
+                    description=description,
+                    field="coverage",
+                    status="mismatch",
+                    expected="missing",
+                    actual="present",
+                    charge_date=actual_item["charge_date"],
+                    reason="No extracted item matches this configured item",
+                )
+            )
+            continue
+
+        expected_item = expected_items[0]
+        actual_item = configured_items[0]
+
+        if expected_item["currency"] is None:
+            findings.append(
+                OneTimeFinding(
+                    family_id=family_id,
+                    kind=kind,
+                    description=description,
+                    field="currency",
+                    status="needs_review",
+                    expected=None,
+                    actual=actual_item["currency"],
+                    charge_date=actual_item["charge_date"],
+                    reason="Extracted item currency is unknown",
+                )
+            )
+        elif expected_item["currency"] != actual_item["currency"]:
+            findings.append(
+                OneTimeFinding(
+                    family_id=family_id,
+                    kind=kind,
+                    description=description,
+                    field="currency",
+                    status="mismatch",
+                    expected=expected_item["currency"],
+                    actual=actual_item["currency"],
+                    charge_date=actual_item["charge_date"],
+                    reason="Currencies differ; amounts were not compared",
+                )
+            )
+        else:
+            expected_signed = (
+                -expected_item["amount"]
+                if kind == "credit"
+                else expected_item["amount"]
+            )
+            actual_signed = (
+                -actual_item["amount"]
+                if kind == "credit"
+                else actual_item["amount"]
+            )
+
+            if expected_signed != actual_signed:
+                findings.append(
+                    OneTimeFinding(
+                        family_id=family_id,
+                        kind=kind,
+                        description=description,
+                        field="amount",
+                        status="mismatch",
+                        expected=expected_signed,
+                        actual=actual_signed,
+                        charge_date=actual_item["charge_date"],
+                    )
+                )
+
+        findings.append(
+            OneTimeFinding(
+                family_id=family_id,
+                kind=kind,
+                description=description,
+                field="charge_date",
+                status="needs_review",
+                expected=None,
+                actual=actual_item["charge_date"],
+                charge_date=actual_item["charge_date"],
+                reason=(
+                    "Extracted one-time charge has no structured charge_date"
+                ),
+            )
+        )
+
+    return findings

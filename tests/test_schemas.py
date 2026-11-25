@@ -6,6 +6,8 @@ from pydantic import ValidationError
 
 from contract_billing.schemas import ContractDocument, ExtractedDocument, LineItem
 
+from conftest import ev
+
 
 def _order(**kw):
     base = dict(document_type="order_form", language="en", customer_name="Acme Inc.", document_number="OF-2026-0001",
@@ -43,7 +45,6 @@ def test_line_item_rejects_sub_cent_price_and_bad_discount():
 
 
 def test_extracted_document_converts_and_validates():
-    ev = lambda v, q=None: {"value": v, "quote": q or str(v), "page": 1}  # noqa: E731
     raw = {
         "document_type": ev("order_form", "ORDER FORM"), "language": "en",
         "customer_name": ev("Acme Inc."), "document_number": ev("OF-2026-0001"),
@@ -56,3 +57,61 @@ def test_extracted_document_converts_and_validates():
     doc = ExtractedDocument.model_validate(raw).to_contract_document()
     assert doc.line_items[0].discount_percent == Decimal("15")
     assert doc.term_end_date == date(2026, 12, 31)
+
+
+def _extracted_for_safeguard(
+    document_type="order_form", discount=None, discount_months=None
+):
+    return ExtractedDocument.model_validate(
+        {
+            "document_type": ev(document_type),
+            "language": "en",
+            "customer_name": ev("Example Co"),
+            "document_number": ev("DOC-001"),
+            "references_document": (
+                ev("OF-001") if document_type == "amendment" else None
+            ),
+            "effective_date": ev("2026-01-01"),
+            "service_start_date": ev("2026-01-01"),
+            "term_end_date": ev("2026-12-31"),
+            "billing_frequency": ev("monthly"),
+            "currency": ev("USD"),
+            "line_items": [
+                {
+                    "sku": ev("SEAT"),
+                    "description": ev("User seat"),
+                    "quantity": ev(5),
+                    "unit_price": ev("62.50"),
+                    "discount_percent": discount,
+                    "discount_months": discount_months,
+                }
+            ],
+        }
+    )
+
+
+def test_order_form_with_unknown_discount_is_blocked():
+    with pytest.raises(ValueError, match="discount is unknown"):
+        _extracted_for_safeguard().to_contract_document()
+
+
+def test_order_form_with_explicit_zero_can_convert():
+    converted = _extracted_for_safeguard(
+        discount=ev("0")
+    ).to_contract_document()
+    assert converted.line_items[0].discount_percent == 0
+
+
+def test_amendment_without_discount_can_convert():
+    converted = _extracted_for_safeguard(
+        document_type="amendment"
+    ).to_contract_document()
+    assert converted.document_type.value == "amendment"
+
+
+def test_amendment_discount_change_is_blocked():
+    with pytest.raises(ValueError, match="discount changes"):
+        _extracted_for_safeguard(
+            document_type="amendment",
+            discount=ev("10"),
+        ).to_contract_document()

@@ -10,14 +10,11 @@ import json
 import re
 from pathlib import Path
 
-from contract_billing.billing.comparison import compare_billing_setup
-from contract_billing.billing.reconstruction_adapter import (
-    reconstructed_terms_to_rows,
+from contract_billing.billing.family_validation import (
+    validate_family_extractions,
 )
-from contract_billing.check_evidence import check_document_evidence
 from contract_billing.extraction_records import extraction_to_record
 from contract_billing.pdf_reader import read_pdf_pages
-from contract_billing.reconstruction import reconstruct_family
 from contract_billing.validate_extraction import parse_saved_extraction
 
 
@@ -117,11 +114,6 @@ def load_saved_extraction(
     if extracted.document_number.value != document_id:
         raise ValueError(f"{document_id}: extracted document number differs")
 
-    if extracted.relative_service_start_days is not None:
-        raise ValueError(
-            f"{document_id}: relative starts are outside this pilot's scope"
-        )
-
     return path, extracted
 
 
@@ -136,8 +128,9 @@ def reconstruction_record(document_id, extracted, family_id=FAMILY_ID):
 def report_family(family_id, document_ids, model, revision, version):
     _validate_selection(family_id, document_ids)
 
-    records = []
-    extractions = []
+    extractions_by_doc = {}
+    pages_by_doc = {}
+    paths_by_doc = {}
 
     print(f"=== {family_id}: saved extraction review ===")
     print("Document list supplied:", ", ".join(document_ids))
@@ -153,48 +146,31 @@ def report_family(family_id, document_ids, model, revision, version):
         pages = read_pdf_pages(
             Path("data/documents") / f"{document_id}.pdf"
         )
-        checks = check_document_evidence(extracted, pages)
-        missing = [check for check in checks if not check["quote_found"]]
+        extractions_by_doc[document_id] = extracted
+        pages_by_doc[document_id] = pages
+        paths_by_doc[document_id] = path
 
+    setup_rows = read_csv(Path("data/billing_setup.csv"))
+    configured_items = read_csv(Path("data/billing_one_time_items.csv"))
+
+    report = validate_family_extractions(
+        family_id=family_id,
+        document_ids=document_ids,
+        extractions_by_doc=extractions_by_doc,
+        pages_by_doc=pages_by_doc,
+        configured_recurring_rows=setup_rows,
+        configured_one_time_rows=configured_items,
+    )
+
+    for document_id in document_ids:
+        checks = report.evidence_checks[document_id]
+        missing = [check for check in checks if not check["quote_found"]]
         print(f"\n{document_id}")
-        print(f"  Saved response: {path}")
+        print(f"  Saved response: {paths_by_doc[document_id]}")
         print(f"  Quotes found: {len(checks) - len(missing)}/{len(checks)}")
 
-        if not checks or missing:
-            for check in missing:
-                print(
-                    f"  Quote not found: {check['field']} / "
-                    f"page {check['page']} / {check['quote']!r}"
-                )
-            raise ValueError("Review evidence before comparing")
-
-        records.append(reconstruction_record(document_id, extracted, family_id))
-        extractions.append(extracted)
-
-    terms = reconstruct_family(records)
-    expected_rows = reconstructed_terms_to_rows(terms)
-
-    setup_rows = [
-        row for row in read_csv(Path("data/billing_setup.csv"))
-        if row["family_id"] == family_id
-    ]
-
-    if not setup_rows:
-        raise ValueError(f"No billing setup rows found for {family_id}")
-
-    orders = [
-        doc for doc in extractions
-        if doc.document_type.value == "order_form"
-    ]
-    if len(orders) != 1:
-        raise ValueError("Exactly one extracted order form is required")
-
-    customer = orders[0].customer_name.value
-    if any(row["customer_name"] != customer for row in setup_rows):
-        raise ValueError("Billing setup customer does not match the order form")
-
     print("\n=== Reconstructed recurring terms ===")
-    for term in terms:
+    for term in report.terms:
         print(f"\n{term.sku}: {term.start_date} to {term.end_date}")
         print(
             f"  Quantity: {term.quantity.value} / "
@@ -211,47 +187,29 @@ def report_family(family_id, document_ids, model, revision, version):
             f"({term.discount_percent.status})"
         )
 
-    currencies = {doc.currency.value for doc in extractions}
-    fields = ["quantity", "discount_percent", "discount_end_date"]
-
-    if len(currencies) == 1:
-        currency = next(iter(currencies))
-        pattern = rf"(?<![A-Za-z]){re.escape(currency)}(?![A-Za-z])"
-
-        quotes_contain_currency = all(
-            re.search(pattern, doc.currency.quote, re.IGNORECASE)
-            for doc in extractions
-        )
-        setup_currencies_match = all(
-            row["currency"] == currency for row in setup_rows
-        )
-
-        if quotes_contain_currency and setup_currencies_match:
-            fields.insert(1, "unit_price")
-
-    findings = compare_billing_setup(
-        expected_rows,
-        setup_rows,
-        fields=tuple(fields),
-    )
-
     print("\n=== Recurring setup comparison ===")
-    print(f"Checked fields: {', '.join(fields)}")
+    print(f"Checked fields: {', '.join(report.checked_recurring_fields)}")
     print("Coverage is also checked.")
 
-    if "unit_price" not in fields:
+    if "unit_price" not in report.checked_recurring_fields:
         print("Unit price: needs review because currency wasn't established")
 
-    print(f"Findings: {len(findings)}")
-    for finding in findings:
+    print(f"Findings: {len(report.recurring_findings)}")
+    for finding, exp in zip(report.recurring_findings, report.recurring_exposures):
+        exposure_text = (
+            f" / exposure={exp.exposure} {exp.currency} ({exp.basis})"
+            if exp.exposure is not None
+            else ""
+        )
         print(
             f"  {finding.sku} / {finding.start_date} to "
             f"{finding.end_date} / {finding.field} / {finding.status} / "
-            f"expected={finding.expected}, actual={finding.actual}"
+            f"expected={finding.expected}, actual={finding.actual}{exposure_text}"
         )
 
     print("\n=== One-time items ===")
-    for document_id, extracted in zip(document_ids, extractions):
+    for document_id in document_ids:
+        extracted = extractions_by_doc[document_id]
         for charge in extracted.one_time_charges:
             print(
                 f"  Extracted from {document_id}: "
@@ -263,26 +221,34 @@ def report_family(family_id, document_ids, model, revision, version):
                 f"{charge.amount.quote}"
             )
 
-    configured_items = [
-        row for row in read_csv(Path("data/billing_one_time_items.csv"))
-        if row["family_id"] == family_id
-    ]
-
-    for item in configured_items:
+    for item in [row for row in configured_items if row["family_id"] == family_id]:
         print(
             f"  Configured: {item['item_id']} / {item['kind']} / "
             f"{item['description']} / {item['amount']} / "
             f"date={item['charge_date']} / {item['currency']}"
         )
 
-    print(
-        "\nOne-time item matching and charge dates need review; "
-        "this report does not automatically compare them."
-    )
-    print(
-        "Frequency is not automatically compared. Quote presence does not "
-        "prove semantic correctness."
-    )
+    print(f"One-time findings: {len(report.one_time_findings)}")
+    for finding, exp in zip(report.one_time_findings, report.one_time_exposures):
+        exposure_text = (
+            f" / exposure={exp.exposure} {exp.currency}"
+            if exp.exposure is not None
+            else ""
+        )
+        print(
+            f"  {finding.kind} / {finding.description} / {finding.field} / "
+            f"{finding.status} / expected={finding.expected}, "
+            f"actual={finding.actual} / reason={finding.reason}{exposure_text}"
+        )
+
+    print("\n=== Known dollar exposure ===")
+    if report.total_exposure_by_currency:
+        for currency, total in sorted(report.total_exposure_by_currency.items()):
+            print(f"  Total ({currency}): {total}")
+    else:
+        print("  Total: 0.00 (no confirmed monetary mismatches)")
+
+    print("\nQuote presence does not prove semantic correctness.")
 
 
 def main(argv=None):

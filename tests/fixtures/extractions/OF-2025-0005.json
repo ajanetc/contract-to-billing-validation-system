@@ -1,0 +1,40 @@
+{
+  "document_id": "OF-2025-0005",
+  "prompt_version": "A",
+  "prompt_revision": "relative-and-discount-v2",
+  "model": "claude-sonnet-4-6",
+  "max_tokens": 4096,
+  "response": {
+    "id": "msg_011ChHMgyp8zLyjp8eYBFrTF",
+    "container": null,
+    "content": [
+      {
+        "citations": null,
+        "text": "```json\n{\n  \"document_type\": {\n    \"value\": \"order_form\",\n    \"quote\": \"FORMULARIO DE PEDIDO\",\n    \"page\": 1\n  },\n  \"language\": \"es\",\n  \"customer_name\": {\n    \"value\": \"Consultoría Ebro S.A.\",\n    \"quote\": \"Consultoría Ebro S.A. (el \\\"Cliente\\\")\",\n    \"page\": 1\n  },\n  \"document_number\": {\n    \"value\": \"OF-2025-0005\",\n    \"quote\": \"Documento n.º: OF-2025-0005\",\n    \"page\": 1\n  },\n  \"references_document\": null,\n  \"effective_date\": {\n    \"value\": \"2025-06-15\",\n    \"quote\": \"entra en vigor el 15 de junio de 2025\",\n    \"page\": 1\n  },\n  \"service_start_date\": null,\n  \"relative_service_start_days\": {\n    \"value\": 30,\n    \"quote\": \"El plazo de suscripción comienza treinta días después de la Fecha de Entrada en Vigor\",\n    \"page\": 1\n  },\n  \"term_end_date\": {\n    \"value\": \"2027-07-14\",\n    \"quote\": \"finaliza el 14 de julio de 2027\",\n    \"page\": 1\n  },\n  \"billing_frequency\": {\n    \"value\": \"quarterly\",\n    \"quote\": \"Los importes se facturan con periodicidad trimestral en EUR\",\n    \"page\": 1\n  },\n  \"currency\": {\n    \"value\": \"EUR\",\n    \"quote\": \"Los importes se facturan con periodicidad trimestral en EUR\",\n    \"page\": 1\n  },\n  \"line_items\": [\n    {\n      \"sku\": {\n        \"value\": \"PLT-ENT\",\n        \"quote\": \"Suscripción a la Plataforma - Enterprise (PLT-ENT)\",\n        \"page\": 1\n      },\n      \"description\": {\n        \"value\": \"Suscripción a la Plataforma - Enterprise\",\n        \"quote\": \"Suscripción a la Plataforma - Enterprise (PLT-ENT)\",\n        \"page\": 1\n      },\n      \"quantity\": {\n        \"value\": 1,\n        \"quote\": \"El Cliente contrata 1 unidad de Suscripción a la Plataforma - Enterprise\",\n        \"page\": 1\n      },\n      \"unit_price\": {\n        \"value\": \"3990.00\",\n        \"quote\": \"3.990,00 € por unidad al mes\",\n        \"page\": 1\n      },\n      \"discount_percent\": {\n        \"value\": 25,\n        \"quote\": \"con un descuento del 25 % durante los primeros 12 meses\",\n        \"page\": 1\n      },\n      \"discount_months\": {\n        \"value\": 12,\n        \"quote\": \"con un descuento del 25 % durante los primeros 12 meses\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"one_time_charges\": [],\n  \"termination_date\": null\n}\n```",
+        "type": "text"
+      }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-4-6",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "inference_geo": "global",
+      "input_tokens": 2540,
+      "output_tokens": 812,
+      "output_tokens_details": null,
+      "server_tool_use": null,
+      "service_tier": "standard",
+      "speed": "standard"
+    }
+  }
+}

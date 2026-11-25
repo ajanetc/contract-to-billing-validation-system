@@ -1,4 +1,8 @@
+from datetime import date
+from decimal import Decimal
+
 from contract_billing.billing.one_time_comparison import (
+    compare_extracted_one_time_items,
     compare_one_time_items,
 )
 
@@ -91,3 +95,63 @@ def test_matching_fee_passes():
     results = compare_one_time_items([expected], [configured])
 
     assert results == []
+
+
+def test_extracted_missing_credit_is_flagged_without_inventing_date():
+    extracted = [
+        {
+            "family_id": "F008",
+            "kind": "credit",
+            "description": "Migration credit",
+            "amount": Decimal("2500.00"),
+            "currency": "USD",
+        }
+    ]
+
+    results = compare_extracted_one_time_items(extracted, [])
+
+    assert len(results) == 1
+    assert results[0].field == "coverage"
+    assert results[0].status == "mismatch"
+    assert results[0].expected == "present"
+    assert results[0].actual == "missing"
+    assert results[0].charge_date is None
+
+
+def test_extracted_matched_item_routes_charge_date_to_review():
+    extracted = [
+        {
+            "family_id": "F001",
+            "kind": "credit",
+            "description": "Service credit",
+            "amount": Decimal("1200.00"),
+            "currency": "USD",
+        }
+    ]
+
+    results = compare_extracted_one_time_items(extracted, [configured_credit()])
+
+    assert len(results) == 1
+    assert results[0].field == "charge_date"
+    assert results[0].status == "needs_review"
+    assert results[0].expected is None
+    assert results[0].actual == date(2026, 3, 19)
+
+
+def test_extracted_wrong_amount_reports_mismatch_and_date_review():
+    extracted = [
+        {
+            "family_id": "F001",
+            "kind": "credit",
+            "description": "Service credit",
+            "amount": Decimal("1500.00"),
+            "currency": "USD",
+        }
+    ]
+
+    results = compare_extracted_one_time_items(extracted, [configured_credit()])
+
+    assert {(r.field, r.status) for r in results} == {
+        ("amount", "mismatch"),
+        ("charge_date", "needs_review"),
+    }

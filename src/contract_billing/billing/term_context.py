@@ -4,6 +4,7 @@ This checks supported recorded values and quote formats. It does not verify
 quotes against the PDF or determine which terms inherit these values.
 """
 
+import re
 from dataclasses import dataclass
 from typing import Literal
 
@@ -35,6 +36,15 @@ FREQUENCY_QUOTES = {
 }
 
 SUPPORTED_CURRENCIES = {"USD", "EUR"}
+
+_FREQUENCY_PATTERN = re.compile(
+    r"\b(" + "|".join(sorted(FREQUENCY_QUOTES, key=len, reverse=True)) + r")\b",
+    flags=re.IGNORECASE,
+)
+_CURRENCY_PATTERN = re.compile(
+    r"(?<![A-Za-z])(" + "|".join(sorted(SUPPORTED_CURRENCIES)) + r")(?![A-Za-z])",
+    flags=re.IGNORECASE,
+)
 
 
 def _unknown(reason):
@@ -74,22 +84,25 @@ def _extract_field(document, field):
 
     if field == "billing_frequency":
         value = raw_value.strip().lower()
-        quoted_value = FREQUENCY_QUOTES.get(quote.strip().lower())
-
         if value not in {"monthly", "quarterly", "annual"}:
             return _unknown("Unsupported billing frequency")
 
-        if quoted_value != value:
+        quoted_values = {
+            FREQUENCY_QUOTES[token.lower()]
+            for token in _FREQUENCY_PATTERN.findall(quote)
+        }
+        if quoted_values != {value}:
             return _unknown("Frequency quote does not match value")
 
     elif field == "currency":
         value = raw_value.strip().upper()
-        quoted_value = quote.strip().upper()
-
         if value not in SUPPORTED_CURRENCIES:
             return _unknown("Unsupported currency")
 
-        if quoted_value != value:
+        quoted_values = {
+            token.upper() for token in _CURRENCY_PATTERN.findall(quote)
+        }
+        if quoted_values != {value}:
             return _unknown("Currency quote does not match value")
 
     else:

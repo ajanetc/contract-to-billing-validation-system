@@ -1,0 +1,40 @@
+{
+  "document_id": "OF-2025-0008",
+  "prompt_version": "A",
+  "prompt_revision": "relative-and-discount-v2",
+  "model": "claude-sonnet-4-6",
+  "max_tokens": 4096,
+  "response": {
+    "id": "msg_011ChKDR6NuCB7uaMe4S5G8P",
+    "container": null,
+    "content": [
+      {
+        "citations": null,
+        "text": "```json\n{\n  \"document_type\": {\n    \"value\": \"order_form\",\n    \"quote\": \"ORDER FORM\",\n    \"page\": 1\n  },\n  \"language\": \"en\",\n  \"customer_name\": {\n    \"value\": \"Sagebrush Energy Services LLC\",\n    \"quote\": \"Sagebrush Energy Services LLC (\\\"Customer\\\")\",\n    \"page\": 1\n  },\n  \"document_number\": {\n    \"value\": \"OF-2025-0008\",\n    \"quote\": \"Document No.: OF-2025-0008\",\n    \"page\": 1\n  },\n  \"references_document\": null,\n  \"effective_date\": {\n    \"value\": \"2025-09-01\",\n    \"quote\": \"effective as of September 1, 2025\",\n    \"page\": 1\n  },\n  \"service_start_date\": {\n    \"value\": \"2025-09-01\",\n    \"quote\": \"The subscription term begins on September 1, 2025\",\n    \"page\": 1\n  },\n  \"relative_service_start_days\": null,\n  \"term_end_date\": {\n    \"value\": \"2026-08-31\",\n    \"quote\": \"ends on August 31, 2026\",\n    \"page\": 1\n  },\n  \"billing_frequency\": {\n    \"value\": \"quarterly\",\n    \"quote\": \"Fees are billed quarterly in USD.\",\n    \"page\": 1\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"quote\": \"Fees are billed quarterly in USD.\",\n    \"page\": 1\n  },\n  \"line_items\": [\n    {\n      \"sku\": {\n        \"value\": \"SUP-PREM\",\n        \"quote\": \"Premium Support (SUP-PREM)\",\n        \"page\": 1\n      },\n      \"description\": {\n        \"value\": \"Premium Support\",\n        \"quote\": \"Premium Support (SUP-PREM)\",\n        \"page\": 1\n      },\n      \"quantity\": {\n        \"value\": 1,\n        \"quote\": \"1 unit of Premium Support (SUP-PREM)\",\n        \"page\": 1\n      },\n      \"unit_price\": {\n        \"value\": 750.00,\n        \"quote\": \"$750.00 per unit per month\",\n        \"page\": 1\n      },\n      \"discount_percent\": null,\n      \"discount_months\": null\n    },\n    {\n      \"sku\": {\n        \"value\": \"PLT-ENT\",\n        \"quote\": \"Platform Subscription - Enterprise (PLT-ENT)\",\n        \"page\": 1\n      },\n      \"description\": {\n        \"value\": \"Platform Subscription - Enterprise\",\n        \"quote\": \"Platform Subscription - Enterprise (PLT-ENT)\",\n        \"page\": 1\n      },\n      \"quantity\": {\n        \"value\": 1,\n        \"quote\": \"1 unit of Platform Subscription - Enterprise (PLT-ENT)\",\n        \"page\": 1\n      },\n      \"unit_price\": {\n        \"value\": 4200.00,\n        \"quote\": \"$4,200.00 per unit per month\",\n        \"page\": 1\n      },\n      \"discount_percent\": null,\n      \"discount_months\": null\n    }\n  ],\n  \"one_time_charges\": [\n    {\n      \"kind\": {\n        \"value\": \"fee\",\n        \"quote\": \"A one-time fee of $1,500.00 (\\\"Onboarding fee\\\")\",\n        \"page\": 1\n      },\n      \"amount\": {\n        \"value\": 1500.00,\n        \"quote\": \"A one-time fee of $1,500.00 (\\\"Onboarding fee\\\")\",\n        \"page\": 1\n      },\n      \"description\": {\n        \"value\": \"Onboarding fee\",\n        \"quote\": \"A one-time fee of $1,500.00 (\\\"Onboarding fee\\\") is charged on the Service Start Date.\",\n        \"page\": 1\n      }\n    },\n    {\n      \"kind\": {\n        \"value\": \"credit\",\n        \"quote\": \"A one-time credit of $2,500.00 (\\\"Migration credit\\\")\",\n        \"page\": 1\n      },\n      \"amount\": {\n        \"value\": 2500.00,\n        \"quote\": \"A one-time credit of $2,500.00 (\\\"Migration credit\\\")\",\n        \"page\": 1\n      },\n      \"description\": {\n        \"value\": \"Migration credit\",\n        \"quote\": \"A one-time credit of $2,500.00 (\\\"Migration credit\\\") is applied on the Service Start Date.\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"termination_date\": null\n}\n```",
+        "type": "text"
+      }
+    ],
+    "diagnostics": null,
+    "model": "claude-sonnet-4-6",
+    "role": "assistant",
+    "stop_details": null,
+    "stop_reason": "end_turn",
+    "stop_sequence": null,
+    "type": "message",
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "inference_geo": "global",
+      "input_tokens": 2534,
+      "output_tokens": 1189,
+      "output_tokens_details": null,
+      "server_tool_use": null,
+      "service_tier": "standard",
+      "speed": "standard"
+    }
+  }
+}
