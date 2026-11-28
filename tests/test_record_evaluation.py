@@ -63,14 +63,37 @@ def test_missing_and_unexpected_skus_are_reported():
     assert result["unexpected_records"] == ["OTHER"]
 
 
-def test_duplicate_sku_is_marked_ambiguous():
+def test_duplicate_sku_is_marked_ambiguous_and_penalizes_expected_fields():
     result = score_line_items(
         [line_item(), line_item()],
         [expected_line()],
     )
 
     assert result["ambiguous_records"] == ["SEAT"]
-    assert result["field_scores"] == []
+    assert result["unexpected_records"] == []
+    assert [
+        (s["field"], s["status"], s["predicted"])
+        for s in result["field_scores"]
+    ] == [
+        ("sku", "incorrect", "<ambiguous>"),
+        ("description", "incorrect", "<ambiguous>"),
+        ("quantity", "incorrect", "<ambiguous>"),
+        ("unit_price", "incorrect", "<ambiguous>"),
+        ("discount_percent", "incorrect", "<ambiguous>"),
+        ("discount_months", "not_applicable", None),
+    ]
+
+
+def test_duplicate_unexpected_sku_stays_out_of_field_scores():
+    result = score_line_items(
+        [line_item("FAKE"), line_item("FAKE")],
+        [expected_line("SEAT")],
+    )
+
+    assert result["unexpected_records"] == ["FAKE"]
+    assert result["missing_records"] == ["SEAT"]
+    assert result["ambiguous_records"] == []
+    assert {s["record"] for s in result["field_scores"]} == {"SEAT"}
 
 
 def test_one_time_charge_amount():

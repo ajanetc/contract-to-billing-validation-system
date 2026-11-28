@@ -13,7 +13,7 @@ This project reads SaaS contract PDFs (English and Spanish), extracts the billin
 | 1 | Data formats, money/date rules, expected-schedule engine, synthetic contract PDFs + answer key + billing setup with planted errors, tests | ✅ Done |
 | 2 | LLM extraction with evidence (quote + page), relative-start resolution, evidence & accuracy eval, saved-response runner | ✅ Done (pilot on 8 PDFs) |
 | 3 | Effective-dated term reconstruction, recurring/one-time/frequency checks, expected & configured schedule reconciliation (`schedule_adapter.py`), modeled setup variance (`exposure.py`), saved-extraction E2E tests | ✅ Done |
-| 4 | Accuracy ranges (Wilson 95% CI), Prompt A vs. B evaluation, E2E evaluation (true terms vs. AI terms, with/without review), `GroupKFold` review-routing experiment (`rule_baseline` vs. `LogisticRegression`), dry-run batch CLI | ✅ Pipeline & pilot eval done (17 Prompt A / 5 Prompt B PDFs; full-batch CLI ready) |
+| 4 | Accuracy ranges (Wilson 95% CI), Prompt A vs. B evaluation, E2E attribution (true terms vs. AI terms, automatic vs. simulated review), `StratifiedGroupKFold` review-routing experiment, dry-run batch CLI | ✅ Done (all 125 Prompt A PDFs / 48 families + 5 paired Prompt B PDFs) |
 | 5 | Streamlit + SQLite review app, write-up | ⏳ Next |
 
 ## Quick start
@@ -89,10 +89,23 @@ scripts/                        # dataset generation, extraction runner, eval & 
 tests/                          # unit, dataset-integrity, and saved-extraction E2E tests
 ```
 
-## Tests (253)
+## Evaluation Methodology & Limitations
 
-- Hand-worked schedule examples (proration, mid-year amendment with discount, discount ending mid-quarter, termination cut-off, one-time items)
+Full benchmark results live in `reports/day4_evaluation.md`. Key measurement design choices and scope boundaries:
+
+- **Synthetic benchmark & pilot progression:** All 125 PDFs (48 contract families) are deterministically generated with clean digital text layers (no OCR noise, scanned signatures, or redlines). Prompt revision `relative-and-discount-v2` was iterated on the Day 2 pilot subset (5–8 PDFs) before running the full 125-document batch, and Prompt B specifically tests explicit reminders for known corpus edge cases (multi-page layouts, amendment old-vs-new values, governing-clause conflicts, Spanish formats).
+- **Independent verification (non-circularity):**
+  - Because `generate_dataset.py` uses `schedule.py` to build `expected_schedule.csv`, schedule accrual and proration math are verified independently against hand-worked golden examples in `tests/test_schedule_golden.py`.
+  - End-to-end evaluation (`evaluation.py`) separates planted billing errors into four mutually exclusive buckets (`detected_cause_identified`, `detected_cause_unidentified`, `routed_to_review_not_detected`, and `missed`) so families blocked by the quote-verification gate are counted as routed to review, never silently credited as caught.
+  - Review-routing labels (`y_true` in `routing.py`) are scored strictly against `answer_key.json` field/record ground truth—never from downstream evidence or discount-date guardrails.
+- **Single-mode error homogeneity in routing:** Across the 125 saved extractions, all 14 true field-value errors share one failure mode (amendments hallucinating `billing_frequency` from `"per unit / month"`). While 5-fold `StratifiedGroupKFold` `LogisticRegression` separates those 14 cases cleanly via `is_amendment` + `extracted_has_frequency`, deterministic domain/control gates (`rule_domain_invariants_in_sample`) remain the right production control because they catch all 14 value errors *and* hold 34 additional documents with unverified PDF quotes or underived discount end dates for auditability.
+- **Active-field denominators & Wilson intervals:** `applicable_fields` counts non-null ground-truth fields (preserved across parse failures and duplicate-SKU ambiguities) plus any spurious non-null predictions on absent clauses; record-level anomalies (`missing`, `unexpected`, `ambiguous`) are tracked alongside field scores. Wilson 95% confidence intervals treat field trials as i.i.d. approximations across documents.
+
+## Tests (282)
+
+- Hand-worked schedule and golden examples (`tests/test_schedule.py`, `tests/test_schedule_golden.py`: proration, mid-year amendment with inherited discount, discount ending mid-quarter, termination cut-off, one-time items)
 - Money and date rules (float/sub-cent rejection, EN vs ES parsing, month-end clamping)
 - Dataset checks: same seed → byte-identical output; every document validates; every billing field's evidence text is actually on the recorded PDF page; the stale summary value is never the answer; term segments don't overlap; full months equal quantity × price; every planted error shows up in the setup and every other row matches the truth
 - Extraction, evidence, reconstruction, billing-comparison, and modeled-variance checks (relative starts, Spanish dates/durations, unknown-discount safeguards, frequency & one-time checks)
+- Non-circular Day 4 evaluation, attribution, and stratified review-routing checks (`tests/test_day4_evaluation.py`, `tests/test_evaluation_attribution.py`, `tests/test_routing.py`, `tests/test_record_evaluation.py`)
 - End-to-end integration tests using saved Claude responses to synthetic contract PDFs (`F003` and `F008` through `billing_setup.csv` / `billing_one_time_items.csv` comparison, plus Spanish relative-start reconstruction on `OF-2025-0005`) without reading `answer_key.json`.

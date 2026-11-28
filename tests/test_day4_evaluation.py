@@ -134,10 +134,69 @@ def test_evaluate_saved_extractions_detects_quote_semantic_and_parse_failures(tm
     assert summary.elapsed_recorded_count == 3
     assert summary.mean_elapsed_seconds == 4.0
 
+    # Parse-failed AMD-0003-01 still anchors its ground-truth fields in the denominator.
+    rec_by_id = {r.doc_id: r for r in summary.document_records}
+    assert rec_by_id["AMD-0003-01"].applicable_fields > 0
+    assert rec_by_id["AMD-0003-01"].explicit_applicable_fields > 0
+    assert rec_by_id["AMD-0003-01"].missing_record_count == 2
+
     pattern_ids = {p.pattern_id for p in summary.failure_patterns}
     assert "parse_or_schema_failure" in pattern_ids
     assert "cross_cell_or_missing_quote" in pattern_ids
     assert "semantic_value_disagreement" in pattern_ids
+
+
+def test_evaluate_saved_extractions_tracks_unexpected_and_ambiguous_records_with_fixed_denominator(
+    tmp_path,
+):
+    of3 = json.loads((FIXTURES_DIR / "OF-2025-0003.json").read_text(encoding="utf-8"))
+
+    clean_dir = tmp_path / "clean"
+    clean_dir.mkdir()
+    (clean_dir / "OF-2025-0003.json").write_text(json.dumps(of3), encoding="utf-8")
+    clean_sum = evaluate_saved_extractions(
+        data_dir="data",
+        results_dir=clean_dir,
+        model=FIXTURE_MODEL,
+        prompt_revision=FIXTURE_REVISION,
+        prompt_version="A",
+    )
+    clean_rec = clean_sum.document_records[0]
+
+    # Duplicate existing SKU and inject a hallucinated extra SKU.
+    noisy_of3 = copy.deepcopy(of3)
+    payload = _unpack_response_json(noisy_of3)
+    dup_line = copy.deepcopy(payload["line_items"][0])
+    fake_line = copy.deepcopy(payload["line_items"][0])
+    fake_line["sku"] = {"value": "FAKE-SKU", "quote": "Order Form", "page": 1}
+    payload["line_items"].extend([dup_line, fake_line])
+    noisy_of3["response"]["content"][0]["text"] = json.dumps(payload)
+
+    noisy_dir = tmp_path / "noisy"
+    noisy_dir.mkdir()
+    (noisy_dir / "OF-2025-0003.json").write_text(
+        json.dumps(noisy_of3), encoding="utf-8"
+    )
+    noisy_sum = evaluate_saved_extractions(
+        data_dir="data",
+        results_dir=noisy_dir,
+        model=FIXTURE_MODEL,
+        prompt_revision=FIXTURE_REVISION,
+        prompt_version="A",
+    )
+    noisy_rec = noisy_sum.document_records[0]
+
+    # Denominators remain strictly invariant despite duplicate + hallucinated SKUs.
+    assert noisy_rec.applicable_fields == clean_rec.applicable_fields
+    assert (
+        noisy_rec.explicit_applicable_fields == clean_rec.explicit_applicable_fields
+    )
+    assert noisy_rec.correct_fields < clean_rec.correct_fields
+    assert noisy_sum.unexpected_record_count == 1
+    assert noisy_sum.ambiguous_record_count == 1
+    pattern_ids = {p.pattern_id for p in noisy_sum.failure_patterns}
+    assert "unexpected_or_hallucinated_record" in pattern_ids
+    assert "ambiguous_duplicate_record" in pattern_ids
 
 
 def test_compare_prompt_versions_pairs_only_shared_documents(tmp_path):
@@ -203,11 +262,18 @@ def test_end_to_end_vs_truth_on_saved_fixtures():
     }
     assert e2e.without_human_review.unquantified_or_missed_charge_exposure_by_currency == {}
 
+    assert e2e.without_human_review.detected_cause_identified == ("E003", "E028")
+    assert e2e.without_human_review.detected_cause_unidentified == ()
+    assert e2e.without_human_review.routed_to_review_not_detected == ()
+    assert e2e.without_human_review.gross_family_exposure_gap_by_currency == {}
+
+    assert e2e.with_human_review.mode == "simulated_perfect_review"
     assert e2e.with_human_review.planted_errors_caught == 2
-    assert e2e.with_human_review.families_sent_to_review == 2
+    # F008 requires no review; F003 has an unscheduled post-amendment frequency check.
+    assert e2e.with_human_review.families_sent_to_review == 1
 
 
-def test_end_to_end_vs_truth_blocked_family_recovered_with_human_review(tmp_path):
+def test_end_to_end_vs_truth_blocked_family_is_routed_not_caught(tmp_path):
     of8 = json.loads((FIXTURES_DIR / "OF-2025-0008.json").read_text(encoding="utf-8"))
     rnw8 = json.loads((FIXTURES_DIR / "RNW-0008-01.json").read_text(encoding="utf-8"))
 
@@ -231,16 +297,21 @@ def test_end_to_end_vs_truth_blocked_family_recovered_with_human_review(tmp_path
     assert e2e.evaluated_families == ("F008",)
     assert "F008" in e2e.blocked_families
 
-    # Without human review: blocked family has 0 auto-caught errors and $7,792.00 unquantified.
+    # Automatic mode: the blocked family's errors are routed to review, not caught
+    # and not silently missed. $7,792.00 of modeled variance is unquantified.
     assert e2e.without_human_review.planted_errors_caught == 0
-    assert set(e2e.without_human_review.missed_errors) == {"E003", "E028"}
+    assert set(e2e.without_human_review.routed_to_review_not_detected) == {"E003", "E028"}
+    assert e2e.without_human_review.missed_errors == ()
     assert e2e.without_human_review.unquantified_or_missed_charge_exposure_by_currency == {
         "USD": Decimal("7792.00")
     }
 
-    # With human review: blocked family is routed to human review (1 family), catching E003 + E028.
+    # Simulated perfect review: the family is sent to review, but its errors are
+    # still "routed", not "caught". Exposure is recovered from REFERENCE data,
+    # which models a perfect reviewer rather than measuring one.
     assert e2e.with_human_review.families_sent_to_review == 1
-    assert e2e.with_human_review.planted_errors_caught == 2
+    assert e2e.with_human_review.planted_errors_caught == 0
+    assert set(e2e.with_human_review.routed_to_review_not_detected) == {"E003", "E028"}
     assert e2e.with_human_review.missed_errors == ()
     assert e2e.with_human_review.unquantified_or_missed_charge_exposure_by_currency == {}
 

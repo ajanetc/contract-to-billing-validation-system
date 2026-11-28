@@ -10,7 +10,8 @@ import csv
 import json
 import math
 from collections import Counter, defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
@@ -27,7 +28,7 @@ from .billing.family_validation import (
     validate_family_extractions,
 )
 from .billing.one_time_comparison import compare_one_time_items
-from .evaluate_extraction import score_header_fields
+from .evaluate_extraction import HEADER_FIELDS, score_header_fields
 from .pdf_reader import read_pdf_pages
 from .prompts import PROMPT_REVISION
 from .record_evaluation import score_line_items, score_one_time_charges
@@ -72,6 +73,9 @@ class DocumentEvalRecord:
     estimated_cost_usd: Decimal
     elapsed_seconds: float | None
     issues: tuple[dict, ...]
+    missing_record_count: int = 0
+    unexpected_record_count: int = 0
+    ambiguous_record_count: int = 0
 
 
 @dataclass(frozen=True)
@@ -105,11 +109,24 @@ class BatchExtractionSummary:
     elapsed_recorded_count: int
     failure_patterns: tuple[FailurePattern, ...]
     document_records: tuple[DocumentEvalRecord, ...]
+    missing_record_count: int = 0
+    unexpected_record_count: int = 0
+    ambiguous_record_count: int = 0
 
 
 @dataclass(frozen=True)
 class EndToEndModeMetrics:
-    mode: Literal_Mode  # "without_human_review" | "with_human_review"
+    """Results for one evaluation mode.
+
+    Every planted error lands in exactly one of four buckets:
+    detected_cause_identified, detected_cause_unidentified,
+    routed_to_review_not_detected, or missed_errors.
+
+    ``planted_errors_caught`` counts only detected_cause_identified errors.
+    ``false_alarm_count`` and ``review_finding_count`` count findings.
+    """
+
+    mode: Literal_Mode  # "automatic" | "simulated_perfect_review"
     planted_errors_total: int
     planted_errors_caught: int
     missed_errors: tuple[str, ...]
@@ -117,6 +134,13 @@ class EndToEndModeMetrics:
     families_sent_to_review: int
     quantified_charge_exposure_by_currency: dict[str, Decimal]
     unquantified_or_missed_charge_exposure_by_currency: dict[str, Decimal]
+    detected_cause_identified: tuple[str, ...] = ()
+    detected_cause_unidentified: tuple[str, ...] = ()
+    routed_to_review_not_detected: tuple[str, ...] = ()
+    review_finding_count: int = 0
+    gross_family_exposure_gap_by_currency: dict[str, Decimal] = field(
+        default_factory=dict
+    )
 
 
 Literal_Mode = str
@@ -131,6 +155,8 @@ class EndToEndComparison:
     true_cadence_exposure_by_currency: dict[str, Decimal]
     without_human_review: EndToEndModeMetrics
     with_human_review: EndToEndModeMetrics
+    # error_id -> (automatic bucket, simulated-perfect-review bucket)
+    error_attribution: dict[str, tuple[str, str]] = field(default_factory=dict)
 
 
 def wilson_interval(
@@ -233,6 +259,9 @@ def evaluate_saved_extractions(
     total_applicable = 0
     explicit_correct = 0
     explicit_applicable = 0
+    total_missing_rec = 0
+    total_unexpected_rec = 0
+    total_ambiguous_rec = 0
 
     pattern_docs: dict[str, set[str]] = defaultdict(set)
     pattern_occurrences: Counter = Counter()
@@ -271,6 +300,11 @@ def evaluate_saved_extractions(
         q_total = len(checks)
         all_q = parse_ok and q_total > 0 and q_found == q_total
 
+        sku_to_ak_idx = {
+            item["sku"]: idx
+            for idx, item in enumerate(exp_fields["line_items"])
+        }
+
         issues: list[dict] = []
         if not parse_ok:
             pattern_docs["parse_or_schema_failure"].add(doc_id)
@@ -278,6 +312,54 @@ def evaluate_saved_extractions(
             issues.append(
                 {"kind": "parse_failure", "detail": review["parse_error"]}
             )
+            unparsed_hdr = [
+                {
+                    "field": f,
+                    "expected": exp_fields[f],
+                    "status": "not_applicable" if exp_fields[f] is None else "missing",
+                }
+                for f in HEADER_FIELDS
+            ]
+            unparsed_li = score_line_items([], exp_fields["line_items"])
+            unparsed_ot = score_one_time_charges([], exp_fields["one_time_charges"])
+            unparsed_tagged = (
+                [("header", s["field"], s) for s in unparsed_hdr]
+                + [("line_item", f"line_items.{s['field']}", s) for s in unparsed_li["field_scores"]]
+                + [("one_time", f"one_time_charges.{s['field']}", s) for s in unparsed_ot["field_scores"]]
+            )
+            doc_app = 0
+            doc_exp_app = 0
+            doc_missing = 0
+            doc_unstated_disc = 0
+            for section, metric_field, s in unparsed_tagged:
+                if s["status"] == "not_applicable":
+                    continue
+                is_unstated_zero = (
+                    section == "line_item"
+                    and s["field"] == "discount_percent"
+                    and str(s["expected"]) in ("0", "0.00")
+                    and sku_to_ak_idx.get(s["record"]) is not None
+                    and f"line_items[{sku_to_ak_idx[s['record']]}].discount_percent"
+                    not in ak_evidence_fields
+                )
+                doc_app += 1
+                total_applicable += 1
+                doc_missing += 1
+                field_counts[metric_field][1] += 1
+                type_counts[idx_row["document_type"]][1] += 1
+                layout_counts[idx_row["layout"]][1] += 1
+                lang_counts[idx_row["language"]][1] += 1
+                if not is_unstated_zero:
+                    doc_exp_app += 1
+                    explicit_applicable += 1
+                else:
+                    doc_unstated_disc += 1
+
+            doc_missing_rec = len(unparsed_li["missing_records"]) + len(
+                unparsed_ot["missing_records"]
+            )
+            total_missing_rec += doc_missing_rec
+
             doc_records.append(
                 DocumentEvalRecord(
                     doc_id=doc_id,
@@ -291,17 +373,20 @@ def evaluate_saved_extractions(
                     quotes_total=0,
                     all_quotes_found=False,
                     correct_fields=0,
-                    applicable_fields=0,
+                    applicable_fields=doc_app,
                     explicit_correct_fields=0,
-                    explicit_applicable_fields=0,
+                    explicit_applicable_fields=doc_exp_app,
                     incorrect_fields=0,
-                    missing_fields=0,
-                    unstated_zero_discount_count=0,
+                    missing_fields=doc_missing,
+                    unstated_zero_discount_count=doc_unstated_disc,
                     input_tokens=in_tok,
                     output_tokens=out_tok,
                     estimated_cost_usd=cost,
                     elapsed_seconds=elapsed,
                     issues=tuple(issues),
+                    missing_record_count=doc_missing_rec,
+                    unexpected_record_count=0,
+                    ambiguous_record_count=0,
                 )
             )
             continue
@@ -328,11 +413,40 @@ def evaluate_saved_extractions(
             extracted.one_time_charges, exp_fields["one_time_charges"]
         )
 
-        # Map SKU -> answer-key index to check if discount_percent was explicitly evidenced.
-        sku_to_ak_idx = {
-            item["sku"]: idx
-            for idx, item in enumerate(exp_fields["line_items"])
-        }
+        doc_missing_rec = len(li_result["missing_records"]) + len(
+            ot_result["missing_records"]
+        )
+        doc_unexpected_rec = len(li_result["unexpected_records"]) + len(
+            ot_result["unexpected_records"]
+        )
+        doc_ambiguous_rec = len(li_result["ambiguous_records"]) + len(
+            ot_result["ambiguous_records"]
+        )
+        total_missing_rec += doc_missing_rec
+        total_unexpected_rec += doc_unexpected_rec
+        total_ambiguous_rec += doc_ambiguous_rec
+
+        for section_name, res in (("line_items", li_result), ("one_time_charges", ot_result)):
+            for rec_label in res["unexpected_records"]:
+                pattern_docs["unexpected_or_hallucinated_record"].add(doc_id)
+                pattern_occurrences["unexpected_or_hallucinated_record"] += 1
+                issues.append(
+                    {
+                        "kind": "unexpected_record",
+                        "section": section_name,
+                        "record": rec_label,
+                    }
+                )
+            for rec_label in res["ambiguous_records"]:
+                pattern_docs["ambiguous_duplicate_record"].add(doc_id)
+                pattern_occurrences["ambiguous_duplicate_record"] += 1
+                issues.append(
+                    {
+                        "kind": "ambiguous_record",
+                        "section": section_name,
+                        "record": rec_label,
+                    }
+                )
 
         doc_correct = 0
         doc_app = 0
@@ -363,7 +477,7 @@ def evaluate_saved_extractions(
             if (
                 section == "line_item"
                 and s["field"] == "discount_percent"
-                and status == "missing"
+                and (status == "missing" or s.get("predicted") == "<ambiguous>")
                 and str(s["expected"]) in ("0", "0.00")
             ):
                 ak_idx = sku_to_ak_idx.get(s["record"])
@@ -397,16 +511,21 @@ def evaluate_saved_extractions(
                     explicit_correct += 1
             elif status == "incorrect":
                 doc_incorrect += 1
-                pattern_docs["semantic_value_disagreement"].add(doc_id)
-                pattern_occurrences["semantic_value_disagreement"] += 1
-                issues.append(
-                    {
-                        "kind": "incorrect_field",
-                        "field": metric_field,
-                        "predicted": s["predicted"],
-                        "expected": s["expected"],
-                    }
-                )
+                if is_unstated_zero_discount:
+                    doc_unstated_disc += 1
+                    pattern_docs["unstated_discount_placeholder"].add(doc_id)
+                    pattern_occurrences["unstated_discount_placeholder"] += 1
+                elif s.get("predicted") != "<ambiguous>":
+                    pattern_docs["semantic_value_disagreement"].add(doc_id)
+                    pattern_occurrences["semantic_value_disagreement"] += 1
+                    issues.append(
+                        {
+                            "kind": "incorrect_field",
+                            "field": metric_field,
+                            "predicted": s["predicted"],
+                            "expected": s["expected"],
+                        }
+                    )
             elif status == "missing":
                 doc_missing += 1
                 if is_unstated_zero_discount:
@@ -448,6 +567,9 @@ def evaluate_saved_extractions(
                 estimated_cost_usd=cost,
                 elapsed_seconds=elapsed,
                 issues=tuple(issues),
+                missing_record_count=doc_missing_rec,
+                unexpected_record_count=doc_unexpected_rec,
+                ambiguous_record_count=doc_ambiguous_rec,
             )
         )
 
@@ -471,6 +593,16 @@ def evaluate_saved_extractions(
             "missing_explicit_field",
             "Explicitly evidenced contract field returned as null",
             "Add targeted field-completeness checks and route incomplete extractions to review.",
+        ),
+        (
+            "unexpected_or_hallucinated_record",
+            "Extracted SKU or one-time charge absent from the contract answer key",
+            "Require verified SKU/charge quotes and flag unexpected line items for manual review.",
+        ),
+        (
+            "ambiguous_duplicate_record",
+            "Duplicate SKU or duplicate one-time charge key extracted from a single document",
+            "Reject duplicate line identifiers during validation and route the document to review.",
         ),
         (
             "parse_or_schema_failure",
@@ -531,6 +663,9 @@ def evaluate_saved_extractions(
         elapsed_recorded_count=len(elapsed_vals),
         failure_patterns=patterns,
         document_records=tuple(doc_records),
+        missing_record_count=total_missing_rec,
+        unexpected_record_count=total_unexpected_rec,
+        ambiguous_record_count=total_ambiguous_rec,
     )
 
 
@@ -551,6 +686,9 @@ def compare_prompt_versions(
                 "all_quotes_verified": 0,
                 "overall_accuracy": wilson_interval(0, 0),
                 "explicit_field_accuracy": wilson_interval(0, 0),
+                "missing_records": 0,
+                "unexpected_records": 0,
+                "ambiguous_records": 0,
                 "mean_input_tokens": 0.0,
                 "mean_output_tokens": 0.0,
                 "total_cost_usd": Decimal("0.0000"),
@@ -568,6 +706,9 @@ def compare_prompt_versions(
             "all_quotes_verified": sum(1 for r in rows if r.all_quotes_found),
             "overall_accuracy": wilson_interval(corr, app),
             "explicit_field_accuracy": wilson_interval(ecorr, eapp),
+            "missing_records": sum(r.missing_record_count for r in rows),
+            "unexpected_records": sum(r.unexpected_record_count for r in rows),
+            "ambiguous_records": sum(r.ambiguous_record_count for r in rows),
             "mean_input_tokens": round(
                 sum(r.input_tokens for r in rows) / len(rows), 1
             ),
@@ -589,43 +730,376 @@ def compare_prompt_versions(
     }
 
 
-def _error_matches_report(
-    err: dict,
-    report: FamilyValidationReport,
-    include_review: bool,
-) -> bool:
-    allowed = {"mismatch", "needs_review"} if include_review else {"mismatch"}
-    etype = err["error_type"]
-    sku = err["sku"]
+def _family_needs_actionable_review(rep: FamilyValidationReport) -> bool:
+    """Return True when a validated family has an actionable ambiguity requiring human review.
 
-    if etype == "credit_not_applied":
-        return any(
-            f.kind == "credit"
-            and f.field in ("coverage", "amount")
-            and f.status in allowed
-            for f in report.one_time_findings
-        )
-
-    expected_fields = {
-        "quantity_mismatch": {"quantity"},
-        "price_mismatch": {"unit_price"},
-        "frequency_mismatch": {"billing_frequency"},
-        "discount_missing": {"discount_percent"},
-        "discount_end_mismatch": {"discount_end_date", "discount_percent"},
-        "start_date_mismatch": {"coverage"},
-        "termination_not_reflected": {"coverage"},
-        "amendment_not_reflected": {"quantity", "unit_price", "coverage"},
-    }.get(etype, {err["field"]})
-
-    if include_review and (
-        expected_fields & set(report.skipped_recurring_fields)
-    ):
+    Excludes benign informational markers:
+    - Unstated narrative/amendment discount_percent (None) when configured setup is 0%.
+    - Matched one-time items lacking a structured charge_date in the extraction schema.
+    """
+    if rep.skipped_recurring_fields:
         return True
 
-    return any(
-        f.sku == sku and f.field in expected_fields and f.status in allowed
-        for f in report.recurring_findings
+    for row in rep.recurring_rows:
+        disc = row.get("discount_percent")
+        if disc not in (None, "", 0, Decimal("0")) and Decimal(str(disc)) > 0:
+            if row.get("discount_end_date") in (None, ""):
+                return True
+
+    unscheduled_ranges = [
+        (u.sku, u.period_start, u.period_end)
+        for u in rep.expected_schedule.unscheduled_segments
+    ]
+
+    for f in rep.recurring_findings:
+        if f.status != "needs_review":
+            continue
+        if f.field == "billing_frequency":
+            # If schedule_adapter scheduled and reconciled this segment, frequency was checked.
+            overlaps_unscheduled = any(
+                sku == f.sku and p_start <= f.end_date and f.start_date <= p_end
+                for sku, p_start, p_end in unscheduled_ranges
+            )
+            if not overlaps_unscheduled:
+                continue
+            return True
+        if f.field not in ("discount_percent", "discount_end_date"):
+            return True
+        if f.field == "discount_percent" and f.actual not in (
+            Decimal("0"),
+            0,
+            None,
+        ):
+            return True
+        if f.field == "discount_end_date" and f.actual is not None:
+            return True
+
+    for ot_f in rep.one_time_findings:
+        if ot_f.status == "needs_review" and ot_f.field != "charge_date":
+            return True
+
+    return False
+
+
+# ---------------------------------------------------------------------------
+# End-to-end evaluation: attribution rules
+#
+# Reference data (planted_errors.csv, billing_setup.csv target rows,
+# expected_terms.csv, expected_schedule.csv) is used here only to SCORE
+# pipeline findings. It never feeds the detection path.
+# ---------------------------------------------------------------------------
+
+DETECTED_CAUSE_IDENTIFIED = "detected_cause_identified"
+DETECTED_CAUSE_UNIDENTIFIED = "detected_cause_unidentified"
+ROUTED_TO_REVIEW = "routed_to_review_not_detected"
+MISSED = "missed"
+
+MODE_AUTOMATIC = "automatic"
+MODE_SIMULATED_REVIEW = "simulated_perfect_review"
+
+EVIDENCE_GATE_PREFIX = "Evidence check failed"
+
+_RECURRING_FIELDS_BY_ERROR_TYPE: dict[str, frozenset[str]] = {
+    "quantity_mismatch": frozenset({"quantity"}),
+    "price_mismatch": frozenset({"unit_price"}),
+    "frequency_mismatch": frozenset({"billing_frequency"}),
+    "discount_missing": frozenset({"discount_percent"}),
+    # A wrong discount end date also shows up as a discount_percent mismatch
+    # in the segment between the two end dates.
+    "discount_end_mismatch": frozenset({"discount_end_date", "discount_percent"}),
+    "start_date_mismatch": frozenset({"coverage"}),
+    "termination_not_reflected": frozenset({"coverage"}),
+}
+
+
+@dataclass(frozen=True)
+class ErrorWindow:
+    """The SKU and date range a planted recurring error affects."""
+
+    sku: str
+    start: date
+    end: date
+
+
+def _try_date(raw: object) -> date | None:
+    if raw in (None, ""):
+        return None
+    try:
+        return date.fromisoformat(str(raw).strip())
+    except ValueError:
+        return None
+
+
+def _overlaps(a_start: date, a_end: date, b_start: date, b_end: date) -> bool:
+    return a_start <= b_end and b_start <= a_end
+
+
+def recurring_fields_for_error(err: dict) -> frozenset[str]:
+    """Finding fields that identify the cause of a planted recurring error."""
+    if err["error_type"] == "amendment_not_reflected":
+        return frozenset({err["field"], "coverage"})
+    return _RECURRING_FIELDS_BY_ERROR_TYPE.get(
+        err["error_type"], frozenset({err["field"]})
     )
+
+
+def error_window(err: dict, setup_by_id: dict[str, dict]) -> ErrorWindow:
+    """Locate a planted recurring error using its target setup row.
+
+    The window is the target row's period, widened to include any date in
+    the planted expected/configured values (for example, a correct start
+    date that falls before the configured start).
+    """
+    target = err["target_id"]
+    row = setup_by_id.get(target)
+    if row is None:
+        raise ValueError(
+            f"Planted error {err['error_id']} targets unknown setup row {target}"
+        )
+    if row["family_id"] != err["family_id"] or row["sku"] != err["sku"]:
+        raise ValueError(
+            f"Planted error {err['error_id']} does not agree with setup row {target}"
+        )
+    dates = [
+        d
+        for d in (
+            _try_date(row["start_date"]),
+            _try_date(row["end_date"]),
+            _try_date(err.get("expected")),
+            _try_date(err.get("configured")),
+        )
+        if d is not None
+    ]
+    if not dates:
+        raise ValueError(f"Setup row {target} has no usable dates")
+    return ErrorWindow(sku=row["sku"], start=min(dates), end=max(dates))
+
+
+def classify_planted_error(
+    err: dict,
+    report: FamilyValidationReport | None,
+    *,
+    include_review: bool,
+    setup_by_id: dict[str, dict],
+    family_routed_to_review: bool = False,
+) -> str:
+    """Put one planted error into exactly one attribution bucket.
+
+    ``report`` is None when the family was blocked by the evidence/parse gate.
+    """
+    if report is None:
+        return ROUTED_TO_REVIEW
+
+    allowed = {"mismatch", "needs_review"} if include_review else {"mismatch"}
+
+    if err["error_type"] == "credit_not_applied":
+        bucket = _classify_credit_error(err, report, allowed)
+    else:
+        bucket = _classify_recurring_error(err, report, allowed, setup_by_id)
+
+    if bucket == MISSED and family_routed_to_review:
+        return ROUTED_TO_REVIEW
+    return bucket
+
+
+def _classify_credit_error(
+    err: dict, report: FamilyValidationReport, allowed: set[str]
+) -> str:
+    """Match on kind and amount (planted target items are absent from setup)."""
+    target_amount = abs(Decimal(err["expected"]))
+    amount_unknown_candidate = False
+    for f, exp in zip(report.one_time_findings, report.one_time_exposures):
+        if f.kind != "credit" or f.status not in allowed:
+            continue
+        if f.field not in ("coverage", "amount"):
+            continue
+        if f.field == "coverage" and f.expected == "missing":
+            # An extra configured credit is not evidence of a missing one.
+            continue
+        if exp.expected_amount is None:
+            amount_unknown_candidate = True
+            continue
+        if abs(exp.expected_amount) == target_amount:
+            return DETECTED_CAUSE_IDENTIFIED
+    return DETECTED_CAUSE_UNIDENTIFIED if amount_unknown_candidate else MISSED
+
+
+def _classify_recurring_error(
+    err: dict,
+    report: FamilyValidationReport,
+    allowed: set[str],
+    setup_by_id: dict[str, dict],
+) -> str:
+    window = error_window(err, setup_by_id)
+    fields = recurring_fields_for_error(err)
+
+    for f in report.recurring_findings:
+        if (
+            f.status in allowed
+            and f.sku == window.sku
+            and f.field in fields
+            and _overlaps(f.start_date, f.end_date, window.start, window.end)
+        ):
+            return DETECTED_CAUSE_IDENTIFIED
+
+    for sf in report.schedule_findings:
+        if (
+            sf.status in allowed
+            and sf.sku == window.sku
+            and _overlaps(sf.period_start, sf.period_end, window.start, window.end)
+        ):
+            return DETECTED_CAUSE_UNIDENTIFIED
+
+    if fields & set(report.skipped_recurring_fields):
+        # The pipeline declared this field unchecked: routed, not detected.
+        return ROUTED_TO_REVIEW
+
+    return MISSED
+
+
+def _one_time_signature(exp) -> tuple | None:
+    if exp.expected_amount is None or exp.actual_amount is None:
+        return None
+    return (abs(exp.expected_amount), abs(exp.actual_amount))
+
+
+def count_false_alarms(
+    report: FamilyValidationReport,
+    planted_errors: list[dict],
+    setup_by_id: dict[str, dict],
+    true_recurring_mismatches: list,
+    true_one_time_mismatches: list[tuple],
+) -> int:
+    """Count mismatch findings explained by neither a planted error nor a
+    reference mismatch. Unit: findings. Uses the same overlap rules as
+    detection credit.
+    """
+    recurring_errs = [
+        (e, error_window(e, setup_by_id), recurring_fields_for_error(e))
+        for e in planted_errors
+        if e["error_type"] != "credit_not_applied"
+    ]
+    credit_amounts = {
+        abs(Decimal(e["expected"]))
+        for e in planted_errors
+        if e["error_type"] == "credit_not_applied"
+    }
+
+    false_alarms = 0
+
+    for f in report.recurring_findings:
+        if f.status != "mismatch":
+            continue
+        explained = any(
+            f.sku == w.sku
+            and f.field in fields
+            and _overlaps(f.start_date, f.end_date, w.start, w.end)
+            for _, w, fields in recurring_errs
+        ) or any(
+            f.sku == t.sku
+            and f.field == t.field
+            and _overlaps(f.start_date, f.end_date, t.start_date, t.end_date)
+            for t in true_recurring_mismatches
+        )
+        if not explained:
+            false_alarms += 1
+
+    for sf in report.schedule_findings:
+        if sf.status != "mismatch":
+            continue
+        explained = any(
+            sf.sku == w.sku
+            and _overlaps(sf.period_start, sf.period_end, w.start, w.end)
+            for _, w, _ in recurring_errs
+        ) or any(
+            sf.sku == t.sku
+            and _overlaps(sf.period_start, sf.period_end, t.start_date, t.end_date)
+            for t in true_recurring_mismatches
+        )
+        if not explained:
+            false_alarms += 1
+
+    for f, exp in zip(report.one_time_findings, report.one_time_exposures):
+        if f.status != "mismatch":
+            continue
+        if (
+            f.kind == "credit"
+            and exp.expected_amount is not None
+            and abs(exp.expected_amount) in credit_amounts
+        ):
+            continue
+        sig = _one_time_signature(exp)
+        explained = False
+        for tf, texp in true_one_time_mismatches:
+            if tf.kind != f.kind or tf.field != f.field:
+                continue
+            tsig = _one_time_signature(texp)
+            if sig is not None and tsig is not None:
+                if sig == tsig:
+                    explained = True
+                    break
+            elif tf.description == f.description:
+                explained = True
+                break
+        if not explained:
+            false_alarms += 1
+
+    return false_alarms
+
+
+def count_review_findings(report: FamilyValidationReport) -> int:
+    """Reviewer workload: needs_review findings of every kind."""
+    return (
+        sum(1 for f in report.recurring_findings if f.status == "needs_review")
+        + sum(1 for f in report.one_time_findings if f.status == "needs_review")
+        + sum(1 for f in report.schedule_findings if f.status == "needs_review")
+    )
+
+
+def _true_one_time_like(fid: str, sched_rows: list[dict]) -> list[dict]:
+    return [
+        {
+            "family_id": fid,
+            "kind": r["charge_type"],
+            "description": r["description"],
+            "amount": str(abs(Decimal(r["amount"]))),
+            "currency": r["currency"],
+        }
+        for r in sched_rows
+        if r["charge_type"] in ("fee", "credit")
+    ]
+
+
+def _add_into(totals: dict[str, Decimal], values: dict[str, Decimal]) -> None:
+    for curr, val in values.items():
+        totals[curr] = totals.get(curr, ZERO) + val
+
+
+def _net_gap(
+    true_totals: dict[str, Decimal], found_totals: dict[str, Decimal]
+) -> dict[str, Decimal]:
+    out: dict[str, Decimal] = {}
+    for curr in sorted(set(true_totals) | set(found_totals)):
+        diff = true_totals.get(curr, ZERO) - found_totals.get(curr, ZERO)
+        if diff != ZERO:
+            out[curr] = diff
+    return out
+
+
+def _gross_family_gap(
+    true_by_fam: dict[str, dict[str, Decimal]],
+    found_by_fam: dict[str, dict[str, Decimal]],
+) -> dict[str, Decimal]:
+    """Sum of per-family absolute gaps, so families cannot offset each other."""
+    out: dict[str, Decimal] = {}
+    for fid in sorted(set(true_by_fam) | set(found_by_fam)):
+        t = true_by_fam.get(fid, {})
+        a = found_by_fam.get(fid, {})
+        for curr in set(t) | set(a):
+            diff = abs(t.get(curr, ZERO) - a.get(curr, ZERO))
+            if diff != ZERO:
+                out[curr] = out.get(curr, ZERO) + diff
+    return dict(sorted(out.items()))
 
 
 def evaluate_end_to_end_vs_truth(
@@ -636,7 +1110,17 @@ def evaluate_end_to_end_vs_truth(
     prompt_version: str = "A",
     family_ids: list[str] | tuple[str, ...] | None = None,
 ) -> EndToEndComparison:
-    """Compare billing validation on True Terms vs. AI-Extracted Terms."""
+    """Score the saved-extraction pipeline against benchmark reference data.
+
+    Two modes:
+    - automatic: only ``mismatch`` findings count as detections.
+    - simulated_perfect_review: ``needs_review`` findings also count. Exposure
+      for families sent to review is recovered from REFERENCE data, i.e. it
+      models a perfect reviewer. It is not measured human performance.
+
+    Blocked families (evidence or parse gate) are "routed to review", never
+    "caught". Any other exception stops the evaluation.
+    """
     data_path = Path(data_dir)
     with (data_path / "documents_index.csv").open(newline="", encoding="utf-8") as fh:
         docs_by_family = defaultdict(list)
@@ -658,6 +1142,7 @@ def evaluate_end_to_end_vs_truth(
     setup_by_fam = defaultdict(list)
     for r in setup_rows:
         setup_by_fam[r["family_id"]].append(r)
+    setup_by_id = {r["setup_id"]: r for r in setup_rows}
 
     with (data_path / "billing_one_time_items.csv").open(
         newline="", encoding="utf-8"
@@ -690,11 +1175,26 @@ def evaluate_end_to_end_vs_truth(
         )
     else:
         selected_families = tuple(sorted(family_ids))
+        unknown = [fid for fid in selected_families if fid not in docs_by_family]
+        if unknown:
+            raise ValueError(f"Unknown family IDs: {unknown}")
+        missing = [
+            d["doc_id"]
+            for fid in selected_families
+            for d in docs_by_family[fid]
+            if d["doc_id"] not in saved_by_doc
+        ]
+        if missing:
+            raise ValueError(
+                f"Selected families lack saved extractions for: {missing}"
+            )
 
+    # --- Reference ("true") side, used only for scoring ---
     true_charge_totals: dict[str, Decimal] = {}
     true_cadence_totals: dict[str, Decimal] = {}
-    true_mismatch_keys: set[tuple] = set()
-    true_ot_mismatch_keys: set[tuple] = set()
+    true_charge_by_fam: dict[str, dict[str, Decimal]] = {}
+    true_rec_mismatches_by_fam: dict[str, list] = {}
+    true_ot_mismatches_by_fam: dict[str, list[tuple]] = {}
     all_planted: list[dict] = []
 
     for fid in selected_families:
@@ -705,39 +1205,28 @@ def evaluate_end_to_end_vs_truth(
             t_rows, s_rows, fields=ALL_RECURRING_FIELDS
         )
         rec_exp = estimate_recurring_exposures(rec_findings, t_rows, s_rows)
-        for f in rec_findings:
-            if f.status == "mismatch":
-                true_mismatch_keys.add((fid, f.sku, f.start_date, f.end_date, f.field))
-
-        ot_findings = compare_one_time_items(
-            true_sched_by_fam[fid], ot_by_fam[fid]
-        )
-        true_ot_extracted_like = [
-            {
-                "family_id": fid,
-                "kind": r["charge_type"],
-                "description": r["description"],
-                "amount": str(abs(Decimal(r["amount"]))),
-                "currency": r["currency"],
-            }
-            for r in true_sched_by_fam[fid]
-            if r["charge_type"] in ("fee", "credit")
+        true_rec_mismatches_by_fam[fid] = [
+            f for f in rec_findings if f.status == "mismatch"
         ]
+
+        ot_findings = compare_one_time_items(true_sched_by_fam[fid], ot_by_fam[fid])
         ot_exp = estimate_one_time_exposures(
-            ot_findings, true_ot_extracted_like, ot_by_fam[fid]
+            ot_findings,
+            _true_one_time_like(fid, true_sched_by_fam[fid]),
+            ot_by_fam[fid],
         )
-        for f in ot_findings:
-            if f.status == "mismatch":
-                true_ot_mismatch_keys.add((fid, f.kind, f.description, f.field))
+        true_ot_mismatches_by_fam[fid] = [
+            (f, e) for f, e in zip(ot_findings, ot_exp) if f.status == "mismatch"
+        ]
 
         fam_true_summary: FamilyExposureSummary = summarize_family_exposure(
             rec_findings, rec_exp, ot_findings, ot_exp
         )
-        for curr, val in fam_true_summary.charge_exposure_by_currency.items():
-            true_charge_totals[curr] = true_charge_totals.get(curr, ZERO) + val
-        for curr, val in fam_true_summary.cadence_exposure_by_currency.items():
-            true_cadence_totals[curr] = true_cadence_totals.get(curr, ZERO) + val
+        true_charge_by_fam[fid] = dict(fam_true_summary.charge_exposure_by_currency)
+        _add_into(true_charge_totals, fam_true_summary.charge_exposure_by_currency)
+        _add_into(true_cadence_totals, fam_true_summary.cadence_exposure_by_currency)
 
+    # --- Pipeline side: saved extractions -> validation ---
     blocked_families: dict[str, str] = {}
     reports_by_fam: dict[str, FamilyValidationReport] = {}
 
@@ -749,10 +1238,11 @@ def evaluate_end_to_end_vs_truth(
                 d["doc_id"]: parse_saved_extraction(saved_by_doc[d["doc_id"]])
                 for d in drows
             }
-            pages = {
-                d["doc_id"]: read_pdf_pages(data_path / d["file"])
-                for d in drows
-            }
+        except ValueError as exc:
+            blocked_families[fid] = f"Parse gate: {type(exc).__name__}: {exc}"
+            continue
+        pages = {d["doc_id"]: read_pdf_pages(data_path / d["file"]) for d in drows}
+        try:
             reports_by_fam[fid] = validate_family_extractions(
                 family_id=fid,
                 document_ids=doc_ids,
@@ -762,110 +1252,81 @@ def evaluate_end_to_end_vs_truth(
                 configured_one_time_rows=ot_rows,
                 require_verified_evidence=True,
             )
-        except Exception as exc:
+        except ValueError as exc:
+            if not str(exc).startswith(EVIDENCE_GATE_PREFIX):
+                raise
             blocked_families[fid] = f"{type(exc).__name__}: {exc}"
 
-    # --- Mode 1: Without human review (auto-flagged mismatches only) ---
-    caught_no_review: list[str] = []
-    missed_no_review: list[str] = []
-    for err in all_planted:
-        fid = err["family_id"]
-        rep = reports_by_fam.get(fid)
-        if rep is not None and _error_matches_report(
-            err, rep, include_review=False
-        ):
-            caught_no_review.append(err["error_id"])
-        else:
-            missed_no_review.append(err["error_id"])
-
     false_alarms = 0
+    review_findings = 0
     ai_charge_totals: dict[str, Decimal] = {}
+    ai_charge_by_fam: dict[str, dict[str, Decimal]] = {}
     families_needing_review = set(blocked_families)
 
     for fid, rep in reports_by_fam.items():
-        if not rep.exposure_summary.is_complete:
+        if _family_needs_actionable_review(rep):
             families_needing_review.add(fid)
-        for curr, val in rep.exposure_summary.charge_exposure_by_currency.items():
-            ai_charge_totals[curr] = ai_charge_totals.get(curr, ZERO) + val
-        for f in rep.recurring_findings:
-            if (
-                f.status == "mismatch"
-                and (fid, f.sku, f.start_date, f.end_date, f.field)
-                not in true_mismatch_keys
-            ):
-                false_alarms += 1
-        for f in rep.one_time_findings:
-            if (
-                f.status == "mismatch"
-                and (fid, f.kind, f.description, f.field)
-                not in true_ot_mismatch_keys
-            ):
-                false_alarms += 1
-
-    unquantified_no_review: dict[str, Decimal] = {}
-    for curr in sorted(set(true_charge_totals) | set(ai_charge_totals)):
-        diff = true_charge_totals.get(curr, ZERO) - ai_charge_totals.get(
-            curr, ZERO
+        fam_ai = dict(rep.exposure_summary.charge_exposure_by_currency)
+        ai_charge_by_fam[fid] = fam_ai
+        _add_into(ai_charge_totals, fam_ai)
+        false_alarms += count_false_alarms(
+            rep,
+            errors_by_fam[fid],
+            setup_by_id,
+            true_rec_mismatches_by_fam[fid],
+            true_ot_mismatches_by_fam[fid],
         )
-        if diff != ZERO:
-            unquantified_no_review[curr] = diff
+        review_findings += count_review_findings(rep)
 
-    # --- Mode 2: With human review on blocked families & needs_review items ---
-    caught_with_review: list[str] = []
-    missed_with_review: list[str] = []
+    # --- Attribution, both modes ---
+    buckets_auto: dict[str, list[str]] = defaultdict(list)
+    buckets_review: dict[str, list[str]] = defaultdict(list)
+    error_attribution: dict[str, tuple[str, str]] = {}
     for err in all_planted:
         fid = err["family_id"]
-        if fid in blocked_families:
-            caught_with_review.append(err["error_id"])
-            continue
-        rep = reports_by_fam[fid]
-        if _error_matches_report(err, rep, include_review=True):
-            caught_with_review.append(err["error_id"])
-        else:
-            missed_with_review.append(err["error_id"])
-
-    # When human review resolves blocked/needs_review families, true variance on
-    # reviewed families is recovered; any unreviewed missed family variance remains.
-    recovered_charge_totals = dict(ai_charge_totals)
-    for fid in families_needing_review:
-        t_rows = true_terms_by_fam[fid]
-        s_rows = setup_by_fam[fid]
-        rec_f = compare_billing_setup(t_rows, s_rows, fields=ALL_RECURRING_FIELDS)
-        rec_e = estimate_recurring_exposures(rec_f, t_rows, s_rows)
-        ot_f = compare_one_time_items(true_sched_by_fam[fid], ot_by_fam[fid])
-        ot_like = [
-            {
-                "family_id": fid,
-                "kind": r["charge_type"],
-                "description": r["description"],
-                "amount": str(abs(Decimal(r["amount"]))),
-                "currency": r["currency"],
-            }
-            for r in true_sched_by_fam[fid]
-            if r["charge_type"] in ("fee", "credit")
-        ]
-        ot_e = estimate_one_time_exposures(ot_f, ot_like, ot_by_fam[fid])
-        fam_true = summarize_family_exposure(rec_f, rec_e, ot_f, ot_e)
         rep = reports_by_fam.get(fid)
-        already_counted = (
-            rep.exposure_summary.charge_exposure_by_currency
-            if rep is not None
-            else {}
+        auto = classify_planted_error(
+            err, rep, include_review=False, setup_by_id=setup_by_id
         )
-        for curr, val in fam_true.charge_exposure_by_currency.items():
-            recovered_charge_totals[curr] = (
-                recovered_charge_totals.get(curr, ZERO)
-                + val
-                - already_counted.get(curr, ZERO)
-            )
+        review = classify_planted_error(
+            err,
+            rep,
+            include_review=True,
+            setup_by_id=setup_by_id,
+            family_routed_to_review=fid in families_needing_review,
+        )
+        buckets_auto[auto].append(err["error_id"])
+        buckets_review[review].append(err["error_id"])
+        error_attribution[err["error_id"]] = (auto, review)
 
-    unquantified_with_review: dict[str, Decimal] = {}
-    for curr in sorted(set(true_charge_totals) | set(recovered_charge_totals)):
-        diff = true_charge_totals.get(curr, ZERO) - recovered_charge_totals.get(
-            curr, ZERO
+    # Simulated perfect review: reviewed families recover their REFERENCE exposure.
+    recovered_charge_by_fam = dict(ai_charge_by_fam)
+    for fid in families_needing_review:
+        recovered_charge_by_fam[fid] = dict(true_charge_by_fam.get(fid, {}))
+    recovered_charge_totals: dict[str, Decimal] = {}
+    for vals in recovered_charge_by_fam.values():
+        _add_into(recovered_charge_totals, vals)
+
+    def _metrics(mode, buckets, sent, quantified, quantified_by_fam):
+        return EndToEndModeMetrics(
+            mode=mode,
+            planted_errors_total=len(all_planted),
+            planted_errors_caught=len(buckets[DETECTED_CAUSE_IDENTIFIED]),
+            missed_errors=tuple(buckets[MISSED]),
+            false_alarm_count=false_alarms,
+            families_sent_to_review=sent,
+            quantified_charge_exposure_by_currency=quantified,
+            unquantified_or_missed_charge_exposure_by_currency=_net_gap(
+                true_charge_totals, quantified
+            ),
+            detected_cause_identified=tuple(buckets[DETECTED_CAUSE_IDENTIFIED]),
+            detected_cause_unidentified=tuple(buckets[DETECTED_CAUSE_UNIDENTIFIED]),
+            routed_to_review_not_detected=tuple(buckets[ROUTED_TO_REVIEW]),
+            review_finding_count=review_findings,
+            gross_family_exposure_gap_by_currency=_gross_family_gap(
+                true_charge_by_fam, quantified_by_fam
+            ),
         )
-        if diff != ZERO:
-            unquantified_with_review[curr] = diff
 
     return EndToEndComparison(
         evaluated_families=selected_families,
@@ -873,24 +1334,15 @@ def evaluate_end_to_end_vs_truth(
         true_planted_error_ids=tuple(e["error_id"] for e in all_planted),
         true_charge_exposure_by_currency=true_charge_totals,
         true_cadence_exposure_by_currency=true_cadence_totals,
-        without_human_review=EndToEndModeMetrics(
-            mode="without_human_review",
-            planted_errors_total=len(all_planted),
-            planted_errors_caught=len(caught_no_review),
-            missed_errors=tuple(missed_no_review),
-            false_alarm_count=false_alarms,
-            families_sent_to_review=0,
-            quantified_charge_exposure_by_currency=ai_charge_totals,
-            unquantified_or_missed_charge_exposure_by_currency=unquantified_no_review,
+        without_human_review=_metrics(
+            MODE_AUTOMATIC, buckets_auto, 0, ai_charge_totals, ai_charge_by_fam
         ),
-        with_human_review=EndToEndModeMetrics(
-            mode="with_human_review",
-            planted_errors_total=len(all_planted),
-            planted_errors_caught=len(caught_with_review),
-            missed_errors=tuple(missed_with_review),
-            false_alarm_count=false_alarms,
-            families_sent_to_review=len(families_needing_review),
-            quantified_charge_exposure_by_currency=recovered_charge_totals,
-            unquantified_or_missed_charge_exposure_by_currency=unquantified_with_review,
+        with_human_review=_metrics(
+            MODE_SIMULATED_REVIEW,
+            buckets_review,
+            len(families_needing_review),
+            recovered_charge_totals,
+            recovered_charge_by_fam,
         ),
+        error_attribution=error_attribution,
     )

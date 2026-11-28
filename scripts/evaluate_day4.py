@@ -112,8 +112,13 @@ def build_markdown_report(
         "",
         f"- **Schema parse rate:** `{summary_a.parse_passed_count}/{summary_a.documents_evaluated}`",
         f"- **Documents with 100% quotes verified on stated PDF page:** `{summary_a.all_quotes_verified_count}/{summary_a.documents_evaluated}`",
+        f"- **Record-level anomalies (missing / unexpected / ambiguous):** `{summary_a.missing_record_count} / {summary_a.unexpected_record_count} / {summary_a.ambiguous_record_count}`",
         f"- **Overall field accuracy (including answer-key `0` discount placeholders):** {_fmt_interval(summary_a.overall_accuracy)}",
         f"- **Explicitly evidenced field accuracy:** {_fmt_interval(summary_a.explicit_field_accuracy)}",
+        f"- **Total tokens & estimated API cost:** `{summary_a.total_input_tokens:,}` in / `{summary_a.total_output_tokens:,}` out (`${summary_a.total_estimated_cost_usd}`)",
+        f"- **Mean latency (`elapsed_seconds`):** `{summary_a.mean_elapsed_seconds}s` across `{summary_a.elapsed_recorded_count}` timed calls",
+        "",
+        "> *Scoring note:* `applicable_fields` equals non-null ground-truth fields plus any spurious non-null predictions on absent clauses (e.g., 14 amendment `billing_frequency` hallucinations expand `billing_frequency` from `65` to `79`). Wilson 95% intervals treat field trials as i.i.d. approximations across documents.",
         "",
         "### By Document Type",
         "| Document Type | Accuracy [95% CI] (Correct / Applicable) |",
@@ -162,6 +167,7 @@ def build_markdown_report(
         f"| All quotes verified | `{ab['version_A']['all_quotes_verified']}/{ab['version_A']['documents']}` | `{ab['version_B']['all_quotes_verified']}/{ab['version_B']['documents']}` |",
         f"| Overall field accuracy | {_fmt_interval(ab['version_A']['overall_accuracy'])} | {_fmt_interval(ab['version_B']['overall_accuracy'])} |",
         f"| Explicit field accuracy | {_fmt_interval(ab['version_A']['explicit_field_accuracy'])} | {_fmt_interval(ab['version_B']['explicit_field_accuracy'])} |",
+        f"| Record anomalies (missing / unexpected / ambiguous) | `{ab['version_A']['missing_records']} / {ab['version_A']['unexpected_records']} / {ab['version_A']['ambiguous_records']}` | `{ab['version_B']['missing_records']} / {ab['version_B']['unexpected_records']} / {ab['version_B']['ambiguous_records']}` |",
         f"| Mean input / output tokens | `{ab['version_A']['mean_input_tokens']} / {ab['version_A']['mean_output_tokens']}` | `{ab['version_B']['mean_input_tokens']} / {ab['version_B']['mean_output_tokens']}` |",
         f"| Estimated cost (USD) | `${ab['version_A']['total_cost_usd']}` | `${ab['version_B']['total_cost_usd']}` |",
         f"| Mean elapsed seconds | `{ab['version_A']['mean_elapsed_seconds'] or 'not recorded in earlier cache'}` | `{ab['version_B']['mean_elapsed_seconds'] or 'not recorded in earlier cache'}` |",
@@ -170,33 +176,42 @@ def build_markdown_report(
         "",
         f"- **Complete families evaluated (`N = {len(e2e.evaluated_families)}`):** "
         + (", ".join(f"`{f}`" for f in e2e.evaluated_families) or "none"),
-        f"- **Blocked families (evidence/parse gate):** `{e2e.blocked_families or 'none'}`",
+        f"- **Blocked families (evidence/parse gate, `{len(e2e.blocked_families)}`):** `{e2e.blocked_families or 'none'}`",
         f"- **True planted errors in evaluated families (`{len(e2e.true_planted_error_ids)}`):** "
         + (", ".join(f"`{e}`" for e in e2e.true_planted_error_ids) or "none"),
         f"- **True modeled charge variance:** `{dict(e2e.true_charge_exposure_by_currency)}`",
         "",
-        "| Mode | Planted Errors Caught | Missed Errors | False Alarms | Families Sent to Review | Quantified Charge Variance | Unquantified / Missed Variance |",
-        "|---|---:|---|---:|---:|---|---|",
-        f"| **Without human review** *(auto-mismatch only)* | `{e2e.without_human_review.planted_errors_caught}/{e2e.without_human_review.planted_errors_total}` | `{list(e2e.without_human_review.missed_errors) or 'none'}` | `{e2e.without_human_review.false_alarm_count}` | `0/{len(e2e.evaluated_families)}` | `{e2e.without_human_review.quantified_charge_exposure_by_currency}` | `{e2e.without_human_review.unquantified_or_missed_charge_exposure_by_currency or 'none'}` |",
-        f"| **With human review** *(reviewing incomplete/blocked)* | `{e2e.with_human_review.planted_errors_caught}/{e2e.with_human_review.planted_errors_total}` | `{list(e2e.with_human_review.missed_errors) or 'none'}` | `{e2e.with_human_review.false_alarm_count}` | `{e2e.with_human_review.families_sent_to_review}/{len(e2e.evaluated_families)}` | `{e2e.with_human_review.quantified_charge_exposure_by_currency}` | `{e2e.with_human_review.unquantified_or_missed_charge_exposure_by_currency or 'none'}` |",
+        "| Mode | Cause Identified (`Caught`) | Cause Unidentified | Routed to Review (Not Auto-Detected) | Silently Missed | False Alarms | Families Sent to Review | Quantified Charge Variance | Gross Family Variance Gap |",
+        "|---|---:|---:|---:|---:|---:|---:|---|---|",
+        f"| **Automatic** *(mismatch findings only)* | `{e2e.without_human_review.planted_errors_caught}/{e2e.without_human_review.planted_errors_total}` | `{len(e2e.without_human_review.detected_cause_unidentified)}` | `{len(e2e.without_human_review.routed_to_review_not_detected)}` (`{list(e2e.without_human_review.routed_to_review_not_detected) or 'none'}`) | `{len(e2e.without_human_review.missed_errors)}` (`{list(e2e.without_human_review.missed_errors) or 'none'}`) | `{e2e.without_human_review.false_alarm_count}` | `0/{len(e2e.evaluated_families)}` | `{e2e.without_human_review.quantified_charge_exposure_by_currency}` | `{e2e.without_human_review.gross_family_exposure_gap_by_currency or 'none'}` |",
+        f"| **Simulated perfect review** *(mismatch + needs_review; reference recovery on reviewed families)* | `{e2e.with_human_review.planted_errors_caught}/{e2e.with_human_review.planted_errors_total}` | `{len(e2e.with_human_review.detected_cause_unidentified)}` | `{len(e2e.with_human_review.routed_to_review_not_detected)}` (`{list(e2e.with_human_review.routed_to_review_not_detected) or 'none'}`) | `{len(e2e.with_human_review.missed_errors)}` (`{list(e2e.with_human_review.missed_errors) or 'none'}`) | `{e2e.with_human_review.false_alarm_count}` | `{e2e.with_human_review.families_sent_to_review}/{len(e2e.evaluated_families)}` | `{e2e.with_human_review.quantified_charge_exposure_by_currency}` | `{e2e.with_human_review.gross_family_exposure_gap_by_currency or 'none'}` |",
         "",
-        "## 4. Review Routing Experiment (Rule Baseline vs. Logistic Regression)",
+        "## 4. Review Routing Experiment (Rule Baselines vs. StratifiedGroupKFold Logistic Regression)",
         "",
-        f"- **Dataset:** `{routing.n_documents}` documents across `{routing.n_families}` families (`{routing.n_positive_documents}` documents with an extraction error, missing quote, or underived active discount).",
-        f"- **Cross-validation:** `{routing.n_folds}`-fold `GroupKFold` grouped by `family_id` ({routing.note})",
+        f"- **Dataset:** `{routing.n_documents}` documents across `{routing.n_families}` families (`{routing.n_positive_documents}` documents with a true field/record extraction error against `answer_key.json`).",
+        f"- **Cross-validation:** `{routing.n_folds}`-fold `StratifiedGroupKFold` grouped by `family_id` ({routing.note})",
+        "- **Interpretation note:** All `14` true field-value errors in this synthetic batch are a single homogeneous failure mode (amendments hallucinating `billing_frequency`), linearly separable via `is_amendment` + `extracted_has_frequency`. `rule_domain_invariants_in_sample` intentionally also routes `34` value-accurate documents with unverified PDF quotes or underived discount end dates as governance/audit holds (counted here as `FP` against value-only `y_true`).",
         "",
         "| Router | Precision | Recall (% Errors Caught) | F1 | % Sent to Review | TP / FP / TN / FN |",
         "|---|---:|---:|---:|---:|---|",
     ]
-    models_to_show = [routing.rule_focused, routing.rule_conservative]
+    models_to_show = [routing.rule_quote_and_null]
     if routing.logistic_regression_cv is not None:
         models_to_show.append(routing.logistic_regression_cv)
+    models_to_show.append(routing.rule_domain_invariants)
     for m in models_to_show:
         lines.append(
             f"| `{m.name}` | `{m.precision * 100:.1f}%` | `{m.share_of_errors_caught * 100:.1f}%` | "
             f"`{m.f1:.3f}` | `{m.share_sent_to_review * 100:.1f}%` | "
             f"`{m.tp} / {m.fp} / {m.tn} / {m.fn}` |"
         )
+    if routing.feature_weights:
+        top_feats = list(routing.feature_weights.items())[:6]
+        lines += [
+            "",
+            "**Top standardized logistic regression coefficients (`|w|`):** "
+            + ", ".join(f"`{k}` (`{v:+.3f}`)" for k, v in top_feats),
+        ]
 
     lines += [
         "",

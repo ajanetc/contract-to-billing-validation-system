@@ -49,18 +49,33 @@ def _score_records(predicted, expected, key_fields, fields, numeric_fields):
         "ambiguous_records": [],
     }
 
-    for key in sorted(set(predicted_groups) | set(expected_groups)):
+    sort_key = lambda k: tuple("" if part is None else str(part) for part in k)
+    for key in sorted(set(predicted_groups) | set(expected_groups), key=sort_key):
         actual_records = predicted_groups[key]
         expected_records = expected_groups[key]
         label = " | ".join(str(part) for part in key)
 
-        # Don't guess how to pair repeated identifiers.
-        if len(actual_records) > 1 or len(expected_records) > 1:
-            result["ambiguous_records"].append(label)
-            continue
-
         if not expected_records:
             result["unexpected_records"].append(label)
+            continue
+
+        # Don't guess how to pair repeated identifiers, but still emit scores
+        # for every expected record so ground-truth denominators stay fixed.
+        if len(actual_records) > 1 or len(expected_records) > 1:
+            result["ambiguous_records"].append(label)
+            for expected_record in expected_records:
+                for field in fields:
+                    expected_value = expected_record[field]
+                    is_na = expected_value is None
+                    result["field_scores"].append(
+                        {
+                            "record": label,
+                            "field": field,
+                            "predicted": None if is_na else "<ambiguous>",
+                            "expected": expected_value,
+                            "status": "not_applicable" if is_na else "incorrect",
+                        }
+                    )
             continue
 
         expected_record = expected_records[0]

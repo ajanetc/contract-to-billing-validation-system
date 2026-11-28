@@ -1,20 +1,23 @@
-"""Experimental review-routing models: rule-based baseline vs. logistic regression.
+"""Experimental review-routing models: rule baselines vs. StratifiedGroupKFold logistic regression.
 
-IMPORTANT: Feature extraction uses ONLY observable signals from the PDF and AI
-extraction response. The answer key is used strictly to compute evaluation labels
-(y_true), never as a model input feature. Presented as an experiment, not a
-production model.
+IMPORTANT:
+- Feature extraction uses ONLY observable signals from the PDF and AI extraction response.
+- Ground-truth labels (`y_true`) come strictly from `answer_key.json` value/record scoring
+  (plus unparseable responses), never from downstream deterministic guardrails
+  (`check_document_evidence` or `derive_discount_end_date`).
+- The logistic regression model (`ML_FEATURE_NAMES`) is fit strictly on parsed documents
+  (`parse_failed == 0`) without synthetic `render.py` template-header regexes.
+- Presented as an experiment on synthetic data, not a production model.
 """
 
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass
-from decimal import Decimal
 
+import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import GroupKFold
+from sklearn.model_selection import StratifiedGroupKFold
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
@@ -26,14 +29,15 @@ from .extraction_records import extraction_to_record
 from .record_evaluation import score_line_items, score_one_time_charges
 from .validate_extraction import parse_saved_extraction
 
-FEATURE_NAMES: tuple[str, ...] = (
-    "hard_flag_count",
-    "parse_failed",
+# Hard pre-gate signal handled deterministically before ML fitting.
+PRE_GATE_SIGNAL_NAMES: tuple[str, ...] = ("parse_failed",)
+
+# Observable PDF + LLM extraction features fed to LogisticRegression (parsed docs only).
+ML_FEATURE_NAMES: tuple[str, ...] = (
     "missing_quote_count",
     "unknown_discount_count",
-    "positive_discount_missing_end_count",
-    "unknown_context_count",
-    "amendment_has_frequency",
+    "positive_discount_no_months_count",
+    "extracted_has_frequency",
     "has_relative_start",
     "line_item_count",
     "one_time_charge_count",
@@ -42,10 +46,18 @@ FEATURE_NAMES: tuple[str, ...] = (
     "is_amendment",
     "is_renewal",
     "is_termination",
-    "pdf_has_fine_print",
-    "pdf_has_order_summary",
-    "pdf_has_slash_date",
-    "pdf_has_word_percent",
+    "output_tokens",
+)
+
+# Additional deterministic domain-invariant signals used only by `rule_domain_invariants`.
+DOMAIN_RULE_SIGNAL_NAMES: tuple[str, ...] = (
+    "positive_discount_missing_end_count",
+    "unknown_context_count",
+    "amendment_has_frequency",
+)
+
+FEATURE_NAMES: tuple[str, ...] = (
+    PRE_GATE_SIGNAL_NAMES + ML_FEATURE_NAMES + DOMAIN_RULE_SIGNAL_NAMES
 )
 
 
@@ -71,8 +83,8 @@ class RoutingExperimentResult:
     n_families: int
     n_positive_documents: int
     n_folds: int
-    rule_focused: RoutingMetrics
-    rule_conservative: RoutingMetrics
+    rule_quote_and_null: RoutingMetrics
+    rule_domain_invariants: RoutingMetrics
     logistic_regression_cv: RoutingMetrics | None
     feature_weights: dict[str, float]
     note: str = ""
@@ -84,48 +96,21 @@ def extract_routing_features(
     saved_result: dict,
     pages: list[dict],
 ) -> dict[str, int | float]:
-    """Extract observable, non-cheating features from one PDF + AI response."""
-    full_pdf_text = "\n".join(p.get("text", "") for p in pages)
-    has_fine_print = int(
-        bool(
-            re.search(
-                r"\b(?:Terms and Conditions|T[eé]rminos y Condiciones)\b",
-                full_pdf_text,
-                flags=re.IGNORECASE,
-            )
-        )
-    )
-    has_summary = int(
-        bool(
-            re.search(
-                r"\b(?:Order Summary|Resumen del Pedido)\b",
-                full_pdf_text,
-                flags=re.IGNORECASE,
-            )
-        )
-    )
-    has_slash_date = int(bool(re.search(r"\b\d{2}/\d{2}/\d{4}\b", full_pdf_text)))
-    has_word_pct = int(
-        bool(
-            re.search(
-                r"\b(?:percent|por ciento)\b",
-                full_pdf_text,
-                flags=re.IGNORECASE,
-            )
-        )
+    """Extract observable, non-cheating signals from one PDF + AI response."""
+    out_tokens = int(
+        saved_result.get("response", {}).get("usage", {}).get("output_tokens")
+        or 0
     )
 
     try:
         extracted = parse_saved_extraction(saved_result)
     except Exception:
         return {
-            "hard_flag_count": 3,
             "parse_failed": 1,
             "missing_quote_count": 0,
             "unknown_discount_count": 0,
-            "positive_discount_missing_end_count": 0,
-            "unknown_context_count": 2,
-            "amendment_has_frequency": 0,
+            "positive_discount_no_months_count": 0,
+            "extracted_has_frequency": 0,
             "has_relative_start": 0,
             "line_item_count": 0,
             "one_time_charge_count": 0,
@@ -134,10 +119,10 @@ def extract_routing_features(
             "is_amendment": 0,
             "is_renewal": 0,
             "is_termination": 0,
-            "pdf_has_fine_print": has_fine_print,
-            "pdf_has_order_summary": has_summary,
-            "pdf_has_slash_date": has_slash_date,
-            "pdf_has_word_percent": has_word_pct,
+            "output_tokens": out_tokens,
+            "positive_discount_missing_end_count": 0,
+            "unknown_context_count": 2,
+            "amendment_has_frequency": 0,
         }
 
     checks = check_document_evidence(extracted, pages)
@@ -146,6 +131,13 @@ def extract_routing_features(
     doc_type = extracted.document_type.value.value
     unknown_discounts = sum(
         1 for li in extracted.line_items if li.discount_percent is None
+    )
+    pos_disc_no_months = sum(
+        1
+        for li in extracted.line_items
+        if li.discount_percent is not None
+        and li.discount_percent.value > 0
+        and li.discount_months is None
     )
 
     unknown_context = 0
@@ -177,21 +169,13 @@ def extract_routing_features(
     amendment_has_freq = int(
         doc_type == "amendment" and extracted.billing_frequency is not None
     )
-    hard_flags = (
-        missing_quotes
-        + pos_disc_missing_end
-        + unknown_context
-        + amendment_has_freq
-    )
 
     return {
-        "hard_flag_count": hard_flags,
         "parse_failed": 0,
         "missing_quote_count": missing_quotes,
         "unknown_discount_count": unknown_discounts,
-        "positive_discount_missing_end_count": pos_disc_missing_end,
-        "unknown_context_count": unknown_context,
-        "amendment_has_frequency": amendment_has_freq,
+        "positive_discount_no_months_count": pos_disc_no_months,
+        "extracted_has_frequency": int(extracted.billing_frequency is not None),
         "has_relative_start": int(
             extracted.relative_service_start_days is not None
         ),
@@ -202,10 +186,10 @@ def extract_routing_features(
         "is_amendment": int(doc_type == "amendment"),
         "is_renewal": int(doc_type == "renewal"),
         "is_termination": int(doc_type == "termination"),
-        "pdf_has_fine_print": has_fine_print,
-        "pdf_has_order_summary": has_summary,
-        "pdf_has_slash_date": has_slash_date,
-        "pdf_has_word_percent": has_word_pct,
+        "output_tokens": out_tokens,
+        "positive_discount_missing_end_count": pos_disc_missing_end,
+        "unknown_context_count": unknown_context,
+        "amendment_has_frequency": amendment_has_freq,
     }
 
 
@@ -213,20 +197,20 @@ def compute_document_review_label(
     doc_id: str,
     family_id: str,
     saved_result: dict,
-    pages: list[dict],
+    pages: list[dict] | None,
     answer_key_doc: dict,
 ) -> int:
-    """Ground-truth scoring label (1 = extraction error, bad quote, or underived active discount).
+    """Ground-truth scoring label (1 = value/record extraction error vs. answer_key.json, or unparseable).
 
     Used ONLY as y_true for evaluation/training, never as an input feature.
+    Does NOT call check_document_evidence or derive_discount_end_date so guardrails
+    never define their own ground truth. (`doc_id`, `family_id`, and `pages` are
+    retained in the signature for caller compatibility.)
     """
+    del doc_id, family_id, pages
     try:
         extracted = parse_saved_extraction(saved_result)
     except Exception:
-        return 1
-
-    checks = check_document_evidence(extracted, pages)
-    if not checks or any(not c["quote_found"] for c in checks):
         return 1
 
     exp_fields = answer_key_doc["fields"]
@@ -265,21 +249,6 @@ def compute_document_review_label(
             )
             if not is_unstated_zero:
                 return 1
-
-    # Also label 1 if a true positive discount cannot have its end date derived.
-    doc_type = extracted.document_type.value.value
-    if doc_type in ("order_form", "renewal") and extracted.service_start_date:
-        record = extraction_to_record(
-            extracted, document_id=doc_id, family_id=family_id
-        )
-        start_dt = extracted.service_start_date.value
-        for idx, item in enumerate(extracted.line_items):
-            if item.discount_percent is not None and item.discount_percent.value > 0:
-                end_dt = derive_discount_end_date(
-                    record, idx, start_dt, item.discount_percent.value
-                )
-                if end_dt.status != "derived":
-                    return 1
 
     return 0
 
@@ -326,8 +295,17 @@ def compute_routing_metrics(
     )
 
 
-def rule_predict_focused(feature_row: dict) -> int:
-    """High-precision deterministic rule baseline."""
+def rule_predict_quote_and_null(feature_row: dict) -> int:
+    """Generic surface baseline: review on schema error, missing quote, or null discount."""
+    return int(
+        feature_row["parse_failed"] == 1
+        or feature_row["missing_quote_count"] > 0
+        or feature_row["unknown_discount_count"] > 0
+    )
+
+
+def rule_predict_domain_invariants(feature_row: dict) -> int:
+    """Engineered domain baseline using Day 3 contract-accounting invariants."""
     return int(
         feature_row["parse_failed"] == 1
         or feature_row["missing_quote_count"] > 0
@@ -337,12 +315,9 @@ def rule_predict_focused(feature_row: dict) -> int:
     )
 
 
-def rule_predict_conservative(feature_row: dict) -> int:
-    """Conservative deterministic baseline (also reviews any unstated discount)."""
-    return int(
-        rule_predict_focused(feature_row) == 1
-        or feature_row["unknown_discount_count"] > 0
-    )
+# Backward-compatible aliases
+rule_predict_conservative = rule_predict_quote_and_null
+rule_predict_focused = rule_predict_domain_invariants
 
 
 def run_routing_experiment(
@@ -350,10 +325,12 @@ def run_routing_experiment(
     max_splits: int = 5,
     threshold: float = 0.5,
 ) -> RoutingExperimentResult:
-    """Compare rule baselines vs. family-grouped cross-validated logistic regression.
+    """Compare rule baselines vs. stratified family-grouped CV logistic regression.
 
     Each element in `rows` must contain `doc_id`, `family_id`, `y_true`, and
-    all `FEATURE_NAMES`.
+    all `FEATURE_NAMES`. Unparseable documents (`parse_failed == 1`) are routed by a
+    deterministic pre-gate; `LogisticRegression` is fit strictly on parsed rows using
+    `ML_FEATURE_NAMES`.
     """
     if not rows:
         raise ValueError("At least one row is required for routing evaluation")
@@ -362,30 +339,34 @@ def run_routing_experiment(
     y_true = df["y_true"].astype(int).tolist()
     groups = df["family_id"].tolist()
     unique_families = sorted(set(groups))
+
+    pred_surface = [rule_predict_quote_and_null(r) for r in rows]
+    pred_domain = [rule_predict_domain_invariants(r) for r in rows]
+
+    m_surface = compute_routing_metrics(
+        "rule_quote_and_null_baseline", y_true, pred_surface
+    )
+    m_domain = compute_routing_metrics(
+        "rule_domain_invariants_in_sample", y_true, pred_domain
+    )
+
+    parsed_indices = [
+        i for i, r in enumerate(rows) if int(r.get("parse_failed", 0)) == 0
+    ]
+    parsed_df = df.iloc[parsed_indices].reset_index(drop=True)
+    y_parsed = parsed_df["y_true"].astype(int).tolist()
+    groups_parsed = parsed_df["family_id"].tolist()
+    unique_parsed_families = sorted(set(groups_parsed))
     pos_families = {
-        fam for fam, yt in zip(groups, y_true) if yt == 1
+        fam for fam, yt in zip(groups_parsed, y_parsed) if yt == 1
     }
     neg_families = {
-        fam for fam in unique_families if fam not in pos_families
+        fam for fam in unique_parsed_families if fam not in pos_families
     }
 
-    pred_focused = [rule_predict_focused(r) for r in rows]
-    pred_conserv = [rule_predict_conservative(r) for r in rows]
-
-    m_focused = compute_routing_metrics(
-        "rule_focused_baseline", y_true, pred_focused
-    )
-    m_conserv = compute_routing_metrics(
-        "rule_conservative_baseline", y_true, pred_conserv
-    )
-
-    X = df[list(FEATURE_NAMES)].astype(float)
-
-    # Family-grouped CV requires at least 2 positive families and 2 negative families
-    # so every training fold sees both classes.
     max_valid_folds = min(
         max_splits,
-        len(unique_families),
+        len(unique_parsed_families),
         len(pos_families),
         len(neg_families),
     )
@@ -396,21 +377,39 @@ def run_routing_experiment(
             n_families=len(unique_families),
             n_positive_documents=sum(y_true),
             n_folds=0,
-            rule_focused=m_focused,
-            rule_conservative=m_conserv,
+            rule_quote_and_null=m_surface,
+            rule_domain_invariants=m_domain,
             logistic_regression_cv=None,
             feature_weights={},
             note=(
-                f"Insufficient class diversity across families for GroupKFold CV "
+                f"Insufficient class diversity across parsed families for StratifiedGroupKFold CV "
                 f"(positive families={len(pos_families)}, "
                 f"negative families={len(neg_families)}; need >=2 of each)."
             ),
         )
 
-    gkf = GroupKFold(n_splits=max_valid_folds)
-    oof_preds = [0] * len(rows)
+    X_parsed = parsed_df[list(ML_FEATURE_NAMES)].astype(float)
+    sgkf = StratifiedGroupKFold(n_splits=max_valid_folds)
+    # Pre-gate: unparseable rows deterministically route to review (1).
+    oof_preds = [1] * len(rows)
+    fold_coefs: list[np.ndarray] = []
 
-    for train_idx, test_idx in gkf.split(X, y_true, groups=groups):
+    for train_idx, test_idx in sgkf.split(
+        X_parsed, y_parsed, groups=groups_parsed
+    ):
+        y_train = [y_parsed[i] for i in train_idx]
+        if len(set(y_train)) < 2:
+            return RoutingExperimentResult(
+                n_documents=len(rows),
+                n_families=len(unique_families),
+                n_positive_documents=sum(y_true),
+                n_folds=0,
+                rule_quote_and_null=m_surface,
+                rule_domain_invariants=m_domain,
+                logistic_regression_cv=None,
+                feature_weights={},
+                note="StratifiedGroupKFold produced a single-class training fold; ML CV skipped.",
+            )
         model = Pipeline(
             [
                 ("scaler", StandardScaler()),
@@ -425,37 +424,24 @@ def run_routing_experiment(
                 ),
             ]
         )
-        y_train = [y_true[i] for i in train_idx]
-        model.fit(X.iloc[train_idx], y_train)
-        probs = model.predict_proba(X.iloc[test_idx])[:, 1]
-        for idx_pos, prob in zip(test_idx, probs):
-            oof_preds[idx_pos] = int(prob >= threshold)
+        model.fit(X_parsed.iloc[train_idx], y_train)
+        fold_coefs.append(model.named_steps["clf"].coef_[0])
+        probs = model.predict_proba(X_parsed.iloc[test_idx])[:, 1]
+        for parsed_pos, prob in zip(test_idx, probs):
+            oof_preds[parsed_indices[parsed_pos]] = int(prob >= threshold)
 
-    full_model = Pipeline(
-        [
-            ("scaler", StandardScaler()),
-            (
-                "clf",
-                LogisticRegression(
-                    class_weight="balanced",
-                    C=1.0,
-                    max_iter=1000,
-                    random_state=20261121,
-                ),
-            ),
-        ]
-    )
-    full_model.fit(X, y_true)
-    coefs = full_model.named_steps["clf"].coef_[0]
+    mean_coefs = np.mean(fold_coefs, axis=0)
     weights = {
         feat: round(float(w), 4)
         for feat, w in sorted(
-            zip(FEATURE_NAMES, coefs), key=lambda kv: abs(kv[1]), reverse=True
+            zip(ML_FEATURE_NAMES, mean_coefs),
+            key=lambda kv: abs(kv[1]),
+            reverse=True,
         )
     }
 
     m_logreg = compute_routing_metrics(
-        f"logistic_regression_{max_valid_folds}fold_group_cv",
+        f"logistic_regression_{max_valid_folds}fold_stratified_group_cv",
         y_true,
         oof_preds,
     )
@@ -465,12 +451,13 @@ def run_routing_experiment(
         n_families=len(unique_families),
         n_positive_documents=sum(y_true),
         n_folds=max_valid_folds,
-        rule_focused=m_focused,
-        rule_conservative=m_conserv,
+        rule_quote_and_null=m_surface,
+        rule_domain_invariants=m_domain,
         logistic_regression_cv=m_logreg,
         feature_weights=weights,
         note=(
-            "Experimental out-of-fold evaluation grouped by family_id "
+            "Experimental out-of-fold StratifiedGroupKFold evaluation grouped by family_id "
+            "on parsed documents against non-circular answer_key.json labels "
             "(synthetic benchmark; not a production claim)."
         ),
     )
