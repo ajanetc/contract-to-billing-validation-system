@@ -9,7 +9,6 @@ from __future__ import annotations
 from collections import defaultdict
 import csv
 import io
-import json
 import os
 from decimal import Decimal
 from pathlib import Path
@@ -26,6 +25,7 @@ STATUS_LABELS: dict[str, str] = {
     "blocked_evidence": "Blocked — Evidence Gate",
     "open_exceptions": "Open Exceptions",
     "held_for_remediation": "Billing Hold — Setup Fix Pending",
+    "pending_approval": "Pending 2nd-Person Variance Approval",
     "ready_for_release": "Ready for Controller Sign-Off",
     "released_to_billing": "Released to Billing",
 }
@@ -34,15 +34,16 @@ STATUS_PRIORITY: dict[str, int] = {
     "blocked_evidence": 0,
     "open_exceptions": 1,
     "held_for_remediation": 2,
-    "ready_for_release": 3,
-    "released_to_billing": 4,
+    "pending_approval": 3,
+    "ready_for_release": 4,
+    "released_to_billing": 5,
 }
 
 DISPOSITION_LABELS: dict[str, str] = {
     "pending": "Pending Review",
     "hold_billing_fix_setup": "Confirm Setup Error — Hold Billing & Issue Fix Ticket",
-    "remediated_verified": "Setup Corrected & Verified Against Contract",
-    "accept_variance_exception": "Approved Commercial Exception",
+    "remediated_verified": "Setup Corrected & Verified via Snapshot",
+    "accept_variance_exception": "Request / Approve Commercial Variance Exception",
     "confirmed_contract_term": "Confirmed Contract Term / Evidence",
 }
 
@@ -68,6 +69,19 @@ def _fmt_signed_variance(
     if dec < 0:
         return f"-{sym}{abs(dec):,.2f} (Underbilling)"
     return f"{sym}0.00"
+
+
+def _exception_state_badge(ex: dict) -> str:
+    p_state = ex["pipeline_state"]
+    if p_state == "resolved_by_remediation":
+        return "Verified Remediated (Snapshot)"
+    if p_state == "resolved_by_override":
+        return "Resolved (Contract Override)"
+    if ex.get("approval_status") == "pending_approval":
+        return "Pending 2nd-Person Approval"
+    if ex.get("approval_status") == "approved":
+        return "Variance Approved (2-Person)"
+    return DISPOSITION_LABELS.get(ex["disposition"], ex["disposition"])
 
 
 def _get_store() -> ControlReviewStore:
@@ -101,15 +115,15 @@ def _rows_to_csv_bytes(rows: list[dict]) -> bytes:
 def _render_sidebar(store: ControlReviewStore) -> tuple[str, str, str, str]:
     st.sidebar.markdown("## Pre-Invoice Billing Control")
     st.sidebar.caption(
-        "Verify contract evidence, resolve setup exceptions, and record "
-        "auditable billing release sign-offs."
+        "Verify contract evidence, reconcile refreshed setup snapshots, enforce "
+        "two-person variance approvals, and record immutable release sign-offs."
     )
 
     reviewer = st.sidebar.text_input(
         "Controller / Reviewer Name",
         value=st.session_state.get("reviewer_name", ""),
         placeholder="e.g. J. Alvarez (RevOps)",
-        help="Required to record exception decisions, overrides, and billing release sign-offs.",
+        help="Required to record exception decisions, variance approvals, overrides, and billing release sign-offs.",
     )
     st.session_state["reviewer_name"] = reviewer
 
@@ -123,11 +137,12 @@ def _render_sidebar(store: ControlReviewStore) -> tuple[str, str, str, str]:
             "blocked_evidence",
             "open_exceptions",
             "held_for_remediation",
+            "pending_approval",
             "ready_for_release",
             "released_to_billing",
         ],
         format_func=lambda k: (
-            "Action Needed (Blocked + Open + Hold)"
+            "Action Needed (Blocked + Open + Hold + Approval)"
             if k == "action_needed"
             else ("All Families (48)" if k == "all" else STATUS_LABELS[k])
         ),
@@ -140,9 +155,62 @@ def _render_sidebar(store: ControlReviewStore) -> tuple[str, str, str, str]:
     )
 
     st.sidebar.divider()
-    if st.sidebar.button("Re-sync Extractions & Setup", width="stretch"):
-        synced = store.sync_all_families(actor=reviewer.strip() or "system")
-        st.sidebar.success(f"Synced {synced} families (decisions preserved).")
+    st.sidebar.markdown("### Billing Setup Snapshot")
+    active_snap = store.get_active_snapshot()
+    if active_snap:
+        st.sidebar.caption(
+            f"**Active Snapshot:** `{active_snap['snapshot_id']}` "
+            f"(Run `#{active_snap['latest_run_id']}`)\n\n"
+            f"Source: `{active_snap['source_label']}` | "
+            f"Approval Threshold: `${store.approval_threshold:,.2f}`"
+        )
+
+    with st.sidebar.expander("Import Corrected Setup Snapshot"):
+        up_setup = st.file_uploader(
+            "Updated billing_setup.csv",
+            type=["csv"],
+            key="upload_billing_setup_csv",
+        )
+        up_ot = st.file_uploader(
+            "Updated billing_one_time_items.csv",
+            type=["csv"],
+            key="upload_one_time_csv",
+        )
+        if st.button(
+            "Import Snapshot & Re-Run Comparison",
+            type="primary",
+            width="stretch",
+        ):
+            try:
+                setup_txt = (
+                    up_setup.getvalue().decode("utf-8")
+                    if up_setup is not None
+                    else None
+                )
+                ot_txt = (
+                    up_ot.getvalue().decode("utf-8")
+                    if up_ot is not None
+                    else None
+                )
+                res = store.import_setup_snapshot(
+                    setup_csv_text=setup_txt,
+                    one_time_csv_text=ot_txt,
+                    actor=reviewer.strip() or "system",
+                )
+                rem_n = len(res["remediated_exceptions"])
+                st.sidebar.success(
+                    f"Imported `{res['snapshot_id']}` (Run #{res['run_id']}); "
+                    f"verified {rem_n} remediated mismatch(es)."
+                )
+                st.rerun()
+            except ValueError as err:
+                st.sidebar.error(str(err))
+
+    if st.sidebar.button("Re-sync Extractions & Active Setup", width="stretch"):
+        synced = store.sync_all_families(
+            actor=reviewer.strip() or "system", use_active_snapshot=True
+        )
+        st.sidebar.success(f"Re-evaluated {synced} families against active snapshot.")
         st.rerun()
 
     st.sidebar.caption(f"SQLite Ledger: `{store.db_path}`")
@@ -166,9 +234,9 @@ def _render_portfolio_strip(summary: dict) -> None:
         help="Families with pending billing mismatches or actionable term ambiguities.",
     )
     c3.metric(
-        "Held for Setup Fix",
-        counts.get("held_for_remediation", 0),
-        help="Families where setup errors are confirmed and billing is held pending remediation.",
+        "Held / Pending Approval",
+        f"{counts.get('held_for_remediation', 0)} / {counts.get('pending_approval', 0)}",
+        help="Families held pending Billing Ops setup fix vs. awaiting 2nd-person variance approval.",
     )
     c4.metric(
         "Ready / Released",
@@ -198,6 +266,7 @@ def _select_family(
                 "blocked_evidence",
                 "open_exceptions",
                 "held_for_remediation",
+                "pending_approval",
             ):
                 continue
         elif queue_filter != "all" and fam["control_status"] != queue_filter:
@@ -206,7 +275,11 @@ def _select_family(
         if currency_filter != "ALL" and fam["currency"] != currency_filter:
             continue
 
-        if q and q not in fam["family_id"].lower() and q not in fam["customer_name"].lower():
+        if (
+            q
+            and q not in fam["family_id"].lower()
+            and q not in fam["customer_name"].lower()
+        ):
             continue
 
         filtered.append(fam)
@@ -228,12 +301,14 @@ def _select_family(
             fam["open_blocker_count"]
             + fam["open_mismatch_count"]
             + fam["open_review_count"]
+            + fam.get("held_remediation_count", 0)
+            + fam.get("pending_approval_count", 0)
         )
         exp_str = _fmt_money(fam["charge_exposure"], fam["currency"])
         return (
             f"{fam['family_id']} — {fam['customer_name']} | "
             f"{STATUS_LABELS[fam['control_status']]} | "
-            f"Open: {open_total} | Exposure: {exp_str}"
+            f"Unresolved: {open_total} | Exposure: {exp_str}"
         )
 
     options = [f["family_id"] for f in filtered]
@@ -272,7 +347,10 @@ def _render_family_release_banner(
                 f"### {fam['family_id']}: {fam['customer_name']} "
                 f"(`{STATUS_LABELS[status]}`)"
             )
-            st.markdown(f"**Contract Chain:** {docs_summary}")
+            st.markdown(
+                f"**Contract Chain:** {docs_summary} &nbsp;|&nbsp; "
+                f"**Snapshot:** `{fam['current_snapshot_id']}` (`Run #{fam['current_run_id']}`)"
+            )
             st.markdown(
                 f"**Modeled Charge Exposure:** {_fmt_money(fam['charge_exposure'], fam['currency'])} "
                 f"&nbsp;|&nbsp; **Net Variance:** {_fmt_signed_variance(fam['net_charge_variance'], fam['currency'])} "
@@ -282,12 +360,12 @@ def _render_family_release_banner(
         with col_gate:
             if status == "ready_for_release":
                 st.success(
-                    "All control checks & exceptions are resolved. Ready for pre-invoice release."
+                    "All control checks, snapshot remediations & approvals are complete. Ready for release."
                 )
                 with st.form(key=f"release_form_{fam['family_id']}"):
                     release_note = st.text_input(
                         "Controller Sign-Off Note",
-                        placeholder="e.g. Verified contract terms and setup; approved for invoicing.",
+                        placeholder="e.g. Verified contract terms and setup snapshot; approved for invoicing.",
                     )
                     submitted = st.form_submit_button(
                         "Authorize & Release Family to Billing",
@@ -312,7 +390,9 @@ def _render_family_release_banner(
             elif status == "released_to_billing":
                 st.success(
                     f"**Released to Billing** by **{fam['released_by']}** "
-                    f"at `{fam['released_at']}`\n\n> {fam['release_note']}"
+                    f"at `{fam['released_at']}` "
+                    f"(Snapshot `{fam.get('released_snapshot_id')}`, Run `#{fam.get('released_run_id')}`)\n\n"
+                    f"> {fam['release_note']}"
                 )
                 with st.expander("Re-open / Revoke Billing Release"):
                     revoke_reason = st.text_input(
@@ -331,12 +411,21 @@ def _render_family_release_banner(
                             st.rerun()
                         except ValueError as exc:
                             st.error(str(exc))
+
+            elif status == "pending_approval":
+                st.warning(
+                    f"**Awaiting Second-Person Approval:** `{fam.get('pending_approval_count', 0)}` "
+                    f"accepted variance(s) meet or exceed `${store.approval_threshold:,.2f}` "
+                    "(or carry unquantified exposure). A separate controller/approver must "
+                    "approve below before release."
+                )
             else:
                 st.warning(
                     f"**Invoicing Blocked:** `{fam['open_blocker_count']}` evidence blocker(s), "
                     f"`{fam['open_mismatch_count']}` open mismatch(es), "
-                    f"`{fam['open_review_count']}` term review(s). "
-                    "Disposition all active exceptions below before release."
+                    f"`{fam['open_review_count']}` term review(s), "
+                    f"`{fam.get('held_remediation_count', 0)}` setup hold(s). "
+                    "Resolve exceptions or import a corrected setup snapshot before release."
                 )
 
 
@@ -347,7 +436,9 @@ def _render_exception_workbench(
     reviewer: str,
 ) -> None:
     exceptions = store.list_exceptions(
-        family_id=fam["family_id"], include_resolved_by_override=True
+        family_id=fam["family_id"],
+        include_resolved_by_override=True,
+        include_resolved_by_remediation=True,
     )
     if not exceptions:
         st.success(
@@ -360,22 +451,24 @@ def _render_exception_workbench(
     for ex in exceptions:
         summary_rows.append(
             {
-                "State": (
-                    "Resolved (Override)"
-                    if ex["pipeline_state"] == "resolved_by_override"
-                    else DISPOSITION_LABELS.get(ex["disposition"], ex["disposition"])
-                ),
+                "State": _exception_state_badge(ex),
                 "Category": ex["category"],
-                "Setup Row": ex["setup_target_id"] or "—",
+                "Original Row": ex.get("original_setup_target_id")
+                or ex.get("setup_target_id")
+                or "—",
                 "Exception": ex["title"],
                 "Contract Expected": ex["expected_value"] or "—",
-                "Billing Configured": ex["configured_value"] or "—",
+                "Original Setup": ex.get("original_configured_value")
+                or ex.get("configured_value")
+                or "—",
+                "Corrected Setup": ex.get("corrected_configured_value") or "—",
                 "Variance": _fmt_signed_variance(
                     ex["variance_amount"], ex["currency"]
                 )
                 if ex["category"] in ("recurring_mismatch", "one_time_mismatch")
                 else "—",
                 "Reviewer": ex["reviewer"] or "—",
+                "Approver": ex.get("approved_by") or "—",
                 "Ticket": ex["remediation_ticket"] or "—",
             }
         )
@@ -387,15 +480,20 @@ def _render_exception_workbench(
 
     ex_by_key = {ex["exception_key"]: ex for ex in exceptions}
     ex_keys = list(ex_by_key.keys())
+    state_key = f"selected_ex_{fam['family_id']}"
+    prev_ex = st.session_state.get(state_key)
+    default_ex_idx = ex_keys.index(prev_ex) if prev_ex in ex_by_key else 0
 
     chosen_ex_key = st.selectbox(
         "Select Exception to Inspect Evidence & Record Decision",
         options=ex_keys,
+        index=default_ex_idx,
         format_func=lambda k: (
-            f"[{'RESOLVED' if ex_by_key[k]['pipeline_state'] == 'resolved_by_override' else ex_by_key[k]['disposition'].upper()}] "
+            f"[{_exception_state_badge(ex_by_key[k]).upper()}] "
             f"{ex_by_key[k]['title']}"
         ),
     )
+    st.session_state[state_key] = chosen_ex_key
     ex = ex_by_key[chosen_ex_key]
 
     left_col, right_col = st.columns([5, 6], gap="large")
@@ -407,10 +505,32 @@ def _render_exception_workbench(
 
             m1, m2 = st.columns(2)
             m1.markdown(f"**Contract Expected:** `{ex['expected_value'] or '—'}`")
+            orig_row = ex.get("original_setup_target_id") or ex.get("setup_target_id") or "N/A"
+            orig_val = ex.get("original_configured_value") or ex.get("configured_value") or "—"
             m2.markdown(
-                f"**Billing Configured (`{ex['setup_target_id'] or 'N/A'}`):** "
-                f"`{ex['configured_value'] or '—'}`"
+                f"**Original Setup (`{orig_row}` @ `{ex['detected_snapshot_id']}`, "
+                f"Run `#{ex['detected_run_id']}`):** `{orig_val}`"
             )
+
+            if (
+                ex["pipeline_state"] == "active"
+                and ex.get("configured_value") != ex.get("original_configured_value")
+            ):
+                st.caption(
+                    f"Current active snapshot (`{ex['last_seen_snapshot_id']}`, "
+                    f"Run `#{ex['last_seen_run_id']}`): "
+                    f"`{ex.get('setup_target_id') or 'N/A'}` = `{ex.get('configured_value') or '—'}`"
+                )
+
+            if ex["pipeline_state"] == "resolved_by_remediation":
+                st.success(
+                    f"**Snapshot Remediation Verified:** "
+                    f"`{orig_row}` (`{orig_val}`) → "
+                    f"`{ex.get('corrected_setup_target_id') or 'N/A'}` "
+                    f"(`{ex.get('corrected_configured_value') or '—'}`) "
+                    f"in snapshot `{ex.get('resolved_snapshot_id')}` "
+                    f"(Run `#{ex.get('resolved_run_id')}`)."
+                )
 
             if ex["category"] in ("recurring_mismatch", "one_time_mismatch"):
                 v1, v2 = st.columns(2)
@@ -421,21 +541,67 @@ def _render_exception_workbench(
 
             if ex["decided_at"]:
                 st.info(
-                    f"**Recorded Outcome:** `{DISPOSITION_LABELS.get(ex['disposition'], ex['disposition'])}` "
-                    f"by **{ex['reviewer']}** at `{ex['decided_at']}`"
+                    f"**Recorded Outcome:** `{_exception_state_badge(ex)}` "
+                    f"by **{ex['reviewer'] or 'system'}** at `{ex['decided_at']}`"
                     + (
                         f" | Ticket: `{ex['remediation_ticket']}`"
                         if ex["remediation_ticket"]
                         else ""
                     )
-                    + f"\n\n> {ex['decision_note']}"
+                    + (f"\n\n> {ex['decision_note']}" if ex.get("decision_note") else "")
+                )
+
+            if ex.get("approved_at"):
+                st.info(
+                    f"**Second-Person Approval (`{ex['approval_status']}`):** "
+                    f"by **{ex['approved_by']}** at `{ex['approved_at']}`\n\n"
+                    f"> {ex['approval_note']}"
                 )
 
             st.divider()
             st.markdown("#### Record Control Decision")
 
-            # 1. Contextual Evidence-Gate Adjudication
-            if (
+            # 1. Already resolved via refreshed setup snapshot
+            if ex["pipeline_state"] == "resolved_by_remediation":
+                st.caption(
+                    "This setup mismatch was resolved by a refreshed setup snapshot. "
+                    "You may optionally attach or update a Billing Ops ticket/verification note."
+                )
+                with st.form(key=f"rem_note_form_{ex['exception_key']}"):
+                    ticket = st.text_input(
+                        "Remediation Ticket / Billing Ops Ref",
+                        value=ex["remediation_ticket"] or "",
+                        placeholder="e.g. BILL-2041",
+                    )
+                    note = st.text_area(
+                        "Verification Note (Required)",
+                        value=ex["decision_note"] or "",
+                        placeholder="Verified snapshot diff against executed contract.",
+                    )
+                    if st.form_submit_button(
+                        "Record Verification Note", width="stretch"
+                    ):
+                        try:
+                            store.record_exception_decision(
+                                exception_key=ex["exception_key"],
+                                disposition="remediated_verified",
+                                reviewer=reviewer,
+                                decision_note=note,
+                                remediation_ticket=ticket,
+                            )
+                            st.toast("Saved verification note.", icon="✅")
+                            st.rerun()
+                        except ValueError as err:
+                            st.error(str(err))
+
+            # 2. Already resolved via contract override
+            elif ex["pipeline_state"] == "resolved_by_override":
+                st.caption(
+                    "Resolved via structured contract adjudication (`document_overrides`)."
+                )
+
+            # 3. Contextual Evidence-Gate Adjudication
+            elif (
                 ex["category"] == "evidence_gate_hold"
                 and ex["pipeline_state"] == "active"
                 and ex["field_name"] != "schema_parse"
@@ -493,7 +659,7 @@ def _render_exception_workbench(
                         except ValueError as err:
                             st.error(str(err))
 
-            # 2. Contextual Term-Ambiguity Adjudication (Amendment Cadence or Unstated 0% Discount)
+            # 4. Contextual Term-Ambiguity Adjudication (Amendment Cadence or Unstated 0% Discount)
             elif (
                 ex["category"] == "term_ambiguity_review"
                 and ex["pipeline_state"] == "active"
@@ -572,15 +738,33 @@ def _render_exception_workbench(
                         except ValueError as err:
                             st.error(str(err))
 
-            # 3. Standard Exception Disposition Form (Setup Mismatches & General Reviews)
+            # 5. Active Setup Mismatches & General Reviews
             else:
-                disp_options = [
-                    "hold_billing_fix_setup",
-                    "remediated_verified",
-                    "accept_variance_exception",
-                    "confirmed_contract_term",
-                    "pending",
-                ]
+                st.caption(
+                    "Note: Setup mismatches cannot be manually marked remediated; "
+                    "place on Billing Hold and import a corrected setup snapshot in the sidebar "
+                    "to verify remediation automatically. Commercial variance waivers "
+                    f"`>= ${store.approval_threshold:,.2f}` (or unquantified) require second-person approval."
+                )
+                if ex["category"] in ("recurring_mismatch", "one_time_mismatch"):
+                    disp_options = [
+                        "hold_billing_fix_setup",
+                        "accept_variance_exception",
+                        "pending",
+                    ]
+                elif ex["category"] == "evidence_gate_hold":
+                    disp_options = [
+                        "hold_billing_fix_setup",
+                        "pending",
+                    ]
+                else:
+                    disp_options = [
+                        "hold_billing_fix_setup",
+                        "accept_variance_exception",
+                        "confirmed_contract_term",
+                        "pending",
+                    ]
+
                 curr_disp = (
                     ex["disposition"]
                     if ex["disposition"] in disp_options
@@ -625,6 +809,53 @@ def _render_exception_workbench(
                             st.rerun()
                         except ValueError as err:
                             st.error(str(err))
+
+                if ex.get("approval_status") == "pending_approval":
+                    st.divider()
+                    st.markdown("##### Second-Person Variance Approval")
+                    st.caption(
+                        f"Submitted by **{ex['reviewer']}**. Must be approved by a distinct "
+                        "controller/approver (`approver != reviewer`)."
+                    )
+                    with st.form(key=f"var_approve_form_{ex['exception_key']}"):
+                        app_note = st.text_area(
+                            "Approver Rationale (Required)",
+                            placeholder="e.g. Approved commercial concession per signed CFO memo.",
+                        )
+                        ap_c1, ap_c2 = st.columns(2)
+                        approve_btn = ap_c1.form_submit_button(
+                            "Approve Variance Exception",
+                            type="primary",
+                            width="stretch",
+                        )
+                        reject_btn = ap_c2.form_submit_button(
+                            "Reject — Return to Billing Hold",
+                            width="stretch",
+                        )
+                        if approve_btn:
+                            try:
+                                store.approve_exception_variance(
+                                    exception_key=ex["exception_key"],
+                                    approver=reviewer,
+                                    approval_note=app_note,
+                                    decision="approved",
+                                )
+                                st.toast("Approved variance exception.", icon="✅")
+                                st.rerun()
+                            except ValueError as err:
+                                st.error(str(err))
+                        elif reject_btn:
+                            try:
+                                store.approve_exception_variance(
+                                    exception_key=ex["exception_key"],
+                                    approver=reviewer,
+                                    approval_note=app_note,
+                                    decision="rejected",
+                                )
+                                st.toast("Rejected variance; returned to billing hold.", icon="⚠️")
+                                st.rerun()
+                            except ValueError as err:
+                                st.error(str(err))
 
     with right_col:
         with st.container(border=True):
@@ -703,12 +934,15 @@ def _render_exception_workbench(
 
 
 def _render_reconciliation_tab(bundle) -> None:
+    st.caption(
+        f"Reconciled against active setup snapshot `{bundle.snapshot_id}` (Run `#{bundle.run_id}`)."
+    )
     if bundle.report is None:
         st.warning(
             "Family reconstruction and schedule reconciliation are held until the "
             "unverified PDF quote on Tab 1 is adjudicated."
         )
-        st.markdown("##### Configured Billing Setup Rows (`billing_setup.csv`)")
+        st.markdown("##### Configured Billing Setup Rows (Active Snapshot)")
         if bundle.configured_recurring_rows:
             st.dataframe(
                 pd.DataFrame(bundle.configured_recurring_rows),
@@ -765,7 +999,7 @@ def _render_reconciliation_tab(bundle) -> None:
 
     col_cfg1, col_cfg2 = st.columns([3, 2])
     with col_cfg1:
-        st.markdown("#### Configured Recurring Setup (`billing_setup.csv`)")
+        st.markdown("#### Configured Recurring Setup (Active Snapshot)")
         if bundle.configured_recurring_rows:
             st.dataframe(
                 pd.DataFrame(bundle.configured_recurring_rows),
@@ -775,7 +1009,7 @@ def _render_reconciliation_tab(bundle) -> None:
         else:
             st.caption("No configured recurring setup rows for this family.")
     with col_cfg2:
-        st.markdown("#### Configured One-Time Items (`billing_one_time_items.csv`)")
+        st.markdown("#### Configured One-Time Items (Active Snapshot)")
         if bundle.configured_one_time_rows:
             st.dataframe(
                 pd.DataFrame(bundle.configured_one_time_rows),
@@ -863,6 +1097,8 @@ def _render_audit_tab(store: ControlReviewStore, family_id: str) -> None:
     overrides = store.list_overrides(
         family_id=family_id if scope == "selected_family" else None
     )
+    snapshots = store.list_snapshots()
+    runs = store.list_reconciliation_runs()
 
     dl1, dl2, _ = st.columns([1, 1, 2])
     dl1.download_button(
@@ -893,6 +1129,18 @@ def _render_audit_tab(store: ControlReviewStore, family_id: str) -> None:
     else:
         st.caption("No audit events recorded for this scope yet.")
 
+    s_col1, s_col2 = st.columns(2)
+    with s_col1:
+        st.markdown("#### Registered Setup Snapshots (`setup_snapshots`)")
+        if snapshots:
+            st.dataframe(
+                pd.DataFrame(snapshots), width="stretch", hide_index=True
+            )
+    with s_col2:
+        st.markdown("#### Reconciliation Runs (`reconciliation_runs`)")
+        if runs:
+            st.dataframe(pd.DataFrame(runs), width="stretch", hide_index=True)
+
     if overrides:
         st.markdown("#### Active Contract Adjudications (`document_overrides`)")
         st.dataframe(
@@ -908,7 +1156,8 @@ def main() -> None:
     st.title("Pre-Invoice Contract-to-Billing Control System")
     st.caption(
         "Identify billing setup exceptions before first invoice, inspect verbatim "
-        "contract PDF evidence, record controller decisions, and preserve an immutable SQLite audit trail."
+        "contract PDF evidence, verify snapshot-driven remediations, enforce two-person "
+        "variance approvals, and preserve an immutable SQLite audit trail."
     )
 
     store = _get_store()

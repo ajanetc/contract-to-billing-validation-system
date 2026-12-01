@@ -25,7 +25,7 @@ python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 python scripts/generate_dataset.py      # writes deterministic synthetic PDFs & setup to data/
 python scripts/evaluate_day4.py         # reproduces full Day 4 benchmark from saved snapshots
-pytest -q                               # runs all 323 unit, E2E, SQLite & headless UI tests
+pytest -q                               # runs all 326 unit, E2E, SQLite & headless UI tests
 streamlit run app.py                    # launches the Pre-Invoice Billing Control Workbench
 ```
 
@@ -102,10 +102,10 @@ tests/                          # unit, dataset-integrity, saved-extraction E2E,
 
 Design details and full write-up live in `reports/day5_writeup.md`. Rather than listing static mismatches, the workbench implements a four-step preventative finance control loop without reading any ground-truth files:
 
-1. **Identify & Gate Exceptions:** Classifies all 48 contract families into `blocked_evidence`, `open_exceptions`, `held_for_remediation`, `ready_for_release`, or `released_to_billing`, linking each finding to its configured row ID (`S00xx` / `T00xx`) and exact `Decimal` variance.
+1. **Identify & Gate Exceptions:** Classifies all 48 contract families into `blocked_evidence`, `open_exceptions`, `held_for_remediation`, `pending_approval`, `ready_for_release`, or `released_to_billing`, linking each finding to its configured row ID (`S00xx` / `T00xx`) and exact `Decimal` variance.
 2. **Inspect Highlighted Contract Evidence:** Maps every exception to `{document_id, field, page, quote}` provenance and renders highlighted PDF contract pages in memory (`pdf_evidence.py`) without modifying source PDFs on disk.
-3. **Adjudicate & Recompute Live:** Reviewers can verify multi-line table quotes to unlock blocked families, clear unit-rate amendment cadence hallucinations, confirm unstated narrative `0%` discounts to quantify variance, issue Billing Ops hold tickets (`hold_billing_fix_setup`), mark setup fixes verified (`remediated_verified`), and sign off pre-invoice release (`released_to_billing`).
-4. **Preserve Outcomes in an Immutable Ledger:** Every decision, override, and release sign-off is stored in SQLite (`results/control_reviews.db`) with `BEFORE UPDATE` / `BEFORE DELETE` triggers enforcing append-only immutability on `audit_events` and one-click CSV export.
+3. **Adjudicate, Remediate via Snapshot & Enforce Two-Person Approval:** Reviewers can verify multi-line table quotes to unlock blocked families, clear unit-rate amendment cadence hallucinations, confirm unstated narrative `0%` discounts to quantify variance, and place setup errors on Billing Hold (`hold_billing_fix_setup`). Self-attested remediation is blocked: `remediated_verified` unlocks only when a refreshed setup snapshot (`import_setup_snapshot`) confirms the mismatch is resolved, preserving original vs. corrected values, row IDs, and `snapshot_id` / `run_id`. Accepted variances `>= $1,000.00` (or unquantified) require second-person approval (`approver != reviewer`), and `sign_off_family_release` prevents duplicate releases.
+4. **Preserve Outcomes in an Immutable Ledger:** Every snapshot import, decision, approval, override, and release sign-off is stored in SQLite (`results/control_reviews.db`) with `BEFORE UPDATE` / `BEFORE DELETE` triggers enforcing append-only immutability on `audit_events` and one-click CSV export.
 
 ## Evaluation Methodology & Limitations
 
@@ -119,7 +119,7 @@ Full benchmark results live in `reports/day4_evaluation.md`. Key measurement des
 - **Single-mode error homogeneity in routing:** Across the 125 saved extractions, all 14 true field-value errors share one failure mode (amendments hallucinating `billing_frequency` from `"per unit / month"`). While 5-fold `StratifiedGroupKFold` `LogisticRegression` separates those 14 cases cleanly via `is_amendment` + `extracted_has_frequency`, deterministic domain/control gates (`rule_domain_invariants_in_sample`) remain the right production control because they catch all 14 value errors *and* hold 14 additional documents with unverified PDF quotes for auditability.
 - **Active-field denominators & Wilson intervals:** `applicable_fields` counts non-null ground-truth fields (preserved across parse failures and duplicate-SKU ambiguities) plus any spurious non-null predictions on absent clauses; record-level anomalies (`missing`, `unexpected`, `ambiguous`) are tracked alongside field scores. Wilson 95% confidence intervals treat field trials as i.i.d. approximations across documents.
 
-## Tests (323)
+## Tests (326)
 
 - Hand-worked schedule and golden examples (`tests/test_schedule.py`, `tests/test_schedule_golden.py`: proration, mid-year amendment with inherited discount, discount ending mid-quarter, termination cut-off, one-time items)
 - Money and date rules (float/sub-cent rejection, EN vs ES parsing, month-end clamping)
