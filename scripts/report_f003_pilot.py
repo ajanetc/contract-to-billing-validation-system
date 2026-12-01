@@ -13,6 +13,7 @@ from pathlib import Path
 from contract_billing.billing.family_validation import (
     validate_family_extractions,
 )
+from contract_billing.evaluation import DEFAULT_RESULTS_DIR, load_saved_by_doc
 from contract_billing.extraction_records import extraction_to_record
 from contract_billing.pdf_reader import read_pdf_pages
 from contract_billing.validate_extraction import parse_saved_extraction
@@ -62,6 +63,14 @@ def parse_args(argv=None):
     parser.add_argument("--model", default=MODEL)
     parser.add_argument("--revision", default=REVISION)
     parser.add_argument("--version", choices=("A", "B"), default=VERSION)
+    parser.add_argument(
+        "--results-dir",
+        default=DEFAULT_RESULTS_DIR,
+        help=(
+            "Directory containing saved extraction JSON files "
+            "(falls back to data/saved_extractions_prompt_{a,b}.json when absent)."
+        ),
+    )
 
     args = parser.parse_args(argv)
 
@@ -89,19 +98,37 @@ def load_saved_extraction(
     model=MODEL,
     revision=REVISION,
     version=VERSION,
+    results_dir=DEFAULT_RESULTS_DIR,
 ):
     matches = []
+    results_path = Path(results_dir) if results_dir is not None else None
 
-    for path in Path("results/extractions").glob("*.json"):
-        result = json.loads(path.read_text(encoding="utf-8"))
+    if results_path is not None and results_path.is_dir():
+        for path in sorted(results_path.glob("*.json")):
+            result = json.loads(path.read_text(encoding="utf-8"))
 
-        if (
-            result.get("document_id") == document_id
-            and result.get("model") == model
-            and result.get("prompt_revision") == revision
-            and result.get("prompt_version") == version
-        ):
-            matches.append((path, result))
+            if (
+                result.get("document_id") == document_id
+                and result.get("model") == model
+                and result.get("prompt_revision") == revision
+                and result.get("prompt_version") == version
+            ):
+                matches.append((path, result))
+
+    if not matches and (
+        results_path is None or results_path == Path(DEFAULT_RESULTS_DIR)
+    ):
+        fallback = load_saved_by_doc(
+            results_dir=None,
+            model=model,
+            prompt_revision=revision,
+            prompt_version=version,
+        ).get(document_id)
+        if fallback is not None:
+            snapshot_path = Path("data") / (
+                f"saved_extractions_prompt_{version.lower()}.json"
+            )
+            matches.append((snapshot_path, fallback))
 
     if len(matches) != 1:
         raise ValueError(
@@ -125,7 +152,14 @@ def reconstruction_record(document_id, extracted, family_id=FAMILY_ID):
     )
 
 
-def report_family(family_id, document_ids, model, revision, version):
+def report_family(
+    family_id,
+    document_ids,
+    model,
+    revision,
+    version,
+    results_dir=DEFAULT_RESULTS_DIR,
+):
     _validate_selection(family_id, document_ids)
 
     extractions_by_doc = {}
@@ -142,6 +176,7 @@ def report_family(family_id, document_ids, model, revision, version):
             model=model,
             revision=revision,
             version=version,
+            results_dir=results_dir,
         )
         pages = read_pdf_pages(
             Path("data/documents") / f"{document_id}.pdf"
@@ -360,6 +395,7 @@ def main(argv=None):
         args.model,
         args.revision,
         args.version,
+        results_dir=args.results_dir,
     )
 
 

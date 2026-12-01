@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 from contract_billing.evaluation import (
+    DEFAULT_RESULTS_DIR,
     compare_prompt_versions,
     evaluate_end_to_end_vs_truth,
     evaluate_saved_extractions,
@@ -33,18 +34,19 @@ def _fmt_interval(iv) -> str:
 def build_markdown_report(
     model: str,
     revision: str,
-    results_dir: str,
+    results_dir: str | Path | None = DEFAULT_RESULTS_DIR,
+    data_dir: str | Path = "data",
 ) -> str:
-    data_dir = Path("data")
+    data_path = Path(data_dir)
     summary_a = evaluate_saved_extractions(
-        data_dir=data_dir,
+        data_dir=data_path,
         results_dir=results_dir,
         model=model,
         prompt_revision=revision,
         prompt_version="A",
     )
     summary_b = evaluate_saved_extractions(
-        data_dir=data_dir,
+        data_dir=data_path,
         results_dir=results_dir,
         model=model,
         prompt_revision=revision,
@@ -52,7 +54,7 @@ def build_markdown_report(
     )
     ab = compare_prompt_versions(summary_a, summary_b)
     e2e = evaluate_end_to_end_vs_truth(
-        data_dir=data_dir,
+        data_dir=data_path,
         results_dir=results_dir,
         model=model,
         prompt_revision=revision,
@@ -62,10 +64,10 @@ def build_markdown_report(
     ak_by_doc = {
         d["doc_id"]: d
         for d in json.loads(
-            (data_dir / "answer_key.json").read_text(encoding="utf-8")
+            (data_path / "answer_key.json").read_text(encoding="utf-8")
         )["documents"]
     }
-    with (data_dir / "documents_index.csv").open(newline="", encoding="utf-8") as fh:
+    with (data_path / "documents_index.csv").open(newline="", encoding="utf-8") as fh:
         idx_by_doc = {r["doc_id"]: r for r in csv.DictReader(fh)}
     total_corpus_docs = len(idx_by_doc)
 
@@ -74,11 +76,12 @@ def build_markdown_report(
         model=model,
         prompt_revision=revision,
         prompt_version="A",
+        data_dir=data_path,
     )
     routing_rows = []
     for doc_id in sorted(saved_a):
         idx_row = idx_by_doc[doc_id]
-        pages = read_pdf_pages(data_dir / idx_row["file"])
+        pages = read_pdf_pages(data_path / idx_row["file"])
         feats = extract_routing_features(
             doc_id, idx_row["family_id"], saved_a[doc_id], pages
         )
@@ -285,7 +288,14 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", default="claude-sonnet-4-6")
     parser.add_argument("--revision", default=PROMPT_REVISION)
-    parser.add_argument("--results-dir", default="results/extractions")
+    parser.add_argument(
+        "--results-dir",
+        default=DEFAULT_RESULTS_DIR,
+        help=(
+            "Directory of cached extraction JSON files "
+            "(falls back to data/saved_extractions_prompt_{a,b}.json when absent)."
+        ),
+    )
     parser.add_argument(
         "--output",
         default=None,

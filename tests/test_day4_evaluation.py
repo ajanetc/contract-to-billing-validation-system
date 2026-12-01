@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 
+from contract_billing import evaluation as evaluation_mod
 from contract_billing.evaluation import (
     compare_prompt_versions,
     estimate_call_cost_usd,
@@ -410,3 +411,35 @@ def test_evaluate_day4_markdown_report_contains_no_hardcoded_batch_prose():
     assert "65 to 79" not in md
     assert "single homogeneous failure mode" not in md
     assert "No true field/record extraction errors were observed in this batch." in md
+
+
+def test_fresh_clone_snapshot_fallback_reproduces_day4_report_and_cli(
+    monkeypatch, capsys, tmp_path
+):
+    missing_default_dir = str(tmp_path / "missing_results_extractions")
+    monkeypatch.setattr(evaluation_mod, "DEFAULT_RESULTS_DIR", missing_default_dir)
+    monkeypatch.setattr(evaluate_day4, "DEFAULT_RESULTS_DIR", missing_default_dir)
+    monkeypatch.setattr(evaluate_saved, "DEFAULT_RESULTS_DIR", missing_default_dir)
+
+    md = evaluate_day4.build_markdown_report(
+        model=FIXTURE_MODEL,
+        revision=FIXTURE_REVISION,
+        results_dir=missing_default_dir,
+    )
+    assert "- **Prompt A documents evaluated:** `125` of `125`" in md
+    assert "- **Prompt B documents evaluated:** `5` of `125`" in md
+    assert md == Path("reports/day4_evaluation.md").read_text(encoding="utf-8")
+
+    evaluate_saved.main(
+        [
+            "OF-2025-0005",
+            "--revision",
+            FIXTURE_REVISION,
+            "--model",
+            FIXTURE_MODEL,
+            "--results-dir",
+            missing_default_dir,
+        ]
+    )
+    out = capsys.readouterr().out
+    assert out.count("Quotes found: 14/14") == 2

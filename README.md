@@ -1,5 +1,7 @@
 # AI Contract-to-Billing Control System
 
+[![CI](https://github.com/ajanetc/contract-to-billing-validation-system/actions/workflows/ci.yml/badge.svg)](https://github.com/ajanetc/contract-to-billing-validation-system/actions/workflows/ci.yml)
+
 Catch billing setup errors **before the first invoice goes out**.
 
 This project reads SaaS contract PDFs (English and Spanish), extracts the billing terms with an LLM (with a quote and page number for every value), turns them into effective-dated terms and an expected billing schedule, and compares that against how the billing system is set up. Each mismatch is flagged with its dollar impact.
@@ -22,7 +24,8 @@ This project reads SaaS contract PDFs (English and Spanish), extracts the billin
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 python scripts/generate_dataset.py      # writes deterministic synthetic PDFs & setup to data/
-pytest -q                               # runs all 321 unit, E2E, SQLite & headless UI tests
+python scripts/evaluate_day4.py         # reproduces full Day 4 benchmark from saved snapshots
+pytest -q                               # runs all 323 unit, E2E, SQLite & headless UI tests
 streamlit run app.py                    # launches the Pre-Invoice Billing Control Workbench
 ```
 
@@ -39,7 +42,7 @@ Generated from a fixed seed (`20261121`), so it's identical every time.
 | `expected_schedule.csv` | What should be charged in each billing period. |
 | `billing_setup.csv`, `billing_one_time_items.csv` | The simulated billing-system setup, with planted errors. |
 | `planted_errors.csv` | Every planted error: type, row, field, correct value, configured value. |
-| `saved_extractions_prompt_a.json` | Portable snapshot of the 125 cached `claude-sonnet-4-6` Prompt A responses so the evaluation and Streamlit workbench run out-of-the-box without API keys. |
+| `saved_extractions_prompt_a.json`, `saved_extractions_prompt_b.json` | Portable snapshots of the 125 cached `claude-sonnet-4-6` Prompt A responses (plus 5 paired Prompt B pilot responses) so `evaluate_day4.py`, `evaluate_saved.py`, and the Streamlit workbench run out-of-the-box without API keys. |
 
 **Layouts:** key-terms table, narrative paragraphs, terms buried in small-print T&Cs, and two-page documents with pricing on page 2.
 
@@ -116,7 +119,7 @@ Full benchmark results live in `reports/day4_evaluation.md`. Key measurement des
 - **Single-mode error homogeneity in routing:** Across the 125 saved extractions, all 14 true field-value errors share one failure mode (amendments hallucinating `billing_frequency` from `"per unit / month"`). While 5-fold `StratifiedGroupKFold` `LogisticRegression` separates those 14 cases cleanly via `is_amendment` + `extracted_has_frequency`, deterministic domain/control gates (`rule_domain_invariants_in_sample`) remain the right production control because they catch all 14 value errors *and* hold 14 additional documents with unverified PDF quotes for auditability.
 - **Active-field denominators & Wilson intervals:** `applicable_fields` counts non-null ground-truth fields (preserved across parse failures and duplicate-SKU ambiguities) plus any spurious non-null predictions on absent clauses; record-level anomalies (`missing`, `unexpected`, `ambiguous`) are tracked alongside field scores. Wilson 95% confidence intervals treat field trials as i.i.d. approximations across documents.
 
-## Tests (321)
+## Tests (323)
 
 - Hand-worked schedule and golden examples (`tests/test_schedule.py`, `tests/test_schedule_golden.py`: proration, mid-year amendment with inherited discount, discount ending mid-quarter, termination cut-off, one-time items)
 - Money and date rules (float/sub-cent rejection, EN vs ES parsing, month-end clamping)

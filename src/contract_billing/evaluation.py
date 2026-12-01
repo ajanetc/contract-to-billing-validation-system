@@ -205,30 +205,70 @@ def estimate_call_cost_usd(
     return raw.quantize(Decimal("0.0001"))
 
 
+DEFAULT_RESULTS_DIR = "results/extractions"
+
+
+def _is_default_results_dir(results_dir: str | Path | None) -> bool:
+    if results_dir is None:
+        return True
+    return Path(results_dir) == Path(DEFAULT_RESULTS_DIR)
+
+
 def load_saved_by_doc(
-    results_dir: str | Path = "results/extractions",
+    results_dir: str | Path | None = DEFAULT_RESULTS_DIR,
     model: str = "claude-sonnet-4-6",
     prompt_revision: str = PROMPT_REVISION,
     prompt_version: str = "A",
+    data_dir: str | Path = "data",
 ) -> dict[str, dict]:
+    """Load saved extraction responses keyed by ``document_id``.
+
+    Checks ``results_dir`` first when present. When ``results_dir`` is ``None`` or
+    left at the default ``results/extractions`` (which is gitignored on fresh
+    clones), merges any missing documents from the committed portable snapshot
+    ``data/saved_extractions_prompt_{a,b}.json``. Explicit custom ``results_dir``
+    paths remain strictly isolated for unit and fixture tests.
+    """
     by_doc: dict[str, dict] = {}
-    for path in sorted(Path(results_dir).glob("*.json")):
-        payload = json.loads(path.read_text(encoding="utf-8"))
-        if (
-            payload.get("model") == model
-            and payload.get("prompt_revision") == prompt_revision
-            and payload.get("prompt_version") == prompt_version
-        ):
-            doc_id = payload["document_id"]
-            if doc_id in by_doc:
-                raise ValueError(f"Duplicate saved responses for {doc_id}")
-            by_doc[doc_id] = payload
+    if results_dir is not None and Path(results_dir).is_dir():
+        for path in sorted(Path(results_dir).glob("*.json")):
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            if (
+                payload.get("model") == model
+                and payload.get("prompt_revision") == prompt_revision
+                and payload.get("prompt_version") == prompt_version
+            ):
+                doc_id = payload["document_id"]
+                if doc_id in by_doc:
+                    raise ValueError(f"Duplicate saved responses for {doc_id}")
+                by_doc[doc_id] = payload
+
+    if _is_default_results_dir(results_dir):
+        snapshot_name = f"saved_extractions_prompt_{prompt_version.lower()}.json"
+        snapshot_path = Path(data_dir) / snapshot_name
+        if snapshot_path.is_file():
+            bundle = json.loads(snapshot_path.read_text(encoding="utf-8"))
+            snapshot_seen: set[str] = set()
+            for payload in bundle.get("documents", []):
+                if (
+                    payload.get("model") == model
+                    and payload.get("prompt_revision") == prompt_revision
+                    and payload.get("prompt_version") == prompt_version
+                ):
+                    doc_id = payload["document_id"]
+                    if doc_id in snapshot_seen:
+                        raise ValueError(
+                            f"Duplicate saved responses in snapshot for {doc_id}"
+                        )
+                    snapshot_seen.add(doc_id)
+                    by_doc.setdefault(doc_id, payload)
+
     return by_doc
 
 
 def evaluate_saved_extractions(
     data_dir: str | Path = "data",
-    results_dir: str | Path = "results/extractions",
+    results_dir: str | Path | None = DEFAULT_RESULTS_DIR,
     model: str = "claude-sonnet-4-6",
     prompt_revision: str = PROMPT_REVISION,
     prompt_version: str = "A",
@@ -250,6 +290,7 @@ def evaluate_saved_extractions(
         model=model,
         prompt_revision=prompt_revision,
         prompt_version=prompt_version,
+        data_dir=data_path,
     )
 
     field_counts: dict[str, list[int]] = defaultdict(lambda: [0, 0])
@@ -1154,7 +1195,7 @@ def _gross_family_gap(
 
 def evaluate_end_to_end_vs_truth(
     data_dir: str | Path = "data",
-    results_dir: str | Path = "results/extractions",
+    results_dir: str | Path | None = DEFAULT_RESULTS_DIR,
     model: str = "claude-sonnet-4-6",
     prompt_revision: str = PROMPT_REVISION,
     prompt_version: str = "A",
@@ -1212,6 +1253,7 @@ def evaluate_end_to_end_vs_truth(
         model=model,
         prompt_revision=prompt_revision,
         prompt_version=prompt_version,
+        data_dir=data_path,
     )
 
     if family_ids is None:

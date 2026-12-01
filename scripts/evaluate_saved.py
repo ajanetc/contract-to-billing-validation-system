@@ -6,6 +6,7 @@ from collections import Counter
 from pathlib import Path
 
 from contract_billing.evaluate_extraction import score_header_fields
+from contract_billing.evaluation import DEFAULT_RESULTS_DIR, load_saved_by_doc
 from contract_billing.pdf_reader import read_pdf_pages
 from contract_billing.record_evaluation import (
     score_line_items,
@@ -49,8 +50,11 @@ def main(argv=None):
     parser.add_argument("--model", required=True)
     parser.add_argument(
         "--results-dir",
-        default="results/extractions",
-        help="Directory containing saved extraction JSON files.",
+        default=DEFAULT_RESULTS_DIR,
+        help=(
+            "Directory containing saved extraction JSON files "
+            "(falls back to data/saved_extractions_prompt_{a,b}.json when absent)."
+        ),
     )
     args = parser.parse_args(argv)
 
@@ -70,20 +74,33 @@ def main(argv=None):
     pages = read_pdf_pages(Path("data") / document["file"])
 
     saved = []
-    for path in sorted(Path(args.results_dir).glob("*.json")):
-        result = json.loads(path.read_text(encoding="utf-8"))
-        if (
-            result.get("document_id") == args.document_id
-            and result.get("prompt_revision") == args.revision
-            and result.get("model") == args.model
-        ):
-            saved.append(result)
+    results_path = Path(args.results_dir)
+    if results_path.is_dir():
+        for path in sorted(results_path.glob("*.json")):
+            result = json.loads(path.read_text(encoding="utf-8"))
+            if (
+                result.get("document_id") == args.document_id
+                and result.get("prompt_revision") == args.revision
+                and result.get("model") == args.model
+            ):
+                saved.append(result)
+
+    is_default_dir = results_path == Path(DEFAULT_RESULTS_DIR)
 
     for version in ("A", "B"):
         matches = [
             result for result in saved
             if result.get("prompt_version") == version
         ]
+        if not matches and is_default_dir:
+            fallback = load_saved_by_doc(
+                results_dir=None,
+                model=args.model,
+                prompt_revision=args.revision,
+                prompt_version=version,
+            ).get(args.document_id)
+            if fallback is not None:
+                matches = [fallback]
 
         print(f"\n========== Prompt {version} ==========")
 

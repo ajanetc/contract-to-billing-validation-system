@@ -1,0 +1,207 @@
+{
+  "model": "claude-sonnet-4-6",
+  "prompt_revision": "relative-and-discount-v2",
+  "prompt_version": "B",
+  "documents": [
+    {
+      "document_id": "AMD-0002-01",
+      "prompt_version": "B",
+      "prompt_revision": "relative-and-discount-v2",
+      "model": "claude-sonnet-4-6",
+      "max_tokens": 4096,
+      "response": {
+        "id": "msg_011ChHPbFABgX1EG41WUMfE8",
+        "container": null,
+        "content": [
+          {
+            "citations": null,
+            "text": "```json\n{\n  \"document_type\": {\n    \"value\": \"amendment\",\n    \"quote\": \"AMENDMENT\",\n    \"page\": 1\n  },\n  \"language\": \"en\",\n  \"customer_name\": {\n    \"value\": \"Meridian Health Partners LLC\",\n    \"quote\": \"Customer: Meridian Health Partners LLC\",\n    \"page\": 1\n  },\n  \"document_number\": {\n    \"value\": \"AMD-0002-01\",\n    \"quote\": \"Document No.: AMD-0002-01\",\n    \"page\": 1\n  },\n  \"references_document\": {\n    \"value\": \"OF-2025-0002\",\n    \"quote\": \"Amends Order Form No. OF-2025-0002\",\n    \"page\": 2\n  },\n  \"effective_date\": {\n    \"value\": \"2025-11-01\",\n    \"quote\": \"Effective Date 2025-11-01\",\n    \"page\": 2\n  },\n  \"service_start_date\": null,\n  \"relative_service_start_days\": null,\n  \"term_end_date\": null,\n  \"billing_frequency\": null,\n  \"currency\": {\n    \"value\": \"USD\",\n    \"quote\": \"Currency USD\",\n    \"page\": 2\n  },\n  \"line_items\": [\n    {\n      \"sku\": {\n        \"value\": \"PLT-CORE\",\n        \"quote\": \"PLT-CORE\",\n        \"page\": 2\n      },\n      \"description\": {\n        \"value\": \"Platform Subscription - Core\",\n        \"quote\": \"Platform Subscription - Core\",\n        \"page\": 2\n      },\n      \"quantity\": {\n        \"value\": 1,\n        \"quote\": \"1\",\n        \"page\": 2\n      },\n      \"unit_price\": {\n        \"value\": \"1485.00\",\n        \"quote\": \"$1,485.00\",\n        \"page\": 2\n      },\n      \"discount_percent\": null,\n      \"discount_months\": null\n    }\n  ],\n  \"one_time_charges\": [],\n  \"termination_date\": null\n}\n```",
+            "type": "text"
+          }
+        ],
+        "diagnostics": null,
+        "model": "claude-sonnet-4-6",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 2765,
+          "output_tokens": 532,
+          "output_tokens_details": null,
+          "server_tool_use": null,
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "document_id": "OF-2025-0001",
+      "prompt_version": "B",
+      "prompt_revision": "relative-and-discount-v2",
+      "model": "claude-sonnet-4-6",
+      "max_tokens": 4096,
+      "response": {
+        "id": "msg_011ChHMKpaRoegLxtQ5XwP36",
+        "container": null,
+        "content": [
+          {
+            "citations": null,
+            "text": "```json\n{\n  \"document_type\": {\n    \"value\": \"order_form\",\n    \"quote\": \"ORDER FORM\",\n    \"page\": 1\n  },\n  \"language\": \"en\",\n  \"customer_name\": {\n    \"value\": \"Northwind Foods Co.\",\n    \"quote\": \"Customer: Northwind Foods Co.\",\n    \"page\": 1\n  },\n  \"document_number\": {\n    \"value\": \"OF-2025-0001\",\n    \"quote\": \"Document No.: OF-2025-0001\",\n    \"page\": 1\n  },\n  \"references_document\": null,\n  \"effective_date\": {\n    \"value\": \"2025-03-01\",\n    \"quote\": \"Effective Date\\nMarch 1, 2025\",\n    \"page\": 2\n  },\n  \"service_start_date\": null,\n  \"relative_service_start_days\": {\n    \"value\": 45,\n    \"quote\": \"Service Start Date\\nforty-five days after the Effective Date\",\n    \"page\": 2\n  },\n  \"term_end_date\": {\n    \"value\": \"2027-04-14\",\n    \"quote\": \"Term End Date\\nApril 14, 2027\",\n    \"page\": 2\n  },\n  \"billing_frequency\": {\n    \"value\": \"monthly\",\n    \"quote\": \"Billing Frequency\\nMonthly\",\n    \"page\": 2\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"quote\": \"Currency\\nUSD\",\n    \"page\": 2\n  },\n  \"line_items\": [\n    {\n      \"sku\": {\n        \"value\": \"SEAT-PRO\",\n        \"quote\": \"SEAT-PRO\",\n        \"page\": 2\n      },\n      \"description\": {\n        \"value\": \"Professional User Seat\",\n        \"quote\": \"Professional User Seat\",\n        \"page\": 2\n      },\n      \"quantity\": {\n        \"value\": 35,\n        \"quote\": \"35\",\n        \"page\": 2\n      },\n      \"unit_price\": {\n        \"value\": \"62.50\",\n        \"quote\": \"$62.50\",\n        \"page\": 2\n      },\n      \"discount_percent\": {\n        \"value\": 0,\n        \"quote\": \"Discount\\nNone\",\n        \"page\": 2\n      },\n      \"discount_months\": null\n    }\n  ],\n  \"one_time_charges\": [],\n  \"termination_date\": null\n}\n```",
+            "type": "text"
+          }
+        ],
+        "diagnostics": null,
+        "model": "claude-sonnet-4-6",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 2758,
+          "output_tokens": 636,
+          "output_tokens_details": null,
+          "server_tool_use": null,
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "document_id": "OF-2025-0003",
+      "prompt_version": "B",
+      "prompt_revision": "relative-and-discount-v2",
+      "model": "claude-sonnet-4-6",
+      "max_tokens": 4096,
+      "response": {
+        "id": "msg_011ChHPYUEQS9e6Gic5qqpLt",
+        "container": null,
+        "content": [
+          {
+            "citations": null,
+            "text": "```json\n{\n  \"document_type\": {\n    \"value\": \"order_form\",\n    \"quote\": \"ORDER FORM\",\n    \"page\": 1\n  },\n  \"language\": \"en\",\n  \"customer_name\": {\n    \"value\": \"Starling Foods Co.\",\n    \"quote\": \"Starling Foods Co. (\\\"Customer\\\")\",\n    \"page\": 1\n  },\n  \"document_number\": {\n    \"value\": \"OF-2025-0003\",\n    \"quote\": \"Document No.: OF-2025-0003\",\n    \"page\": 1\n  },\n  \"references_document\": null,\n  \"effective_date\": {\n    \"value\": \"2025-12-01\",\n    \"quote\": \"effective as of December 1, 2025\",\n    \"page\": 1\n  },\n  \"service_start_date\": {\n    \"value\": \"2025-12-01\",\n    \"quote\": \"The subscription term begins on December 1, 2025\",\n    \"page\": 1\n  },\n  \"relative_service_start_days\": null,\n  \"term_end_date\": {\n    \"value\": \"2026-11-30\",\n    \"quote\": \"ends on November 30, 2026\",\n    \"page\": 1\n  },\n  \"billing_frequency\": {\n    \"value\": \"annual\",\n    \"quote\": \"Fees are billed annually in USD.\",\n    \"page\": 1\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"quote\": \"Fees are billed annually in USD.\",\n    \"page\": 1\n  },\n  \"line_items\": [\n    {\n      \"sku\": {\n        \"value\": \"API-10K\",\n        \"quote\": \"API Access - 10,000 calls per month (API-10K)\",\n        \"page\": 1\n      },\n      \"description\": {\n        \"value\": \"API Access - 10,000 calls per month\",\n        \"quote\": \"API Access - 10,000 calls per month (API-10K)\",\n        \"page\": 1\n      },\n      \"quantity\": {\n        \"value\": 5,\n        \"quote\": \"5 units of API Access - 10,000 calls per month (API-10K)\",\n        \"page\": 1\n      },\n      \"unit_price\": {\n        \"value\": 456.00,\n        \"quote\": \"$456.00 per unit per month\",\n        \"page\": 1\n      },\n      \"discount_percent\": null,\n      \"discount_months\": null\n    },\n    {\n      \"sku\": {\n        \"value\": \"SEAT-STD\",\n        \"quote\": \"Standard User Seat (SEAT-STD)\",\n        \"page\": 1\n      },\n      \"description\": {\n        \"value\": \"Standard User Seat\",\n        \"quote\": \"Standard User Seat (SEAT-STD)\",\n        \"page\": 1\n      },\n      \"quantity\": {\n        \"value\": 230,\n        \"quote\": \"230 units of Standard User Seat (SEAT-STD)\",\n        \"page\": 1\n      },\n      \"unit_price\": {\n        \"value\": 35.00,\n        \"quote\": \"$35.00 per unit per month\",\n        \"page\": 1\n      },\n      \"discount_percent\": null,\n      \"discount_months\": null\n    }\n  ],\n  \"one_time_charges\": [],\n  \"termination_date\": null\n}\n```",
+            "type": "text"
+          }
+        ],
+        "diagnostics": null,
+        "model": "claude-sonnet-4-6",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 2541,
+          "output_tokens": 860,
+          "output_tokens_details": null,
+          "server_tool_use": null,
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "document_id": "OF-2025-0004",
+      "prompt_version": "B",
+      "prompt_revision": "relative-and-discount-v2",
+      "model": "claude-sonnet-4-6",
+      "max_tokens": 4096,
+      "response": {
+        "id": "msg_011ChHPeMxY3fgDkxz22LYjK",
+        "container": null,
+        "content": [
+          {
+            "citations": null,
+            "text": "```json\n{\n  \"document_type\": {\n    \"value\": \"order_form\",\n    \"quote\": \"ORDER FORM\",\n    \"page\": 1\n  },\n  \"language\": \"en\",\n  \"customer_name\": {\n    \"value\": \"Zephyr Manufacturing Inc.\",\n    \"quote\": \"Zephyr Manufacturing Inc. (\\\"Customer\\\")\",\n    \"page\": 1\n  },\n  \"document_number\": {\n    \"value\": \"OF-2025-0004\",\n    \"quote\": \"Document No.: OF-2025-0004\",\n    \"page\": 1\n  },\n  \"references_document\": null,\n  \"effective_date\": {\n    \"value\": \"2025-07-16\",\n    \"quote\": \"effective as of 2025-07-16\",\n    \"page\": 1\n  },\n  \"service_start_date\": {\n    \"value\": \"2025-07-16\",\n    \"quote\": \"The subscription term begins on 2025-07-16\",\n    \"page\": 1\n  },\n  \"relative_service_start_days\": null,\n  \"term_end_date\": {\n    \"value\": \"2027-07-15\",\n    \"quote\": \"ends on 2027-07-15\",\n    \"page\": 1\n  },\n  \"billing_frequency\": {\n    \"value\": \"monthly\",\n    \"quote\": \"Fees are billed monthly in USD.\",\n    \"page\": 1\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"quote\": \"Fees are billed monthly in USD.\",\n    \"page\": 1\n  },\n  \"line_items\": [\n    {\n      \"sku\": {\n        \"value\": \"API-10K\",\n        \"quote\": \"API Access - 10,000 calls per month (API-10K)\",\n        \"page\": 1\n      },\n      \"description\": {\n        \"value\": \"API Access - 10,000 calls per month\",\n        \"quote\": \"API Access - 10,000 calls per month (API-10K)\",\n        \"page\": 1\n      },\n      \"quantity\": {\n        \"value\": 5,\n        \"quote\": \"Customer subscribes to 5 units of API Access - 10,000 calls per month (API-10K)\",\n        \"page\": 1\n      },\n      \"unit_price\": {\n        \"value\": 480.00,\n        \"quote\": \"$480.00 per unit per month\",\n        \"page\": 1\n      },\n      \"discount_percent\": {\n        \"value\": 25,\n        \"quote\": \"less a discount of twenty-five percent for the first 12 months\",\n        \"page\": 1\n      },\n      \"discount_months\": {\n        \"value\": 12,\n        \"quote\": \"less a discount of twenty-five percent for the first 12 months\",\n        \"page\": 1\n      }\n    },\n    {\n      \"sku\": {\n        \"value\": \"PLT-CORE\",\n        \"quote\": \"Platform Subscription - Core (PLT-CORE)\",\n        \"page\": 1\n      },\n      \"description\": {\n        \"value\": \"Platform Subscription - Core\",\n        \"quote\": \"Platform Subscription - Core (PLT-CORE)\",\n        \"page\": 1\n      },\n      \"quantity\": {\n        \"value\": 1,\n        \"quote\": \"Customer subscribes to 1 unit of Platform Subscription - Core (PLT-CORE)\",\n        \"page\": 1\n      },\n      \"unit_price\": {\n        \"value\": 1650.00,\n        \"quote\": \"$1,650.00 per unit per month\",\n        \"page\": 1\n      },\n      \"discount_percent\": {\n        \"value\": 10,\n        \"quote\": \"less a discount of ten percent for the first 3 months\",\n        \"page\": 1\n      },\n      \"discount_months\": {\n        \"value\": 3,\n        \"quote\": \"less a discount of ten percent for the first 3 months\",\n        \"page\": 1\n      }\n    },\n    {\n      \"sku\": {\n        \"value\": \"SSO-ADD\",\n        \"quote\": \"Single Sign-On Add-on (SSO-ADD)\",\n        \"page\": 1\n      },\n      \"description\": {\n        \"value\": \"Single Sign-On Add-on\",\n        \"quote\": \"Single Sign-On Add-on (SSO-ADD)\",\n        \"page\": 1\n      },\n      \"quantity\": {\n        \"value\": 1,\n        \"quote\": \"Customer subscribes to 1 unit of Single Sign-On Add-on (SSO-ADD)\",\n        \"page\": 1\n      },\n      \"unit_price\": {\n        \"value\": 213.75,\n        \"quote\": \"$213.75 per unit per month\",\n        \"page\": 1\n      },\n      \"discount_percent\": null,\n      \"discount_months\": null\n    }\n  ],\n  \"one_time_charges\": [\n    {\n      \"kind\": {\n        \"value\": \"fee\",\n        \"quote\": \"A one-time fee of $750.00 (\\\"Onboarding fee\\\")\",\n        \"page\": 1\n      },\n      \"amount\": {\n        \"value\": 750.00,\n        \"quote\": \"A one-time fee of $750.00 (\\\"Onboarding fee\\\")\",\n        \"page\": 1\n      },\n      \"description\": {\n        \"value\": \"Onboarding fee\",\n        \"quote\": \"A one-time fee of $750.00 (\\\"Onboarding fee\\\") is charged on the Service Start Date.\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"termination_date\": null\n}\n```",
+            "type": "text"
+          }
+        ],
+        "diagnostics": null,
+        "model": "claude-sonnet-4-6",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 2637,
+          "output_tokens": 1420,
+          "output_tokens_details": null,
+          "server_tool_use": null,
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    },
+    {
+      "document_id": "OF-2025-0005",
+      "prompt_version": "B",
+      "prompt_revision": "relative-and-discount-v2",
+      "model": "claude-sonnet-4-6",
+      "max_tokens": 4096,
+      "response": {
+        "id": "msg_011ChHMmSGCyXJU8XE9Azbkj",
+        "container": null,
+        "content": [
+          {
+            "citations": null,
+            "text": "```json\n{\n  \"document_type\": {\n    \"value\": \"order_form\",\n    \"quote\": \"FORMULARIO DE PEDIDO\",\n    \"page\": 1\n  },\n  \"language\": \"es\",\n  \"customer_name\": {\n    \"value\": \"Consultoría Ebro S.A.\",\n    \"quote\": \"Consultoría Ebro S.A. (el \\\"Cliente\\\")\",\n    \"page\": 1\n  },\n  \"document_number\": {\n    \"value\": \"OF-2025-0005\",\n    \"quote\": \"Documento n.º: OF-2025-0005\",\n    \"page\": 1\n  },\n  \"references_document\": null,\n  \"effective_date\": {\n    \"value\": \"2025-06-15\",\n    \"quote\": \"entra en vigor el 15 de junio de 2025\",\n    \"page\": 1\n  },\n  \"service_start_date\": null,\n  \"relative_service_start_days\": {\n    \"value\": 30,\n    \"quote\": \"El plazo de suscripción comienza treinta días después de la Fecha de Entrada en Vigor\",\n    \"page\": 1\n  },\n  \"term_end_date\": {\n    \"value\": \"2027-07-14\",\n    \"quote\": \"finaliza el 14 de julio de 2027\",\n    \"page\": 1\n  },\n  \"billing_frequency\": {\n    \"value\": \"quarterly\",\n    \"quote\": \"Los importes se facturan con periodicidad trimestral en EUR\",\n    \"page\": 1\n  },\n  \"currency\": {\n    \"value\": \"EUR\",\n    \"quote\": \"Los importes se facturan con periodicidad trimestral en EUR\",\n    \"page\": 1\n  },\n  \"line_items\": [\n    {\n      \"sku\": {\n        \"value\": \"PLT-ENT\",\n        \"quote\": \"Suscripción a la Plataforma - Enterprise (PLT-ENT)\",\n        \"page\": 1\n      },\n      \"description\": {\n        \"value\": \"Suscripción a la Plataforma - Enterprise\",\n        \"quote\": \"Suscripción a la Plataforma - Enterprise (PLT-ENT)\",\n        \"page\": 1\n      },\n      \"quantity\": {\n        \"value\": 1,\n        \"quote\": \"El Cliente contrata 1 unidad de Suscripción a la Plataforma - Enterprise (PLT-ENT)\",\n        \"page\": 1\n      },\n      \"unit_price\": {\n        \"value\": \"3990.00\",\n        \"quote\": \"3.990,00 € por unidad al mes\",\n        \"page\": 1\n      },\n      \"discount_percent\": {\n        \"value\": 25,\n        \"quote\": \"con un descuento del 25 % durante los primeros 12 meses\",\n        \"page\": 1\n      },\n      \"discount_months\": {\n        \"value\": 12,\n        \"quote\": \"con un descuento del 25 % durante los primeros 12 meses\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"one_time_charges\": [],\n  \"termination_date\": null\n}\n```",
+            "type": "text"
+          }
+        ],
+        "diagnostics": null,
+        "model": "claude-sonnet-4-6",
+        "role": "assistant",
+        "stop_details": null,
+        "stop_reason": "end_turn",
+        "stop_sequence": null,
+        "type": "message",
+        "usage": {
+          "cache_creation": {
+            "ephemeral_1h_input_tokens": 0,
+            "ephemeral_5m_input_tokens": 0
+          },
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "inference_geo": "global",
+          "input_tokens": 2599,
+          "output_tokens": 818,
+          "output_tokens_details": null,
+          "server_tool_use": null,
+          "service_tier": "standard",
+          "speed": "standard"
+        }
+      }
+    }
+  ]
+}
