@@ -1,40 +1,40 @@
 family_id,term_document,period_start,period_end,charge_type,sku,description,amount,currency
-F001,OF-2025-0001,2025-04-15,2025-05-14,recurring,SEAT-PRO,Professional User Seat,2154.57,USD
-F001,OF-2025-0001,2025-05-15,2025-06-14,recurring,SEAT-PRO,Professional User Seat,2220.43,USD
-F001,OF-2025-0001,2025-06-15,2025-07-14,recurring,SEAT-PRO,Professional User Seat,2154.57,USD
+F001,OF-2025-0001,2025-04-15,2025-05-14,recurring,SEAT-PRO,Professional User Seat,2187.50,USD
+F001,OF-2025-0001,2025-05-15,2025-06-14,recurring,SEAT-PRO,Professional User Seat,2187.50,USD
+F001,OF-2025-0001,2025-06-15,2025-07-14,recurring,SEAT-PRO,Professional User Seat,2187.50,USD
 F001,OF-2025-0001,2025-07-15,2025-08-14,recurring,SEAT-PRO,Professional User Seat,2187.50,USD
-F001,OF-2025-0001,2025-08-15,2025-09-14,recurring,SEAT-PRO,Professional User Seat,2220.43,USD
-F001,OF-2025-0001,2025-09-15,2025-10-14,recurring,SEAT-PRO,Professional User Seat,2154.57,USD
-F001,OF-2025-0001,2025-10-15,2025-11-14,recurring,SEAT-PRO,Professional User Seat,2220.43,USD
-F001,OF-2025-0001,2025-11-15,2025-12-14,recurring,SEAT-PRO,Professional User Seat,2154.57,USD
+F001,OF-2025-0001,2025-08-15,2025-09-14,recurring,SEAT-PRO,Professional User Seat,2187.50,USD
+F001,OF-2025-0001,2025-09-15,2025-10-14,recurring,SEAT-PRO,Professional User Seat,2187.50,USD
+F001,OF-2025-0001,2025-10-15,2025-11-14,recurring,SEAT-PRO,Professional User Seat,2187.50,USD
+F001,OF-2025-0001,2025-11-15,2025-12-14,recurring,SEAT-PRO,Professional User Seat,2187.50,USD
 F001,OF-2025-0001,2025-12-15,2026-01-14,recurring,SEAT-PRO,Professional User Seat,2187.50,USD
-F001,OF-2025-0001,2026-01-15,2026-02-14,recurring,SEAT-PRO,Professional User Seat,2293.35,USD
-F001,OF-2025-0001,2026-02-15,2026-03-14,recurring,SEAT-PRO,Professional User Seat,2081.65,USD
-F001,OF-2025-0001,2026-03-15,2026-04-14,recurring,SEAT-PRO,Professional User Seat,2220.43,USD
-F001,OF-2025-0001,2026-04-15,2026-05-14,recurring,SEAT-PRO,Professional User Seat,2154.57,USD
-F001,OF-2025-0001,2026-05-15,2026-06-14,recurring,SEAT-PRO,Professional User Seat,2220.43,USD
-F001,OF-2025-0001,2026-06-15,2026-07-14,recurring,SEAT-PRO,Professional User Seat,2499.33,USD
+F001,OF-2025-0001,2026-01-15,2026-02-14,recurring,SEAT-PRO,Professional User Seat,2187.50,USD
+F001,OF-2025-0001,2026-02-15,2026-03-14,recurring,SEAT-PRO,Professional User Seat,2187.50,USD
+F001,OF-2025-0001,2026-03-15,2026-04-14,recurring,SEAT-PRO,Professional User Seat,2187.50,USD
+F001,OF-2025-0001,2026-04-15,2026-05-14,recurring,SEAT-PRO,Professional User Seat,2187.50,USD
+F001,OF-2025-0001,2026-05-15,2026-06-14,recurring,SEAT-PRO,Professional User Seat,2187.50,USD
+F001,OF-2025-0001,2026-06-15,2026-07-14,recurring,SEAT-PRO,Professional User Seat,2541.67,USD
 F001,OF-2025-0001,2026-07-15,2026-08-14,recurring,SEAT-PRO,Professional User Seat,2812.50,USD
-F001,OF-2025-0001,2026-08-15,2026-09-14,recurring,SEAT-PRO,Professional User Seat,2854.84,USD
-F001,OF-2025-0001,2026-09-15,2026-10-14,recurring,SEAT-PRO,Professional User Seat,2770.16,USD
-F001,OF-2025-0001,2026-10-15,2026-11-14,recurring,SEAT-PRO,Professional User Seat,2854.84,USD
-F001,OF-2025-0001,2026-11-15,2026-12-14,recurring,SEAT-PRO,Professional User Seat,2770.16,USD
+F001,OF-2025-0001,2026-08-15,2026-09-14,recurring,SEAT-PRO,Professional User Seat,2812.50,USD
+F001,OF-2025-0001,2026-09-15,2026-10-14,recurring,SEAT-PRO,Professional User Seat,2812.50,USD
+F001,OF-2025-0001,2026-10-15,2026-11-14,recurring,SEAT-PRO,Professional User Seat,2812.50,USD
+F001,OF-2025-0001,2026-11-15,2026-12-14,recurring,SEAT-PRO,Professional User Seat,2812.50,USD
 F001,OF-2025-0001,2026-12-15,2027-01-14,recurring,SEAT-PRO,Professional User Seat,2812.50,USD
-F001,OF-2025-0001,2027-01-15,2027-02-14,recurring,SEAT-PRO,Professional User Seat,2948.59,USD
-F001,OF-2025-0001,2027-02-15,2027-03-14,recurring,SEAT-PRO,Professional User Seat,2676.41,USD
-F001,OF-2025-0001,2027-03-15,2027-04-14,recurring,SEAT-PRO,Professional User Seat,2854.84,USD
-F001,RNW-0001-01,2027-04-15,2027-05-14,recurring,SEAT-PRO,Professional User Seat,2964.29,USD
-F001,RNW-0001-01,2027-05-15,2027-06-14,recurring,SEAT-PRO,Professional User Seat,3054.91,USD
-F001,RNW-0001-01,2027-06-15,2027-07-14,recurring,SEAT-PRO,Professional User Seat,2964.29,USD
+F001,OF-2025-0001,2027-01-15,2027-02-14,recurring,SEAT-PRO,Professional User Seat,2812.50,USD
+F001,OF-2025-0001,2027-02-15,2027-03-14,recurring,SEAT-PRO,Professional User Seat,2812.50,USD
+F001,OF-2025-0001,2027-03-15,2027-04-14,recurring,SEAT-PRO,Professional User Seat,2812.50,USD
+F001,RNW-0001-01,2027-04-15,2027-05-14,recurring,SEAT-PRO,Professional User Seat,3009.60,USD
+F001,RNW-0001-01,2027-05-15,2027-06-14,recurring,SEAT-PRO,Professional User Seat,3009.60,USD
+F001,RNW-0001-01,2027-06-15,2027-07-14,recurring,SEAT-PRO,Professional User Seat,3009.60,USD
 F001,RNW-0001-01,2027-07-15,2027-08-14,recurring,SEAT-PRO,Professional User Seat,3009.60,USD
-F001,RNW-0001-01,2027-08-15,2027-09-14,recurring,SEAT-PRO,Professional User Seat,3054.91,USD
-F001,RNW-0001-01,2027-09-15,2027-10-14,recurring,SEAT-PRO,Professional User Seat,2964.29,USD
-F001,RNW-0001-01,2027-10-15,2027-11-14,recurring,SEAT-PRO,Professional User Seat,3054.91,USD
-F001,RNW-0001-01,2027-11-15,2027-12-14,recurring,SEAT-PRO,Professional User Seat,2964.29,USD
+F001,RNW-0001-01,2027-08-15,2027-09-14,recurring,SEAT-PRO,Professional User Seat,3009.60,USD
+F001,RNW-0001-01,2027-09-15,2027-10-14,recurring,SEAT-PRO,Professional User Seat,3009.60,USD
+F001,RNW-0001-01,2027-10-15,2027-11-14,recurring,SEAT-PRO,Professional User Seat,3009.60,USD
+F001,RNW-0001-01,2027-11-15,2027-12-14,recurring,SEAT-PRO,Professional User Seat,3009.60,USD
 F001,RNW-0001-01,2027-12-15,2028-01-14,recurring,SEAT-PRO,Professional User Seat,3009.60,USD
-F001,RNW-0001-01,2028-01-15,2028-02-14,recurring,SEAT-PRO,Professional User Seat,3103.34,USD
-F001,RNW-0001-01,2028-02-15,2028-03-14,recurring,SEAT-PRO,Professional User Seat,2915.86,USD
-F001,RNW-0001-01,2028-03-15,2028-04-14,recurring,SEAT-PRO,Professional User Seat,3054.91,USD
+F001,RNW-0001-01,2028-01-15,2028-02-14,recurring,SEAT-PRO,Professional User Seat,3009.60,USD
+F001,RNW-0001-01,2028-02-15,2028-03-14,recurring,SEAT-PRO,Professional User Seat,3009.60,USD
+F001,RNW-0001-01,2028-03-15,2028-04-14,recurring,SEAT-PRO,Professional User Seat,3009.60,USD
 F002,OF-2025-0002,2025-08-01,2025-08-31,recurring,PLT-CORE,Platform Subscription - Core,1567.50,USD
 F002,OF-2025-0002,2025-08-01,2025-08-31,fee,,Onboarding fee,1500.00,USD
 F002,OF-2025-0002,2025-09-01,2025-09-30,recurring,PLT-CORE,Platform Subscription - Core,1567.50,USD
@@ -49,145 +49,145 @@ F002,OF-2025-0002,2026-04-01,2026-04-30,recurring,PLT-CORE,Platform Subscription
 F002,OF-2025-0002,2026-05-01,2026-05-31,recurring,PLT-CORE,Platform Subscription - Core,2821.50,USD
 F002,OF-2025-0002,2026-06-01,2026-06-30,recurring,PLT-CORE,Platform Subscription - Core,2821.50,USD
 F002,OF-2025-0002,2026-07-01,2026-07-31,recurring,PLT-CORE,Platform Subscription - Core,2821.50,USD
-F003,OF-2025-0003,2025-12-01,2026-11-30,recurring,API-10K,"API Access - 10,000 calls per month",25756.40,USD
+F003,OF-2025-0003,2025-12-01,2026-11-30,recurring,API-10K,"API Access - 10,000 calls per month",25748.38,USD
 F003,OF-2025-0003,2025-12-01,2026-11-30,recurring,SEAT-STD,Standard User Seat,96600.00,USD
 F003,OF-2025-0003,2025-12-01,2026-11-30,credit,,Service credit,-250.00,USD
 F004,OF-2025-0004,2025-07-16,2025-08-15,recurring,API-10K,"API Access - 10,000 calls per month",1800.00,USD
 F004,OF-2025-0004,2025-07-16,2025-08-15,recurring,PLT-CORE,Platform Subscription - Core,1485.00,USD
 F004,OF-2025-0004,2025-07-16,2025-08-15,recurring,SSO-ADD,Single Sign-On Add-on,213.75,USD
 F004,OF-2025-0004,2025-07-16,2025-08-15,fee,,Onboarding fee,750.00,USD
-F004,OF-2025-0004,2025-08-16,2025-09-15,recurring,API-10K,"API Access - 10,000 calls per month",1829.03,USD
-F004,OF-2025-0004,2025-08-16,2025-09-15,recurring,PLT-CORE,Platform Subscription - Core,1508.95,USD
-F004,OF-2025-0004,2025-08-16,2025-09-15,recurring,SSO-ADD,Single Sign-On Add-on,217.20,USD
-F004,OF-2025-0004,2025-09-16,2025-10-15,recurring,API-10K,"API Access - 10,000 calls per month",1770.97,USD
-F004,OF-2025-0004,2025-09-16,2025-10-15,recurring,PLT-CORE,Platform Subscription - Core,1461.05,USD
-F004,OF-2025-0004,2025-09-16,2025-10-15,recurring,SSO-ADD,Single Sign-On Add-on,210.30,USD
-F004,OF-2025-0004,2025-10-16,2025-11-15,recurring,API-10K,"API Access - 10,000 calls per month",1829.03,USD
-F004,OF-2025-0004,2025-10-16,2025-11-15,recurring,PLT-CORE,Platform Subscription - Core,1676.61,USD
-F004,OF-2025-0004,2025-10-16,2025-11-15,recurring,SSO-ADD,Single Sign-On Add-on,217.20,USD
-F004,OF-2025-0004,2025-11-16,2025-12-15,recurring,API-10K,"API Access - 10,000 calls per month",1770.97,USD
-F004,OF-2025-0004,2025-11-16,2025-12-15,recurring,PLT-CORE,Platform Subscription - Core,1623.39,USD
-F004,OF-2025-0004,2025-11-16,2025-12-15,recurring,SSO-ADD,Single Sign-On Add-on,210.30,USD
+F004,OF-2025-0004,2025-08-16,2025-09-15,recurring,API-10K,"API Access - 10,000 calls per month",1800.00,USD
+F004,OF-2025-0004,2025-08-16,2025-09-15,recurring,PLT-CORE,Platform Subscription - Core,1485.00,USD
+F004,OF-2025-0004,2025-08-16,2025-09-15,recurring,SSO-ADD,Single Sign-On Add-on,213.75,USD
+F004,OF-2025-0004,2025-09-16,2025-10-15,recurring,API-10K,"API Access - 10,000 calls per month",1800.00,USD
+F004,OF-2025-0004,2025-09-16,2025-10-15,recurring,PLT-CORE,Platform Subscription - Core,1485.00,USD
+F004,OF-2025-0004,2025-09-16,2025-10-15,recurring,SSO-ADD,Single Sign-On Add-on,213.75,USD
+F004,OF-2025-0004,2025-10-16,2025-11-15,recurring,API-10K,"API Access - 10,000 calls per month",1800.00,USD
+F004,OF-2025-0004,2025-10-16,2025-11-15,recurring,PLT-CORE,Platform Subscription - Core,1650.00,USD
+F004,OF-2025-0004,2025-10-16,2025-11-15,recurring,SSO-ADD,Single Sign-On Add-on,213.75,USD
+F004,OF-2025-0004,2025-11-16,2025-12-15,recurring,API-10K,"API Access - 10,000 calls per month",1800.00,USD
+F004,OF-2025-0004,2025-11-16,2025-12-15,recurring,PLT-CORE,Platform Subscription - Core,1650.00,USD
+F004,OF-2025-0004,2025-11-16,2025-12-15,recurring,SSO-ADD,Single Sign-On Add-on,213.75,USD
 F004,OF-2025-0004,2025-12-16,2026-01-15,recurring,API-10K,"API Access - 10,000 calls per month",1800.00,USD
 F004,OF-2025-0004,2025-12-16,2026-01-15,recurring,PLT-CORE,Platform Subscription - Core,1650.00,USD
 F004,OF-2025-0004,2025-12-16,2026-01-15,recurring,SSO-ADD,Single Sign-On Add-on,213.75,USD
-F004,OF-2025-0004,2026-01-16,2026-02-15,recurring,API-10K,"API Access - 10,000 calls per month",1893.32,USD
-F004,OF-2025-0004,2026-01-16,2026-02-15,recurring,PLT-CORE,Platform Subscription - Core,1735.54,USD
-F004,OF-2025-0004,2026-01-16,2026-02-15,recurring,SSO-ADD,Single Sign-On Add-on,224.83,USD
-F004,OF-2025-0004,2026-02-16,2026-03-15,recurring,API-10K,"API Access - 10,000 calls per month",1706.68,USD
-F004,OF-2025-0004,2026-02-16,2026-03-15,recurring,PLT-CORE,Platform Subscription - Core,1564.46,USD
-F004,OF-2025-0004,2026-02-16,2026-03-15,recurring,SSO-ADD,Single Sign-On Add-on,202.67,USD
-F004,OF-2025-0004,2026-03-16,2026-04-15,recurring,API-10K,"API Access - 10,000 calls per month",1829.03,USD
-F004,OF-2025-0004,2026-03-16,2026-04-15,recurring,PLT-CORE,Platform Subscription - Core,1676.61,USD
-F004,OF-2025-0004,2026-03-16,2026-04-15,recurring,SSO-ADD,Single Sign-On Add-on,217.20,USD
-F004,OF-2025-0004,2026-04-16,2026-05-15,recurring,API-10K,"API Access - 10,000 calls per month",1770.97,USD
-F004,OF-2025-0004,2026-04-16,2026-05-15,recurring,PLT-CORE,Platform Subscription - Core,1623.39,USD
-F004,OF-2025-0004,2026-04-16,2026-05-15,recurring,SSO-ADD,Single Sign-On Add-on,210.30,USD
-F004,OF-2025-0004,2026-05-16,2026-06-15,recurring,API-10K,"API Access - 10,000 calls per month",1829.03,USD
-F004,OF-2025-0004,2026-05-16,2026-06-15,recurring,PLT-CORE,Platform Subscription - Core,1676.61,USD
-F004,OF-2025-0004,2026-05-16,2026-06-15,recurring,SSO-ADD,Single Sign-On Add-on,217.20,USD
-F004,OF-2025-0004,2026-06-16,2026-07-15,recurring,API-10K,"API Access - 10,000 calls per month",1770.97,USD
-F004,OF-2025-0004,2026-06-16,2026-07-15,recurring,PLT-CORE,Platform Subscription - Core,1623.39,USD
-F004,OF-2025-0004,2026-06-16,2026-07-15,recurring,SSO-ADD,Single Sign-On Add-on,210.30,USD
+F004,OF-2025-0004,2026-01-16,2026-02-15,recurring,API-10K,"API Access - 10,000 calls per month",1800.00,USD
+F004,OF-2025-0004,2026-01-16,2026-02-15,recurring,PLT-CORE,Platform Subscription - Core,1650.00,USD
+F004,OF-2025-0004,2026-01-16,2026-02-15,recurring,SSO-ADD,Single Sign-On Add-on,213.75,USD
+F004,OF-2025-0004,2026-02-16,2026-03-15,recurring,API-10K,"API Access - 10,000 calls per month",1800.00,USD
+F004,OF-2025-0004,2026-02-16,2026-03-15,recurring,PLT-CORE,Platform Subscription - Core,1650.00,USD
+F004,OF-2025-0004,2026-02-16,2026-03-15,recurring,SSO-ADD,Single Sign-On Add-on,213.75,USD
+F004,OF-2025-0004,2026-03-16,2026-04-15,recurring,API-10K,"API Access - 10,000 calls per month",1800.00,USD
+F004,OF-2025-0004,2026-03-16,2026-04-15,recurring,PLT-CORE,Platform Subscription - Core,1650.00,USD
+F004,OF-2025-0004,2026-03-16,2026-04-15,recurring,SSO-ADD,Single Sign-On Add-on,213.75,USD
+F004,OF-2025-0004,2026-04-16,2026-05-15,recurring,API-10K,"API Access - 10,000 calls per month",1800.00,USD
+F004,OF-2025-0004,2026-04-16,2026-05-15,recurring,PLT-CORE,Platform Subscription - Core,1650.00,USD
+F004,OF-2025-0004,2026-04-16,2026-05-15,recurring,SSO-ADD,Single Sign-On Add-on,213.75,USD
+F004,OF-2025-0004,2026-05-16,2026-06-15,recurring,API-10K,"API Access - 10,000 calls per month",1800.00,USD
+F004,OF-2025-0004,2026-05-16,2026-06-15,recurring,PLT-CORE,Platform Subscription - Core,1650.00,USD
+F004,OF-2025-0004,2026-05-16,2026-06-15,recurring,SSO-ADD,Single Sign-On Add-on,213.75,USD
+F004,OF-2025-0004,2026-06-16,2026-07-15,recurring,API-10K,"API Access - 10,000 calls per month",1800.00,USD
+F004,OF-2025-0004,2026-06-16,2026-07-15,recurring,PLT-CORE,Platform Subscription - Core,1650.00,USD
+F004,OF-2025-0004,2026-06-16,2026-07-15,recurring,SSO-ADD,Single Sign-On Add-on,213.75,USD
 F004,OF-2025-0004,2026-07-16,2026-08-15,recurring,API-10K,"API Access - 10,000 calls per month",2400.00,USD
 F004,OF-2025-0004,2026-07-16,2026-08-15,recurring,PLT-CORE,Platform Subscription - Core,1650.00,USD
 F004,OF-2025-0004,2026-07-16,2026-08-15,recurring,SSO-ADD,Single Sign-On Add-on,213.75,USD
-F004,OF-2025-0004,2026-08-16,2026-09-15,recurring,API-10K,"API Access - 10,000 calls per month",2438.71,USD
-F004,OF-2025-0004,2026-08-16,2026-09-15,recurring,PLT-CORE,Platform Subscription - Core,1676.61,USD
-F004,OF-2025-0004,2026-08-16,2026-09-15,recurring,SSO-ADD,Single Sign-On Add-on,217.20,USD
-F004,OF-2025-0004,2026-09-16,2026-10-15,recurring,API-10K,"API Access - 10,000 calls per month",2361.29,USD
-F004,OF-2025-0004,2026-09-16,2026-10-15,recurring,PLT-CORE,Platform Subscription - Core,1623.39,USD
-F004,OF-2025-0004,2026-09-16,2026-10-15,recurring,SSO-ADD,Single Sign-On Add-on,210.30,USD
-F004,OF-2025-0004,2026-10-16,2026-11-15,recurring,API-10K,"API Access - 10,000 calls per month",2438.71,USD
-F004,OF-2025-0004,2026-10-16,2026-11-15,recurring,PLT-CORE,Platform Subscription - Core,1676.61,USD
-F004,OF-2025-0004,2026-10-16,2026-11-15,recurring,SSO-ADD,Single Sign-On Add-on,324.07,USD
-F004,OF-2025-0004,2026-11-16,2026-12-15,recurring,API-10K,"API Access - 10,000 calls per month",2361.29,USD
-F004,OF-2025-0004,2026-11-16,2026-12-15,recurring,PLT-CORE,Platform Subscription - Core,1623.39,USD
-F004,OF-2025-0004,2026-11-16,2026-12-15,recurring,SSO-ADD,Single Sign-On Add-on,420.60,USD
+F004,OF-2025-0004,2026-08-16,2026-09-15,recurring,API-10K,"API Access - 10,000 calls per month",2400.00,USD
+F004,OF-2025-0004,2026-08-16,2026-09-15,recurring,PLT-CORE,Platform Subscription - Core,1650.00,USD
+F004,OF-2025-0004,2026-08-16,2026-09-15,recurring,SSO-ADD,Single Sign-On Add-on,213.75,USD
+F004,OF-2025-0004,2026-09-16,2026-10-15,recurring,API-10K,"API Access - 10,000 calls per month",2400.00,USD
+F004,OF-2025-0004,2026-09-16,2026-10-15,recurring,PLT-CORE,Platform Subscription - Core,1650.00,USD
+F004,OF-2025-0004,2026-09-16,2026-10-15,recurring,SSO-ADD,Single Sign-On Add-on,213.75,USD
+F004,OF-2025-0004,2026-10-16,2026-11-15,recurring,API-10K,"API Access - 10,000 calls per month",2400.00,USD
+F004,OF-2025-0004,2026-10-16,2026-11-15,recurring,PLT-CORE,Platform Subscription - Core,1650.00,USD
+F004,OF-2025-0004,2026-10-16,2026-11-15,recurring,SSO-ADD,Single Sign-On Add-on,317.18,USD
+F004,OF-2025-0004,2026-11-16,2026-12-15,recurring,API-10K,"API Access - 10,000 calls per month",2400.00,USD
+F004,OF-2025-0004,2026-11-16,2026-12-15,recurring,PLT-CORE,Platform Subscription - Core,1650.00,USD
+F004,OF-2025-0004,2026-11-16,2026-12-15,recurring,SSO-ADD,Single Sign-On Add-on,427.50,USD
 F004,OF-2025-0004,2026-12-16,2027-01-15,recurring,API-10K,"API Access - 10,000 calls per month",2400.00,USD
 F004,OF-2025-0004,2026-12-16,2027-01-15,recurring,PLT-CORE,Platform Subscription - Core,1650.00,USD
 F004,OF-2025-0004,2026-12-16,2027-01-15,recurring,SSO-ADD,Single Sign-On Add-on,427.50,USD
-F004,OF-2025-0004,2027-01-16,2027-02-15,recurring,API-10K,"API Access - 10,000 calls per month",2524.42,USD
-F004,OF-2025-0004,2027-01-16,2027-02-15,recurring,PLT-CORE,Platform Subscription - Core,1735.54,USD
-F004,OF-2025-0004,2027-01-16,2027-02-15,recurring,SSO-ADD,Single Sign-On Add-on,449.66,USD
-F004,OF-2025-0004,2027-02-16,2027-03-15,recurring,API-10K,"API Access - 10,000 calls per month",2275.58,USD
-F004,OF-2025-0004,2027-02-16,2027-03-15,recurring,PLT-CORE,Platform Subscription - Core,1524.54,USD
-F004,OF-2025-0004,2027-02-16,2027-03-15,recurring,SSO-ADD,Single Sign-On Add-on,405.34,USD
-F004,OF-2025-0004,2027-03-16,2027-04-15,recurring,API-10K,"API Access - 10,000 calls per month",2438.71,USD
-F004,OF-2025-0004,2027-03-16,2027-04-15,recurring,PLT-CORE,Platform Subscription - Core,1592.78,USD
-F004,OF-2025-0004,2027-03-16,2027-04-15,recurring,SSO-ADD,Single Sign-On Add-on,434.40,USD
-F004,OF-2025-0004,2027-04-16,2027-05-15,recurring,API-10K,"API Access - 10,000 calls per month",2361.29,USD
-F004,OF-2025-0004,2027-04-16,2027-05-15,recurring,PLT-CORE,Platform Subscription - Core,1542.22,USD
-F004,OF-2025-0004,2027-04-16,2027-05-15,recurring,SSO-ADD,Single Sign-On Add-on,420.60,USD
-F004,OF-2025-0004,2027-05-16,2027-06-15,recurring,API-10K,"API Access - 10,000 calls per month",2438.71,USD
-F004,OF-2025-0004,2027-05-16,2027-06-15,recurring,PLT-CORE,Platform Subscription - Core,1592.78,USD
-F004,OF-2025-0004,2027-05-16,2027-06-15,recurring,SSO-ADD,Single Sign-On Add-on,434.40,USD
-F004,OF-2025-0004,2027-06-16,2027-07-15,recurring,API-10K,"API Access - 10,000 calls per month",2361.29,USD
-F004,OF-2025-0004,2027-06-16,2027-07-15,recurring,PLT-CORE,Platform Subscription - Core,1542.22,USD
-F004,OF-2025-0004,2027-06-16,2027-07-15,recurring,SSO-ADD,Single Sign-On Add-on,420.60,USD
+F004,OF-2025-0004,2027-01-16,2027-02-15,recurring,API-10K,"API Access - 10,000 calls per month",2400.00,USD
+F004,OF-2025-0004,2027-01-16,2027-02-15,recurring,PLT-CORE,Platform Subscription - Core,1650.00,USD
+F004,OF-2025-0004,2027-01-16,2027-02-15,recurring,SSO-ADD,Single Sign-On Add-on,427.50,USD
+F004,OF-2025-0004,2027-02-16,2027-03-15,recurring,API-10K,"API Access - 10,000 calls per month",2400.00,USD
+F004,OF-2025-0004,2027-02-16,2027-03-15,recurring,PLT-CORE,Platform Subscription - Core,1605.80,USD
+F004,OF-2025-0004,2027-02-16,2027-03-15,recurring,SSO-ADD,Single Sign-On Add-on,427.50,USD
+F004,OF-2025-0004,2027-03-16,2027-04-15,recurring,API-10K,"API Access - 10,000 calls per month",2400.00,USD
+F004,OF-2025-0004,2027-03-16,2027-04-15,recurring,PLT-CORE,Platform Subscription - Core,1567.50,USD
+F004,OF-2025-0004,2027-03-16,2027-04-15,recurring,SSO-ADD,Single Sign-On Add-on,427.50,USD
+F004,OF-2025-0004,2027-04-16,2027-05-15,recurring,API-10K,"API Access - 10,000 calls per month",2400.00,USD
+F004,OF-2025-0004,2027-04-16,2027-05-15,recurring,PLT-CORE,Platform Subscription - Core,1567.50,USD
+F004,OF-2025-0004,2027-04-16,2027-05-15,recurring,SSO-ADD,Single Sign-On Add-on,427.50,USD
+F004,OF-2025-0004,2027-05-16,2027-06-15,recurring,API-10K,"API Access - 10,000 calls per month",2400.00,USD
+F004,OF-2025-0004,2027-05-16,2027-06-15,recurring,PLT-CORE,Platform Subscription - Core,1567.50,USD
+F004,OF-2025-0004,2027-05-16,2027-06-15,recurring,SSO-ADD,Single Sign-On Add-on,427.50,USD
+F004,OF-2025-0004,2027-06-16,2027-07-15,recurring,API-10K,"API Access - 10,000 calls per month",2400.00,USD
+F004,OF-2025-0004,2027-06-16,2027-07-15,recurring,PLT-CORE,Platform Subscription - Core,1567.50,USD
+F004,OF-2025-0004,2027-06-16,2027-07-15,recurring,SSO-ADD,Single Sign-On Add-on,427.50,USD
 F005,OF-2025-0005,2025-07-15,2025-10-14,recurring,PLT-ENT,Suscripción a la Plataforma - Enterprise,8977.50,EUR
 F005,OF-2025-0005,2025-10-15,2026-01-14,recurring,PLT-ENT,Suscripción a la Plataforma - Enterprise,8977.50,EUR
-F005,OF-2025-0005,2025-10-15,2026-01-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,326.61,EUR
-F005,OF-2025-0005,2026-01-15,2026-04-14,recurring,PLT-ENT,Suscripción a la Plataforma - Enterprise,9022.55,EUR
-F005,OF-2025-0005,2026-01-15,2026-04-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,678.39,EUR
-F005,OF-2025-0005,2026-04-15,2026-07-14,recurring,PLT-ENT,Suscripción a la Plataforma - Enterprise,8932.45,EUR
-F005,OF-2025-0005,2026-04-15,2026-07-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,671.61,EUR
+F005,OF-2025-0005,2025-10-15,2026-01-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,330.16,EUR
+F005,OF-2025-0005,2026-01-15,2026-04-14,recurring,PLT-ENT,Suscripción a la Plataforma - Enterprise,8977.50,EUR
+F005,OF-2025-0005,2026-01-15,2026-04-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,675.00,EUR
+F005,OF-2025-0005,2026-04-15,2026-07-14,recurring,PLT-ENT,Suscripción a la Plataforma - Enterprise,8977.50,EUR
+F005,OF-2025-0005,2026-04-15,2026-07-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,675.00,EUR
 F005,OF-2025-0005,2026-07-15,2026-10-14,recurring,PLT-ENT,Suscripción a la Plataforma - Enterprise,11970.00,EUR
 F005,OF-2025-0005,2026-07-15,2026-10-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,675.00,EUR
 F005,OF-2025-0005,2026-10-15,2027-01-14,recurring,PLT-ENT,Suscripción a la Plataforma - Enterprise,11970.00,EUR
 F005,OF-2025-0005,2026-10-15,2027-01-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,675.00,EUR
-F005,OF-2025-0005,2027-01-15,2027-04-14,recurring,PLT-ENT,Suscripción a la Plataforma - Enterprise,12030.06,EUR
-F005,OF-2025-0005,2027-01-15,2027-04-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,678.39,EUR
-F005,OF-2025-0005,2027-04-15,2027-07-14,recurring,PLT-ENT,Suscripción a la Plataforma - Enterprise,11909.94,EUR
-F005,OF-2025-0005,2027-04-15,2027-07-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,671.61,EUR
+F005,OF-2025-0005,2027-01-15,2027-04-14,recurring,PLT-ENT,Suscripción a la Plataforma - Enterprise,11970.00,EUR
+F005,OF-2025-0005,2027-01-15,2027-04-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,675.00,EUR
+F005,OF-2025-0005,2027-04-15,2027-07-14,recurring,PLT-ENT,Suscripción a la Plataforma - Enterprise,11970.00,EUR
+F005,OF-2025-0005,2027-04-15,2027-07-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,675.00,EUR
 F005,RNW-0005-01,2027-07-15,2027-10-14,recurring,PLT-ENT,Suscripción a la Plataforma - Enterprise,12329.10,EUR
 F005,RNW-0005-01,2027-07-15,2027-10-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,695.25,EUR
 F005,RNW-0005-01,2027-10-15,2028-01-14,recurring,PLT-ENT,Suscripción a la Plataforma - Enterprise,12329.10,EUR
 F005,RNW-0005-01,2027-10-15,2028-01-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,695.25,EUR
-F005,RNW-0005-01,2028-01-15,2028-04-14,recurring,PLT-ENT,Suscripción a la Plataforma - Enterprise,12390.97,EUR
-F005,RNW-0005-01,2028-01-15,2028-04-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,698.74,EUR
-F005,RNW-0005-01,2028-04-15,2028-07-14,recurring,PLT-ENT,Suscripción a la Plataforma - Enterprise,12267.23,EUR
-F005,RNW-0005-01,2028-04-15,2028-07-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,691.76,EUR
+F005,RNW-0005-01,2028-01-15,2028-04-14,recurring,PLT-ENT,Suscripción a la Plataforma - Enterprise,12329.10,EUR
+F005,RNW-0005-01,2028-01-15,2028-04-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,695.25,EUR
+F005,RNW-0005-01,2028-04-15,2028-07-14,recurring,PLT-ENT,Suscripción a la Plataforma - Enterprise,12329.10,EUR
+F005,RNW-0005-01,2028-04-15,2028-07-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,695.25,EUR
 F006,OF-2025-0006,2025-09-01,2025-11-30,recurring,API-10K,Acceso API - 10.000 llamadas al mes,1368.00,EUR
 F006,OF-2025-0006,2025-09-01,2025-11-30,recurring,PLT-ENT,Suscripción a la Plataforma - Enterprise,12600.00,EUR
 F006,OF-2025-0006,2025-09-01,2025-11-30,recurring,SEAT-STD,Licencia de Usuario Estándar,17325.00,EUR
 F006,OF-2025-0006,2025-09-01,2025-11-30,fee,,Tarifa de implementación,2500.00,EUR
 F006,OF-2025-0006,2025-12-01,2026-02-28,recurring,API-10K,Acceso API - 10.000 llamadas al mes,1368.00,EUR
-F006,OF-2025-0006,2025-12-01,2026-02-28,recurring,PLT-ENT,Suscripción a la Plataforma - Enterprise,16935.48,EUR
+F006,OF-2025-0006,2025-12-01,2026-02-28,recurring,PLT-ENT,Suscripción a la Plataforma - Enterprise,16660.00,EUR
 F006,OF-2025-0006,2025-12-01,2026-02-28,recurring,SEAT-STD,Licencia de Usuario Estándar,17325.00,EUR
 F006,OF-2025-0006,2026-03-01,2026-05-31,recurring,API-10K,Acceso API - 10.000 llamadas al mes,1368.00,EUR
 F006,OF-2025-0006,2026-03-01,2026-05-31,recurring,PLT-ENT,Suscripción a la Plataforma - Enterprise,25200.00,EUR
-F006,OF-2025-0006,2026-03-01,2026-05-31,recurring,SEAT-STD,Licencia de Usuario Estándar,13860.00,EUR
+F006,OF-2025-0006,2026-03-01,2026-05-31,recurring,SEAT-STD,Licencia de Usuario Estándar,13878.83,EUR
 F006,OF-2025-0006,2026-06-01,2026-08-31,recurring,API-10K,Acceso API - 10.000 llamadas al mes,1368.00,EUR
 F006,OF-2025-0006,2026-06-01,2026-08-31,recurring,PLT-ENT,Suscripción a la Plataforma - Enterprise,25200.00,EUR
 F006,OF-2025-0006,2026-06-01,2026-08-31,recurring,SEAT-STD,Licencia de Usuario Estándar,12127.50,EUR
-F007,OF-2025-0007,2025-10-31,2025-11-29,recurring,API-10K,"API Access - 10,000 calls per month",2637.16,USD
-F007,OF-2025-0007,2025-10-31,2025-11-29,recurring,SSO-ADD,Single Sign-On Add-on,202.28,USD
-F007,OF-2025-0007,2025-11-30,2025-12-30,recurring,API-10K,"API Access - 10,000 calls per month",2642.84,USD
-F007,OF-2025-0007,2025-11-30,2025-12-30,recurring,SSO-ADD,Single Sign-On Add-on,202.72,USD
+F007,OF-2025-0007,2025-10-31,2025-11-29,recurring,API-10K,"API Access - 10,000 calls per month",2640.00,USD
+F007,OF-2025-0007,2025-10-31,2025-11-29,recurring,SSO-ADD,Single Sign-On Add-on,202.50,USD
+F007,OF-2025-0007,2025-11-30,2025-12-30,recurring,API-10K,"API Access - 10,000 calls per month",2640.00,USD
+F007,OF-2025-0007,2025-11-30,2025-12-30,recurring,SSO-ADD,Single Sign-On Add-on,202.50,USD
 F007,OF-2025-0007,2025-12-31,2026-01-30,recurring,API-10K,"API Access - 10,000 calls per month",2640.00,USD
 F007,OF-2025-0007,2025-12-31,2026-01-30,recurring,SSO-ADD,Single Sign-On Add-on,202.50,USD
-F007,OF-2025-0007,2026-01-31,2026-02-27,recurring,API-10K,"API Access - 10,000 calls per month",2630.88,USD
-F007,OF-2025-0007,2026-01-31,2026-02-27,recurring,SSO-ADD,Single Sign-On Add-on,201.80,USD
-F007,OF-2025-0007,2026-02-28,2026-03-30,recurring,API-10K,"API Access - 10,000 calls per month",2649.12,USD
-F007,OF-2025-0007,2026-02-28,2026-03-30,recurring,SSO-ADD,Single Sign-On Add-on,203.20,USD
-F007,OF-2025-0007,2026-03-31,2026-04-29,recurring,API-10K,"API Access - 10,000 calls per month",2637.16,USD
-F007,OF-2025-0007,2026-03-31,2026-04-29,recurring,SSO-ADD,Single Sign-On Add-on,202.28,USD
-F007,OF-2025-0007,2026-04-30,2026-05-30,recurring,API-10K,"API Access - 10,000 calls per month",2642.84,USD
-F007,OF-2025-0007,2026-04-30,2026-05-30,recurring,SSO-ADD,Single Sign-On Add-on,202.72,USD
-F007,OF-2025-0007,2026-05-31,2026-06-29,recurring,API-10K,"API Access - 10,000 calls per month",2637.16,USD
-F007,OF-2025-0007,2026-05-31,2026-06-29,recurring,SSO-ADD,Single Sign-On Add-on,202.28,USD
-F007,OF-2025-0007,2026-06-30,2026-07-30,recurring,API-10K,"API Access - 10,000 calls per month",2642.84,USD
-F007,OF-2025-0007,2026-06-30,2026-07-30,recurring,SSO-ADD,Single Sign-On Add-on,202.72,USD
+F007,OF-2025-0007,2026-01-31,2026-02-27,recurring,API-10K,"API Access - 10,000 calls per month",2640.00,USD
+F007,OF-2025-0007,2026-01-31,2026-02-27,recurring,SSO-ADD,Single Sign-On Add-on,202.50,USD
+F007,OF-2025-0007,2026-02-28,2026-03-30,recurring,API-10K,"API Access - 10,000 calls per month",2640.00,USD
+F007,OF-2025-0007,2026-02-28,2026-03-30,recurring,SSO-ADD,Single Sign-On Add-on,202.50,USD
+F007,OF-2025-0007,2026-03-31,2026-04-29,recurring,API-10K,"API Access - 10,000 calls per month",2640.00,USD
+F007,OF-2025-0007,2026-03-31,2026-04-29,recurring,SSO-ADD,Single Sign-On Add-on,202.50,USD
+F007,OF-2025-0007,2026-04-30,2026-05-30,recurring,API-10K,"API Access - 10,000 calls per month",2640.00,USD
+F007,OF-2025-0007,2026-04-30,2026-05-30,recurring,SSO-ADD,Single Sign-On Add-on,202.50,USD
+F007,OF-2025-0007,2026-05-31,2026-06-29,recurring,API-10K,"API Access - 10,000 calls per month",2640.00,USD
+F007,OF-2025-0007,2026-05-31,2026-06-29,recurring,SSO-ADD,Single Sign-On Add-on,202.50,USD
+F007,OF-2025-0007,2026-06-30,2026-07-30,recurring,API-10K,"API Access - 10,000 calls per month",2640.00,USD
+F007,OF-2025-0007,2026-06-30,2026-07-30,recurring,SSO-ADD,Single Sign-On Add-on,202.50,USD
 F007,OF-2025-0007,2026-07-31,2026-08-30,recurring,API-10K,"API Access - 10,000 calls per month",2640.00,USD
 F007,OF-2025-0007,2026-07-31,2026-08-30,recurring,SSO-ADD,Single Sign-On Add-on,202.50,USD
 F007,OF-2025-0007,2026-07-31,2026-08-30,recurring,SUP-PREM,Premium Support,798.39,USD
-F007,OF-2025-0007,2026-08-31,2026-09-29,recurring,API-10K,"API Access - 10,000 calls per month",2637.16,USD
-F007,OF-2025-0007,2026-08-31,2026-09-29,recurring,SSO-ADD,Single Sign-On Add-on,202.28,USD
-F007,OF-2025-0007,2026-08-31,2026-09-29,recurring,SUP-PREM,Premium Support,824.11,USD
-F007,OF-2025-0007,2026-09-30,2026-10-30,recurring,API-10K,"API Access - 10,000 calls per month",2642.84,USD
-F007,OF-2025-0007,2026-09-30,2026-10-30,recurring,SSO-ADD,Single Sign-On Add-on,202.72,USD
-F007,OF-2025-0007,2026-09-30,2026-10-30,recurring,SUP-PREM,Premium Support,825.89,USD
+F007,OF-2025-0007,2026-08-31,2026-09-29,recurring,API-10K,"API Access - 10,000 calls per month",2640.00,USD
+F007,OF-2025-0007,2026-08-31,2026-09-29,recurring,SSO-ADD,Single Sign-On Add-on,202.50,USD
+F007,OF-2025-0007,2026-08-31,2026-09-29,recurring,SUP-PREM,Premium Support,825.00,USD
+F007,OF-2025-0007,2026-09-30,2026-10-30,recurring,API-10K,"API Access - 10,000 calls per month",2640.00,USD
+F007,OF-2025-0007,2026-09-30,2026-10-30,recurring,SSO-ADD,Single Sign-On Add-on,202.50,USD
+F007,OF-2025-0007,2026-09-30,2026-10-30,recurring,SUP-PREM,Premium Support,825.00,USD
 F008,OF-2025-0008,2025-09-01,2025-11-30,recurring,PLT-ENT,Platform Subscription - Enterprise,12600.00,USD
 F008,OF-2025-0008,2025-09-01,2025-11-30,recurring,SUP-PREM,Premium Support,2250.00,USD
 F008,OF-2025-0008,2025-09-01,2025-11-30,fee,,Onboarding fee,1500.00,USD
@@ -214,378 +214,378 @@ F009,OF-2026-0009,2026-10-01,2026-10-31,recurring,SSO-ADD,Single Sign-On Add-on,
 F009,OF-2026-0009,2026-11-01,2026-11-30,recurring,SSO-ADD,Single Sign-On Add-on,607.50,USD
 F009,OF-2026-0009,2026-12-01,2026-12-31,recurring,SSO-ADD,Single Sign-On Add-on,607.50,USD
 F009,OF-2026-0009,2027-01-01,2027-01-31,recurring,SSO-ADD,Single Sign-On Add-on,607.50,USD
-F010,OF-2026-0010,2026-04-28,2026-05-27,recurring,PLT-CORE,Platform Subscription - Core,1310.81,USD
-F010,OF-2026-0010,2026-04-28,2026-05-27,recurring,SEAT-STD,Standard User Seat,5352.46,USD
-F010,OF-2026-0010,2026-05-28,2026-06-27,recurring,PLT-CORE,Platform Subscription - Core,1389.19,USD
-F010,OF-2026-0010,2026-05-28,2026-06-27,recurring,SEAT-STD,Standard User Seat,5672.54,USD
-F010,OF-2026-0010,2026-06-28,2026-07-27,recurring,PLT-CORE,Platform Subscription - Core,1310.81,USD
-F010,OF-2026-0010,2026-06-28,2026-07-27,recurring,SEAT-STD,Standard User Seat,5352.46,USD
+F010,OF-2026-0010,2026-04-28,2026-05-27,recurring,PLT-CORE,Platform Subscription - Core,1350.00,USD
+F010,OF-2026-0010,2026-04-28,2026-05-27,recurring,SEAT-STD,Standard User Seat,5512.50,USD
+F010,OF-2026-0010,2026-05-28,2026-06-27,recurring,PLT-CORE,Platform Subscription - Core,1350.00,USD
+F010,OF-2026-0010,2026-05-28,2026-06-27,recurring,SEAT-STD,Standard User Seat,5512.50,USD
+F010,OF-2026-0010,2026-06-28,2026-07-27,recurring,PLT-CORE,Platform Subscription - Core,1350.00,USD
+F010,OF-2026-0010,2026-06-28,2026-07-27,recurring,SEAT-STD,Standard User Seat,5512.50,USD
 F010,OF-2026-0010,2026-07-28,2026-08-27,recurring,API-10K,"API Access - 10,000 calls per month",1881.29,USD
 F010,OF-2026-0010,2026-07-28,2026-08-27,recurring,PLT-CORE,Platform Subscription - Core,1408.79,USD
 F010,OF-2026-0010,2026-07-28,2026-08-27,recurring,SEAT-STD,Standard User Seat,5512.50,USD
 F010,OF-2026-0010,2026-07-28,2026-08-27,credit,,Service credit,-250.00,USD
-F010,OF-2026-0010,2026-08-28,2026-09-27,recurring,API-10K,"API Access - 10,000 calls per month",2222.71,USD
-F010,OF-2026-0010,2026-08-28,2026-09-27,recurring,PLT-CORE,Platform Subscription - Core,1458.65,USD
-F010,OF-2026-0010,2026-08-28,2026-09-27,recurring,SEAT-STD,Standard User Seat,5672.54,USD
-F010,OF-2026-0010,2026-09-28,2026-10-27,recurring,API-10K,"API Access - 10,000 calls per month",2097.29,USD
-F010,OF-2026-0010,2026-09-28,2026-10-27,recurring,PLT-CORE,Platform Subscription - Core,1376.35,USD
-F010,OF-2026-0010,2026-09-28,2026-10-27,recurring,SEAT-STD,Standard User Seat,5352.46,USD
-F010,OF-2026-0010,2026-10-28,2026-11-27,recurring,API-10K,"API Access - 10,000 calls per month",2222.71,USD
-F010,OF-2026-0010,2026-10-28,2026-11-27,recurring,PLT-CORE,Platform Subscription - Core,1458.65,USD
-F010,OF-2026-0010,2026-10-28,2026-11-27,recurring,SEAT-STD,Standard User Seat,5672.54,USD
-F010,OF-2026-0010,2026-11-28,2026-12-27,recurring,API-10K,"API Access - 10,000 calls per month",2097.29,USD
-F010,OF-2026-0010,2026-11-28,2026-12-27,recurring,PLT-CORE,Platform Subscription - Core,1376.35,USD
-F010,OF-2026-0010,2026-11-28,2026-12-27,recurring,SEAT-STD,Standard User Seat,5352.46,USD
+F010,OF-2026-0010,2026-08-28,2026-09-27,recurring,API-10K,"API Access - 10,000 calls per month",2160.00,USD
+F010,OF-2026-0010,2026-08-28,2026-09-27,recurring,PLT-CORE,Platform Subscription - Core,1417.50,USD
+F010,OF-2026-0010,2026-08-28,2026-09-27,recurring,SEAT-STD,Standard User Seat,5512.50,USD
+F010,OF-2026-0010,2026-09-28,2026-10-27,recurring,API-10K,"API Access - 10,000 calls per month",2160.00,USD
+F010,OF-2026-0010,2026-09-28,2026-10-27,recurring,PLT-CORE,Platform Subscription - Core,1417.50,USD
+F010,OF-2026-0010,2026-09-28,2026-10-27,recurring,SEAT-STD,Standard User Seat,5512.50,USD
+F010,OF-2026-0010,2026-10-28,2026-11-27,recurring,API-10K,"API Access - 10,000 calls per month",2160.00,USD
+F010,OF-2026-0010,2026-10-28,2026-11-27,recurring,PLT-CORE,Platform Subscription - Core,1417.50,USD
+F010,OF-2026-0010,2026-10-28,2026-11-27,recurring,SEAT-STD,Standard User Seat,5512.50,USD
+F010,OF-2026-0010,2026-11-28,2026-12-27,recurring,API-10K,"API Access - 10,000 calls per month",2160.00,USD
+F010,OF-2026-0010,2026-11-28,2026-12-27,recurring,PLT-CORE,Platform Subscription - Core,1417.50,USD
+F010,OF-2026-0010,2026-11-28,2026-12-27,recurring,SEAT-STD,Standard User Seat,5512.50,USD
 F010,OF-2026-0010,2026-12-28,2027-01-14,recurring,API-10K,"API Access - 10,000 calls per month",1254.19,USD
 F010,OF-2026-0010,2026-12-28,2027-01-14,recurring,PLT-CORE,Platform Subscription - Core,823.06,USD
 F010,OF-2026-0010,2026-12-28,2027-01-14,recurring,SEAT-STD,Standard User Seat,3200.81,USD
 F011,OF-2025-0011,2025-05-01,2026-04-30,recurring,API-10K,"API Access - 10,000 calls per month",27360.00,USD
 F011,OF-2025-0011,2025-05-01,2026-04-30,recurring,SEAT-PRO,Professional User Seat,54000.00,USD
 F011,OF-2025-0011,2026-05-01,2027-04-30,recurring,API-10K,"API Access - 10,000 calls per month",27360.00,USD
-F011,OF-2025-0011,2026-05-01,2027-04-30,recurring,SEAT-PRO,Professional User Seat,50200.15,USD
-F012,OF-2025-0012,2025-04-15,2026-04-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,3061.71,EUR
+F011,OF-2025-0011,2026-05-01,2027-04-30,recurring,SEAT-PRO,Professional User Seat,50215.97,USD
+F012,OF-2025-0012,2025-04-15,2026-04-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,3049.89,EUR
 F012,OF-2025-0012,2025-04-15,2026-04-14,recurring,SUP-PREM,Soporte Premium,9000.00,EUR
 F012,OF-2025-0012,2025-04-15,2026-04-14,fee,,Tarifa de implementación,1500.00,EUR
 F012,OF-2025-0012,2026-04-15,2027-04-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,5130.00,EUR
 F012,OF-2025-0012,2026-04-15,2027-04-14,recurring,SUP-PREM,Soporte Premium,9000.00,EUR
 F013,OF-2025-0013,2025-07-15,2025-08-14,recurring,PLT-ENT,Platform Subscription - Enterprise,4620.00,USD
 F013,OF-2025-0013,2025-07-15,2025-08-14,recurring,SUP-PREM,Premium Support,712.50,USD
-F013,OF-2025-0013,2025-08-15,2025-09-14,recurring,PLT-ENT,Platform Subscription - Enterprise,4689.55,USD
-F013,OF-2025-0013,2025-08-15,2025-09-14,recurring,SUP-PREM,Premium Support,723.23,USD
-F013,OF-2025-0013,2025-09-15,2025-10-14,recurring,PLT-ENT,Platform Subscription - Enterprise,4550.45,USD
-F013,OF-2025-0013,2025-09-15,2025-10-14,recurring,SUP-PREM,Premium Support,701.77,USD
-F013,OF-2025-0013,2025-10-15,2025-11-14,recurring,PLT-ENT,Platform Subscription - Enterprise,4689.55,USD
-F013,OF-2025-0013,2025-10-15,2025-11-14,recurring,SUP-PREM,Premium Support,723.23,USD
-F013,OF-2025-0013,2025-11-15,2025-12-14,recurring,PLT-ENT,Platform Subscription - Enterprise,4550.45,USD
-F013,OF-2025-0013,2025-11-15,2025-12-14,recurring,SUP-PREM,Premium Support,701.77,USD
+F013,OF-2025-0013,2025-08-15,2025-09-14,recurring,PLT-ENT,Platform Subscription - Enterprise,4620.00,USD
+F013,OF-2025-0013,2025-08-15,2025-09-14,recurring,SUP-PREM,Premium Support,712.50,USD
+F013,OF-2025-0013,2025-09-15,2025-10-14,recurring,PLT-ENT,Platform Subscription - Enterprise,4620.00,USD
+F013,OF-2025-0013,2025-09-15,2025-10-14,recurring,SUP-PREM,Premium Support,712.50,USD
+F013,OF-2025-0013,2025-10-15,2025-11-14,recurring,PLT-ENT,Platform Subscription - Enterprise,4620.00,USD
+F013,OF-2025-0013,2025-10-15,2025-11-14,recurring,SUP-PREM,Premium Support,712.50,USD
+F013,OF-2025-0013,2025-11-15,2025-12-14,recurring,PLT-ENT,Platform Subscription - Enterprise,4620.00,USD
+F013,OF-2025-0013,2025-11-15,2025-12-14,recurring,SUP-PREM,Premium Support,712.50,USD
 F013,OF-2025-0013,2025-12-15,2026-01-14,recurring,PLT-ENT,Platform Subscription - Enterprise,8792.90,USD
 F013,OF-2025-0013,2025-12-15,2026-01-14,recurring,SUP-PREM,Premium Support,712.50,USD
-F013,OF-2025-0013,2026-01-15,2026-02-14,recurring,PLT-ENT,Platform Subscription - Enterprise,14530.65,USD
-F013,OF-2025-0013,2026-01-15,2026-02-14,recurring,SUP-PREM,Premium Support,746.98,USD
-F013,OF-2025-0013,2026-02-15,2026-03-14,recurring,PLT-ENT,Platform Subscription - Enterprise,13189.35,USD
-F013,OF-2025-0013,2026-02-15,2026-03-14,recurring,SUP-PREM,Premium Support,678.02,USD
+F013,OF-2025-0013,2026-01-15,2026-02-14,recurring,PLT-ENT,Platform Subscription - Enterprise,13860.00,USD
+F013,OF-2025-0013,2026-01-15,2026-02-14,recurring,SUP-PREM,Premium Support,712.50,USD
+F013,OF-2025-0013,2026-02-15,2026-03-14,recurring,PLT-ENT,Platform Subscription - Enterprise,13860.00,USD
+F013,OF-2025-0013,2026-02-15,2026-03-14,recurring,SUP-PREM,Premium Support,712.50,USD
 F013,OF-2025-0013,2026-03-15,2026-03-30,recurring,PLT-ENT,Platform Subscription - Enterprise,7153.55,USD
 F013,OF-2025-0013,2026-03-15,2026-03-30,recurring,SUP-PREM,Premium Support,367.74,USD
 F014,OF-2025-0014,2025-05-01,2025-07-31,recurring,ANL-ADD,Analytics Add-on,2166.15,USD
 F014,OF-2025-0014,2025-05-01,2025-07-31,recurring,PLT-CORE,Platform Subscription - Core,4050.00,USD
 F014,OF-2025-0014,2025-08-01,2025-10-31,recurring,ANL-ADD,Analytics Add-on,2166.15,USD
 F014,OF-2025-0014,2025-08-01,2025-10-31,recurring,PLT-CORE,Platform Subscription - Core,4050.00,USD
-F014,OF-2025-0014,2025-11-01,2026-01-04,recurring,ANL-ADD,Analytics Add-on,1537.27,USD
-F014,OF-2025-0014,2025-11-01,2026-01-04,recurring,PLT-CORE,Platform Subscription - Core,2874.19,USD
-F015,OF-2026-0015,2026-03-09,2026-04-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3050.01,USD
-F015,OF-2026-0015,2026-03-09,2026-04-08,recurring,SUP-PREM,Premium Support,567.34,USD
-F015,OF-2026-0015,2026-04-09,2026-05-08,recurring,PLT-ENT,Platform Subscription - Enterprise,2997.99,USD
-F015,OF-2026-0015,2026-04-09,2026-05-08,recurring,SUP-PREM,Premium Support,557.66,USD
-F015,OF-2026-0015,2026-05-09,2026-06-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3050.01,USD
-F015,OF-2026-0015,2026-05-09,2026-06-08,recurring,SUP-PREM,Premium Support,567.34,USD
-F015,OF-2026-0015,2026-06-09,2026-07-08,recurring,PLT-ENT,Platform Subscription - Enterprise,2997.99,USD
-F015,OF-2026-0015,2026-06-09,2026-07-08,recurring,SUP-PREM,Premium Support,557.66,USD
+F014,OF-2025-0014,2025-11-01,2026-01-04,recurring,ANL-ADD,Analytics Add-on,1530.43,USD
+F014,OF-2025-0014,2025-11-01,2026-01-04,recurring,PLT-CORE,Platform Subscription - Core,2861.41,USD
+F015,OF-2026-0015,2026-03-09,2026-04-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3024.00,USD
+F015,OF-2026-0015,2026-03-09,2026-04-08,recurring,SUP-PREM,Premium Support,562.50,USD
+F015,OF-2026-0015,2026-04-09,2026-05-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3024.00,USD
+F015,OF-2026-0015,2026-04-09,2026-05-08,recurring,SUP-PREM,Premium Support,562.50,USD
+F015,OF-2026-0015,2026-05-09,2026-06-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3024.00,USD
+F015,OF-2026-0015,2026-05-09,2026-06-08,recurring,SUP-PREM,Premium Support,562.50,USD
+F015,OF-2026-0015,2026-06-09,2026-07-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3024.00,USD
+F015,OF-2026-0015,2026-06-09,2026-07-08,recurring,SUP-PREM,Premium Support,562.50,USD
 F015,OF-2026-0015,2026-07-09,2026-08-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3024.00,USD
 F015,OF-2026-0015,2026-07-09,2026-08-08,recurring,SUP-PREM,Premium Support,562.50,USD
-F015,OF-2026-0015,2026-08-09,2026-09-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3050.01,USD
-F015,OF-2026-0015,2026-08-09,2026-09-08,recurring,SUP-PREM,Premium Support,567.34,USD
-F015,OF-2026-0015,2026-09-09,2026-10-08,recurring,PLT-ENT,Platform Subscription - Enterprise,2997.99,USD
-F015,OF-2026-0015,2026-09-09,2026-10-08,recurring,SUP-PREM,Premium Support,557.66,USD
-F015,OF-2026-0015,2026-10-09,2026-11-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3050.01,USD
-F015,OF-2026-0015,2026-10-09,2026-11-08,recurring,SUP-PREM,Premium Support,567.34,USD
-F015,OF-2026-0015,2026-11-09,2026-12-08,recurring,PLT-ENT,Platform Subscription - Enterprise,2997.99,USD
-F015,OF-2026-0015,2026-11-09,2026-12-08,recurring,SUP-PREM,Premium Support,557.66,USD
+F015,OF-2026-0015,2026-08-09,2026-09-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3024.00,USD
+F015,OF-2026-0015,2026-08-09,2026-09-08,recurring,SUP-PREM,Premium Support,562.50,USD
+F015,OF-2026-0015,2026-09-09,2026-10-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3024.00,USD
+F015,OF-2026-0015,2026-09-09,2026-10-08,recurring,SUP-PREM,Premium Support,562.50,USD
+F015,OF-2026-0015,2026-10-09,2026-11-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3024.00,USD
+F015,OF-2026-0015,2026-10-09,2026-11-08,recurring,SUP-PREM,Premium Support,562.50,USD
+F015,OF-2026-0015,2026-11-09,2026-12-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3024.00,USD
+F015,OF-2026-0015,2026-11-09,2026-12-08,recurring,SUP-PREM,Premium Support,562.50,USD
 F015,OF-2026-0015,2026-12-09,2027-01-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3024.00,USD
 F015,OF-2026-0015,2026-12-09,2027-01-08,recurring,SUP-PREM,Premium Support,562.50,USD
-F015,OF-2026-0015,2027-01-09,2027-02-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3107.61,USD
-F015,OF-2026-0015,2027-01-09,2027-02-08,recurring,SUP-PREM,Premium Support,578.05,USD
-F015,OF-2026-0015,2027-02-09,2027-03-08,recurring,PLT-ENT,Platform Subscription - Enterprise,2940.39,USD
-F015,OF-2026-0015,2027-02-09,2027-03-08,recurring,SUP-PREM,Premium Support,546.95,USD
-F015,OF-2026-0015,2027-03-09,2027-04-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3050.01,USD
-F015,OF-2026-0015,2027-03-09,2027-04-08,recurring,SUP-PREM,Premium Support,567.34,USD
-F015,OF-2026-0015,2027-04-09,2027-05-08,recurring,PLT-ENT,Platform Subscription - Enterprise,2997.99,USD
-F015,OF-2026-0015,2027-04-09,2027-05-08,recurring,SUP-PREM,Premium Support,557.66,USD
-F015,OF-2026-0015,2027-05-09,2027-06-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3050.01,USD
-F015,OF-2026-0015,2027-05-09,2027-06-08,recurring,SUP-PREM,Premium Support,567.34,USD
-F015,OF-2026-0015,2027-06-09,2027-07-08,recurring,PLT-ENT,Platform Subscription - Enterprise,2997.99,USD
-F015,OF-2026-0015,2027-06-09,2027-07-08,recurring,SUP-PREM,Premium Support,557.66,USD
+F015,OF-2026-0015,2027-01-09,2027-02-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3024.00,USD
+F015,OF-2026-0015,2027-01-09,2027-02-08,recurring,SUP-PREM,Premium Support,562.50,USD
+F015,OF-2026-0015,2027-02-09,2027-03-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3024.00,USD
+F015,OF-2026-0015,2027-02-09,2027-03-08,recurring,SUP-PREM,Premium Support,562.50,USD
+F015,OF-2026-0015,2027-03-09,2027-04-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3024.00,USD
+F015,OF-2026-0015,2027-03-09,2027-04-08,recurring,SUP-PREM,Premium Support,562.50,USD
+F015,OF-2026-0015,2027-04-09,2027-05-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3024.00,USD
+F015,OF-2026-0015,2027-04-09,2027-05-08,recurring,SUP-PREM,Premium Support,562.50,USD
+F015,OF-2026-0015,2027-05-09,2027-06-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3024.00,USD
+F015,OF-2026-0015,2027-05-09,2027-06-08,recurring,SUP-PREM,Premium Support,562.50,USD
+F015,OF-2026-0015,2027-06-09,2027-07-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3024.00,USD
+F015,OF-2026-0015,2027-06-09,2027-07-08,recurring,SUP-PREM,Premium Support,562.50,USD
 F015,OF-2026-0015,2027-07-09,2027-08-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3024.00,USD
 F015,OF-2026-0015,2027-07-09,2027-08-08,recurring,SUP-PREM,Premium Support,562.50,USD
-F015,OF-2026-0015,2027-08-09,2027-09-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3050.01,USD
-F015,OF-2026-0015,2027-08-09,2027-09-08,recurring,SUP-PREM,Premium Support,567.34,USD
-F015,OF-2026-0015,2027-09-09,2027-10-08,recurring,PLT-ENT,Platform Subscription - Enterprise,2997.99,USD
-F015,OF-2026-0015,2027-09-09,2027-10-08,recurring,SUP-PREM,Premium Support,557.66,USD
-F015,OF-2026-0015,2027-10-09,2027-11-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3050.01,USD
-F015,OF-2026-0015,2027-10-09,2027-11-08,recurring,SUP-PREM,Premium Support,567.34,USD
-F015,OF-2026-0015,2027-11-09,2027-12-08,recurring,ANL-ADD,Analytics Add-on,128.83,USD
-F015,OF-2026-0015,2027-11-09,2027-12-08,recurring,PLT-ENT,Platform Subscription - Enterprise,2997.99,USD
-F015,OF-2026-0015,2027-11-09,2027-12-08,recurring,SUP-PREM,Premium Support,557.66,USD
+F015,OF-2026-0015,2027-08-09,2027-09-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3024.00,USD
+F015,OF-2026-0015,2027-08-09,2027-09-08,recurring,SUP-PREM,Premium Support,562.50,USD
+F015,OF-2026-0015,2027-09-09,2027-10-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3024.00,USD
+F015,OF-2026-0015,2027-09-09,2027-10-08,recurring,SUP-PREM,Premium Support,562.50,USD
+F015,OF-2026-0015,2027-10-09,2027-11-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3024.00,USD
+F015,OF-2026-0015,2027-10-09,2027-11-08,recurring,SUP-PREM,Premium Support,562.50,USD
+F015,OF-2026-0015,2027-11-09,2027-12-08,recurring,ANL-ADD,Analytics Add-on,131.25,USD
+F015,OF-2026-0015,2027-11-09,2027-12-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3024.00,USD
+F015,OF-2026-0015,2027-11-09,2027-12-08,recurring,SUP-PREM,Premium Support,562.50,USD
 F015,OF-2026-0015,2027-12-09,2028-01-08,recurring,ANL-ADD,Analytics Add-on,281.25,USD
 F015,OF-2026-0015,2027-12-09,2028-01-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3024.00,USD
 F015,OF-2026-0015,2027-12-09,2028-01-08,recurring,SUP-PREM,Premium Support,562.50,USD
-F015,OF-2026-0015,2028-01-09,2028-02-08,recurring,ANL-ADD,Analytics Add-on,286.26,USD
-F015,OF-2026-0015,2028-01-09,2028-02-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3077.82,USD
-F015,OF-2026-0015,2028-01-09,2028-02-08,recurring,SUP-PREM,Premium Support,572.51,USD
-F015,OF-2026-0015,2028-02-09,2028-03-08,recurring,ANL-ADD,Analytics Add-on,276.24,USD
-F015,OF-2026-0015,2028-02-09,2028-03-08,recurring,PLT-ENT,Platform Subscription - Enterprise,2970.18,USD
-F015,OF-2026-0015,2028-02-09,2028-03-08,recurring,SUP-PREM,Premium Support,552.49,USD
-F015,RNW-0015-01,2028-03-09,2028-04-08,recurring,ANL-ADD,Analytics Add-on,297.89,USD
-F015,RNW-0015-01,2028-03-09,2028-04-08,recurring,PLT-ENT,Platform Subscription - Enterprise,4003.14,USD
-F015,RNW-0015-01,2028-03-09,2028-04-08,recurring,SUP-PREM,Premium Support,794.27,USD
-F015,RNW-0015-01,2028-04-09,2028-05-08,recurring,ANL-ADD,Analytics Add-on,292.81,USD
-F015,RNW-0015-01,2028-04-09,2028-05-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3934.86,USD
-F015,RNW-0015-01,2028-04-09,2028-05-08,recurring,SUP-PREM,Premium Support,780.73,USD
-F015,RNW-0015-01,2028-05-09,2028-06-08,recurring,ANL-ADD,Analytics Add-on,297.89,USD
-F015,RNW-0015-01,2028-05-09,2028-06-08,recurring,PLT-ENT,Platform Subscription - Enterprise,4003.14,USD
-F015,RNW-0015-01,2028-05-09,2028-06-08,recurring,SUP-PREM,Premium Support,794.27,USD
-F015,RNW-0015-01,2028-06-09,2028-07-08,recurring,ANL-ADD,Analytics Add-on,292.81,USD
-F015,RNW-0015-01,2028-06-09,2028-07-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3934.86,USD
-F015,RNW-0015-01,2028-06-09,2028-07-08,recurring,SUP-PREM,Premium Support,780.73,USD
+F015,OF-2026-0015,2028-01-09,2028-02-08,recurring,ANL-ADD,Analytics Add-on,281.25,USD
+F015,OF-2026-0015,2028-01-09,2028-02-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3024.00,USD
+F015,OF-2026-0015,2028-01-09,2028-02-08,recurring,SUP-PREM,Premium Support,562.50,USD
+F015,OF-2026-0015,2028-02-09,2028-03-08,recurring,ANL-ADD,Analytics Add-on,281.25,USD
+F015,OF-2026-0015,2028-02-09,2028-03-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3024.00,USD
+F015,OF-2026-0015,2028-02-09,2028-03-08,recurring,SUP-PREM,Premium Support,562.50,USD
+F015,RNW-0015-01,2028-03-09,2028-04-08,recurring,ANL-ADD,Analytics Add-on,295.35,USD
+F015,RNW-0015-01,2028-03-09,2028-04-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3969.00,USD
+F015,RNW-0015-01,2028-03-09,2028-04-08,recurring,SUP-PREM,Premium Support,787.50,USD
+F015,RNW-0015-01,2028-04-09,2028-05-08,recurring,ANL-ADD,Analytics Add-on,295.35,USD
+F015,RNW-0015-01,2028-04-09,2028-05-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3969.00,USD
+F015,RNW-0015-01,2028-04-09,2028-05-08,recurring,SUP-PREM,Premium Support,787.50,USD
+F015,RNW-0015-01,2028-05-09,2028-06-08,recurring,ANL-ADD,Analytics Add-on,295.35,USD
+F015,RNW-0015-01,2028-05-09,2028-06-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3969.00,USD
+F015,RNW-0015-01,2028-05-09,2028-06-08,recurring,SUP-PREM,Premium Support,787.50,USD
+F015,RNW-0015-01,2028-06-09,2028-07-08,recurring,ANL-ADD,Analytics Add-on,295.35,USD
+F015,RNW-0015-01,2028-06-09,2028-07-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3969.00,USD
+F015,RNW-0015-01,2028-06-09,2028-07-08,recurring,SUP-PREM,Premium Support,787.50,USD
 F015,RNW-0015-01,2028-07-09,2028-08-08,recurring,ANL-ADD,Analytics Add-on,295.35,USD
 F015,RNW-0015-01,2028-07-09,2028-08-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3969.00,USD
 F015,RNW-0015-01,2028-07-09,2028-08-08,recurring,SUP-PREM,Premium Support,787.50,USD
-F015,RNW-0015-01,2028-08-09,2028-09-08,recurring,ANL-ADD,Analytics Add-on,297.89,USD
-F015,RNW-0015-01,2028-08-09,2028-09-08,recurring,PLT-ENT,Platform Subscription - Enterprise,4003.14,USD
-F015,RNW-0015-01,2028-08-09,2028-09-08,recurring,SUP-PREM,Premium Support,794.27,USD
-F015,RNW-0015-01,2028-09-09,2028-10-08,recurring,ANL-ADD,Analytics Add-on,292.81,USD
-F015,RNW-0015-01,2028-09-09,2028-10-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3934.86,USD
-F015,RNW-0015-01,2028-09-09,2028-10-08,recurring,SUP-PREM,Premium Support,780.73,USD
-F015,RNW-0015-01,2028-10-09,2028-11-08,recurring,ANL-ADD,Analytics Add-on,297.89,USD
-F015,RNW-0015-01,2028-10-09,2028-11-08,recurring,PLT-ENT,Platform Subscription - Enterprise,4003.14,USD
-F015,RNW-0015-01,2028-10-09,2028-11-08,recurring,SUP-PREM,Premium Support,794.27,USD
-F015,RNW-0015-01,2028-11-09,2028-12-08,recurring,ANL-ADD,Analytics Add-on,292.81,USD
-F015,RNW-0015-01,2028-11-09,2028-12-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3934.86,USD
-F015,RNW-0015-01,2028-11-09,2028-12-08,recurring,SUP-PREM,Premium Support,780.73,USD
+F015,RNW-0015-01,2028-08-09,2028-09-08,recurring,ANL-ADD,Analytics Add-on,295.35,USD
+F015,RNW-0015-01,2028-08-09,2028-09-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3969.00,USD
+F015,RNW-0015-01,2028-08-09,2028-09-08,recurring,SUP-PREM,Premium Support,787.50,USD
+F015,RNW-0015-01,2028-09-09,2028-10-08,recurring,ANL-ADD,Analytics Add-on,295.35,USD
+F015,RNW-0015-01,2028-09-09,2028-10-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3969.00,USD
+F015,RNW-0015-01,2028-09-09,2028-10-08,recurring,SUP-PREM,Premium Support,787.50,USD
+F015,RNW-0015-01,2028-10-09,2028-11-08,recurring,ANL-ADD,Analytics Add-on,295.35,USD
+F015,RNW-0015-01,2028-10-09,2028-11-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3969.00,USD
+F015,RNW-0015-01,2028-10-09,2028-11-08,recurring,SUP-PREM,Premium Support,787.50,USD
+F015,RNW-0015-01,2028-11-09,2028-12-08,recurring,ANL-ADD,Analytics Add-on,295.35,USD
+F015,RNW-0015-01,2028-11-09,2028-12-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3969.00,USD
+F015,RNW-0015-01,2028-11-09,2028-12-08,recurring,SUP-PREM,Premium Support,787.50,USD
 F015,RNW-0015-01,2028-12-09,2029-01-08,recurring,ANL-ADD,Analytics Add-on,295.35,USD
 F015,RNW-0015-01,2028-12-09,2029-01-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3969.00,USD
 F015,RNW-0015-01,2028-12-09,2029-01-08,recurring,SUP-PREM,Premium Support,787.50,USD
-F015,RNW-0015-01,2029-01-09,2029-02-08,recurring,ANL-ADD,Analytics Add-on,303.52,USD
-F015,RNW-0015-01,2029-01-09,2029-02-08,recurring,PLT-ENT,Platform Subscription - Enterprise,4078.74,USD
-F015,RNW-0015-01,2029-01-09,2029-02-08,recurring,SUP-PREM,Premium Support,809.27,USD
-F015,RNW-0015-01,2029-02-09,2029-03-08,recurring,ANL-ADD,Analytics Add-on,287.18,USD
-F015,RNW-0015-01,2029-02-09,2029-03-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3859.26,USD
-F015,RNW-0015-01,2029-02-09,2029-03-08,recurring,SUP-PREM,Premium Support,765.73,USD
-F016,OF-2025-0016,2025-06-04,2025-07-03,recurring,PLT-ENT,Platform Subscription - Enterprise,3349.16,USD
+F015,RNW-0015-01,2029-01-09,2029-02-08,recurring,ANL-ADD,Analytics Add-on,295.35,USD
+F015,RNW-0015-01,2029-01-09,2029-02-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3969.00,USD
+F015,RNW-0015-01,2029-01-09,2029-02-08,recurring,SUP-PREM,Premium Support,787.50,USD
+F015,RNW-0015-01,2029-02-09,2029-03-08,recurring,ANL-ADD,Analytics Add-on,295.35,USD
+F015,RNW-0015-01,2029-02-09,2029-03-08,recurring,PLT-ENT,Platform Subscription - Enterprise,3969.00,USD
+F015,RNW-0015-01,2029-02-09,2029-03-08,recurring,SUP-PREM,Premium Support,787.50,USD
+F016,OF-2025-0016,2025-06-04,2025-07-03,recurring,PLT-ENT,Platform Subscription - Enterprise,3360.00,USD
 F016,OF-2025-0016,2025-06-04,2025-07-03,fee,,Onboarding fee,5000.00,USD
 F016,OF-2025-0016,2025-06-04,2025-07-03,credit,,Migration credit,-1000.00,USD
 F016,OF-2025-0016,2025-07-04,2025-08-03,recurring,PLT-ENT,Platform Subscription - Enterprise,3360.00,USD
-F016,OF-2025-0016,2025-08-04,2025-09-03,recurring,PLT-ENT,Platform Subscription - Enterprise,3370.84,USD
-F016,OF-2025-0016,2025-09-04,2025-10-03,recurring,PLT-ENT,Platform Subscription - Enterprise,4186.45,USD
-F016,OF-2025-0016,2025-10-04,2025-11-03,recurring,PLT-ENT,Platform Subscription - Enterprise,4213.55,USD
-F016,OF-2025-0016,2025-11-04,2025-12-03,recurring,PLT-ENT,Platform Subscription - Enterprise,4186.45,USD
+F016,OF-2025-0016,2025-08-04,2025-09-03,recurring,PLT-ENT,Platform Subscription - Enterprise,3360.00,USD
+F016,OF-2025-0016,2025-09-04,2025-10-03,recurring,PLT-ENT,Platform Subscription - Enterprise,4200.00,USD
+F016,OF-2025-0016,2025-10-04,2025-11-03,recurring,PLT-ENT,Platform Subscription - Enterprise,4200.00,USD
+F016,OF-2025-0016,2025-11-04,2025-12-03,recurring,PLT-ENT,Platform Subscription - Enterprise,4200.00,USD
 F016,OF-2025-0016,2025-12-04,2026-01-03,recurring,PLT-ENT,Platform Subscription - Enterprise,4200.00,USD
-F016,OF-2025-0016,2026-01-04,2026-02-03,recurring,PLT-ENT,Platform Subscription - Enterprise,4243.55,USD
-F016,OF-2025-0016,2026-02-04,2026-03-03,recurring,PLT-ENT,Platform Subscription - Enterprise,4156.45,USD
-F016,OF-2025-0016,2026-03-04,2026-04-03,recurring,PLT-ENT,Platform Subscription - Enterprise,7614.19,USD
-F016,OF-2025-0016,2026-03-04,2026-04-03,recurring,SSO-ADD,Single Sign-On Add-on,182.18,USD
+F016,OF-2025-0016,2026-01-04,2026-02-03,recurring,PLT-ENT,Platform Subscription - Enterprise,4200.00,USD
+F016,OF-2025-0016,2026-02-04,2026-03-03,recurring,PLT-ENT,Platform Subscription - Enterprise,4200.00,USD
+F016,OF-2025-0016,2026-03-04,2026-04-03,recurring,PLT-ENT,Platform Subscription - Enterprise,7587.10,USD
+F016,OF-2025-0016,2026-03-04,2026-04-03,recurring,SSO-ADD,Single Sign-On Add-on,181.45,USD
 F016,OF-2025-0016,2026-03-04,2026-04-03,credit,,Service credit,-1200.00,USD
-F016,OF-2025-0016,2026-04-04,2026-05-03,recurring,PLT-ENT,Platform Subscription - Enterprise,8372.90,USD
-F016,OF-2025-0016,2026-04-04,2026-05-03,recurring,SSO-ADD,Single Sign-On Add-on,224.27,USD
-F016,OF-2025-0016,2026-05-04,2026-06-03,recurring,PLT-ENT,Platform Subscription - Enterprise,8427.10,USD
-F016,OF-2025-0016,2026-05-04,2026-06-03,recurring,SSO-ADD,Single Sign-On Add-on,225.73,USD
+F016,OF-2025-0016,2026-04-04,2026-05-03,recurring,PLT-ENT,Platform Subscription - Enterprise,8400.00,USD
+F016,OF-2025-0016,2026-04-04,2026-05-03,recurring,SSO-ADD,Single Sign-On Add-on,225.00,USD
+F016,OF-2025-0016,2026-05-04,2026-06-03,recurring,PLT-ENT,Platform Subscription - Enterprise,8400.00,USD
+F016,OF-2025-0016,2026-05-04,2026-06-03,recurring,SSO-ADD,Single Sign-On Add-on,225.00,USD
 F016,RNW-0016-01,2026-06-04,2027-06-03,recurring,PLT-ENT,Platform Subscription - Enterprise,107856.00,USD
 F016,RNW-0016-01,2026-06-04,2027-06-03,recurring,SSO-ADD,Single Sign-On Add-on,2889.00,USD
-F017,OF-2025-0017,2025-08-06,2025-11-05,recurring,SUP-PREM,Premium Support,1825.77,USD
-F017,OF-2025-0017,2025-11-06,2026-02-05,recurring,SUP-PREM,Premium Support,2033.04,USD
-F017,OF-2025-0017,2026-02-06,2026-05-05,recurring,SUP-PREM,Premium Support,2013.34,USD
+F017,OF-2025-0017,2025-08-06,2025-11-05,recurring,SUP-PREM,Premium Support,1822.50,USD
+F017,OF-2025-0017,2025-11-06,2026-02-05,recurring,SUP-PREM,Premium Support,2025.00,USD
+F017,OF-2025-0017,2026-02-06,2026-05-05,recurring,SUP-PREM,Premium Support,2025.00,USD
 F017,OF-2025-0017,2026-05-06,2026-08-05,recurring,SUP-PREM,Premium Support,2025.00,USD
-F017,OF-2025-0017,2026-08-06,2026-11-05,recurring,SUP-PREM,Premium Support,2028.63,USD
-F017,OF-2025-0017,2026-11-06,2027-02-05,recurring,SUP-PREM,Premium Support,2033.04,USD
-F017,OF-2025-0017,2027-02-06,2027-05-05,recurring,SUP-PREM,Premium Support,2013.34,USD
+F017,OF-2025-0017,2026-08-06,2026-11-05,recurring,SUP-PREM,Premium Support,2025.00,USD
+F017,OF-2025-0017,2026-11-06,2027-02-05,recurring,SUP-PREM,Premium Support,2025.00,USD
+F017,OF-2025-0017,2027-02-06,2027-05-05,recurring,SUP-PREM,Premium Support,2025.00,USD
 F017,OF-2025-0017,2027-05-06,2027-08-05,recurring,SUP-PREM,Premium Support,2025.00,USD
-F017,RNW-0017-01,2027-08-06,2027-09-05,recurring,SUP-PREM,Premium Support,678.63,USD
-F017,RNW-0017-01,2027-09-06,2027-10-05,recurring,SUP-PREM,Premium Support,671.37,USD
-F017,RNW-0017-01,2027-10-06,2027-11-05,recurring,SUP-PREM,Premium Support,678.63,USD
-F017,RNW-0017-01,2027-11-06,2027-12-05,recurring,SUP-PREM,Premium Support,671.37,USD
+F017,RNW-0017-01,2027-08-06,2027-09-05,recurring,SUP-PREM,Premium Support,675.00,USD
+F017,RNW-0017-01,2027-09-06,2027-10-05,recurring,SUP-PREM,Premium Support,675.00,USD
+F017,RNW-0017-01,2027-10-06,2027-11-05,recurring,SUP-PREM,Premium Support,675.00,USD
+F017,RNW-0017-01,2027-11-06,2027-12-05,recurring,SUP-PREM,Premium Support,675.00,USD
 F017,RNW-0017-01,2027-12-06,2028-01-05,recurring,SUP-PREM,Premium Support,675.00,USD
-F017,RNW-0017-01,2028-01-06,2028-02-05,recurring,SUP-PREM,Premium Support,682.51,USD
-F017,RNW-0017-01,2028-02-06,2028-03-05,recurring,SUP-PREM,Premium Support,667.49,USD
-F017,RNW-0017-01,2028-03-06,2028-04-05,recurring,SUP-PREM,Premium Support,678.63,USD
-F017,RNW-0017-01,2028-04-06,2028-05-05,recurring,SUP-PREM,Premium Support,671.37,USD
-F017,RNW-0017-01,2028-05-06,2028-06-05,recurring,SUP-PREM,Premium Support,678.63,USD
-F017,RNW-0017-01,2028-06-06,2028-07-05,recurring,SUP-PREM,Premium Support,671.37,USD
+F017,RNW-0017-01,2028-01-06,2028-02-05,recurring,SUP-PREM,Premium Support,675.00,USD
+F017,RNW-0017-01,2028-02-06,2028-03-05,recurring,SUP-PREM,Premium Support,675.00,USD
+F017,RNW-0017-01,2028-03-06,2028-04-05,recurring,SUP-PREM,Premium Support,675.00,USD
+F017,RNW-0017-01,2028-04-06,2028-05-05,recurring,SUP-PREM,Premium Support,675.00,USD
+F017,RNW-0017-01,2028-05-06,2028-06-05,recurring,SUP-PREM,Premium Support,675.00,USD
+F017,RNW-0017-01,2028-06-06,2028-07-05,recurring,SUP-PREM,Premium Support,675.00,USD
 F017,RNW-0017-01,2028-07-06,2028-08-05,recurring,SUP-PREM,Premium Support,675.00,USD
-F018,OF-2026-0018,2026-01-15,2026-02-14,recurring,SEAT-STD,Licencia de Usuario Estándar,5054.54,EUR
-F018,OF-2026-0018,2026-01-15,2026-02-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,235.89,EUR
-F018,OF-2026-0018,2026-02-15,2026-03-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4587.96,EUR
-F018,OF-2026-0018,2026-02-15,2026-03-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,214.11,EUR
-F018,OF-2026-0018,2026-03-15,2026-04-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4893.83,EUR
-F018,OF-2026-0018,2026-03-15,2026-04-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,228.39,EUR
-F018,OF-2026-0018,2026-04-15,2026-05-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4748.67,EUR
-F018,OF-2026-0018,2026-04-15,2026-05-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,221.61,EUR
-F018,OF-2026-0018,2026-05-15,2026-06-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4893.83,EUR
-F018,OF-2026-0018,2026-05-15,2026-06-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,228.39,EUR
-F018,OF-2026-0018,2026-06-15,2026-07-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4748.67,EUR
-F018,OF-2026-0018,2026-06-15,2026-07-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,221.61,EUR
+F018,OF-2026-0018,2026-01-15,2026-02-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4821.25,EUR
+F018,OF-2026-0018,2026-01-15,2026-02-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,225.00,EUR
+F018,OF-2026-0018,2026-02-15,2026-03-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4821.25,EUR
+F018,OF-2026-0018,2026-02-15,2026-03-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,225.00,EUR
+F018,OF-2026-0018,2026-03-15,2026-04-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4821.25,EUR
+F018,OF-2026-0018,2026-03-15,2026-04-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,225.00,EUR
+F018,OF-2026-0018,2026-04-15,2026-05-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4821.25,EUR
+F018,OF-2026-0018,2026-04-15,2026-05-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,225.00,EUR
+F018,OF-2026-0018,2026-05-15,2026-06-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4821.25,EUR
+F018,OF-2026-0018,2026-05-15,2026-06-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,225.00,EUR
+F018,OF-2026-0018,2026-06-15,2026-07-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4821.25,EUR
+F018,OF-2026-0018,2026-06-15,2026-07-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,225.00,EUR
 F018,OF-2026-0018,2026-07-15,2026-08-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4821.25,EUR
 F018,OF-2026-0018,2026-07-15,2026-08-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,225.00,EUR
-F018,OF-2026-0018,2026-08-15,2026-09-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4893.83,EUR
-F018,OF-2026-0018,2026-08-15,2026-09-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,228.39,EUR
-F018,OF-2026-0018,2026-09-15,2026-10-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4748.67,EUR
-F018,OF-2026-0018,2026-09-15,2026-10-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,221.61,EUR
-F018,OF-2026-0018,2026-10-15,2026-11-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4893.83,EUR
-F018,OF-2026-0018,2026-10-15,2026-11-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,228.39,EUR
-F018,OF-2026-0018,2026-11-15,2026-12-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4748.67,EUR
-F018,OF-2026-0018,2026-11-15,2026-12-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,221.61,EUR
+F018,OF-2026-0018,2026-08-15,2026-09-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4821.25,EUR
+F018,OF-2026-0018,2026-08-15,2026-09-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,225.00,EUR
+F018,OF-2026-0018,2026-09-15,2026-10-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4821.25,EUR
+F018,OF-2026-0018,2026-09-15,2026-10-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,225.00,EUR
+F018,OF-2026-0018,2026-10-15,2026-11-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4821.25,EUR
+F018,OF-2026-0018,2026-10-15,2026-11-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,225.00,EUR
+F018,OF-2026-0018,2026-11-15,2026-12-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4821.25,EUR
+F018,OF-2026-0018,2026-11-15,2026-12-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,225.00,EUR
 F018,OF-2026-0018,2026-12-15,2027-01-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4821.25,EUR
 F018,OF-2026-0018,2026-12-15,2027-01-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,225.00,EUR
-F018,OF-2026-0018,2027-01-15,2027-02-14,recurring,SEAT-STD,Licencia de Usuario Estándar,5054.54,EUR
-F018,OF-2026-0018,2027-01-15,2027-02-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,235.89,EUR
-F018,OF-2026-0018,2027-02-15,2027-03-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4587.96,EUR
-F018,OF-2026-0018,2027-02-15,2027-03-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,214.11,EUR
-F018,OF-2026-0018,2027-03-15,2027-04-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4893.83,EUR
-F018,OF-2026-0018,2027-03-15,2027-04-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,228.39,EUR
-F018,OF-2026-0018,2027-04-15,2027-05-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4748.67,EUR
-F018,OF-2026-0018,2027-04-15,2027-05-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,221.61,EUR
-F018,OF-2026-0018,2027-05-15,2027-06-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4893.83,EUR
-F018,OF-2026-0018,2027-05-15,2027-06-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,228.39,EUR
-F018,OF-2026-0018,2027-06-15,2027-07-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4748.67,EUR
-F018,OF-2026-0018,2027-06-15,2027-07-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,221.61,EUR
+F018,OF-2026-0018,2027-01-15,2027-02-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4821.25,EUR
+F018,OF-2026-0018,2027-01-15,2027-02-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,225.00,EUR
+F018,OF-2026-0018,2027-02-15,2027-03-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4821.25,EUR
+F018,OF-2026-0018,2027-02-15,2027-03-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,225.00,EUR
+F018,OF-2026-0018,2027-03-15,2027-04-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4821.25,EUR
+F018,OF-2026-0018,2027-03-15,2027-04-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,225.00,EUR
+F018,OF-2026-0018,2027-04-15,2027-05-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4821.25,EUR
+F018,OF-2026-0018,2027-04-15,2027-05-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,225.00,EUR
+F018,OF-2026-0018,2027-05-15,2027-06-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4821.25,EUR
+F018,OF-2026-0018,2027-05-15,2027-06-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,225.00,EUR
+F018,OF-2026-0018,2027-06-15,2027-07-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4821.25,EUR
+F018,OF-2026-0018,2027-06-15,2027-07-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,225.00,EUR
 F018,OF-2026-0018,2027-07-15,2027-08-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4821.25,EUR
 F018,OF-2026-0018,2027-07-15,2027-08-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,225.00,EUR
-F018,OF-2026-0018,2027-08-15,2027-09-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4893.83,EUR
-F018,OF-2026-0018,2027-08-15,2027-09-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,228.39,EUR
-F018,OF-2026-0018,2027-09-15,2027-10-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4748.67,EUR
-F018,OF-2026-0018,2027-09-15,2027-10-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,221.61,EUR
-F018,OF-2026-0018,2027-10-15,2027-11-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4893.83,EUR
-F018,OF-2026-0018,2027-10-15,2027-11-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,228.39,EUR
-F018,OF-2026-0018,2027-11-15,2027-12-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4748.67,EUR
-F018,OF-2026-0018,2027-11-15,2027-12-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,221.61,EUR
+F018,OF-2026-0018,2027-08-15,2027-09-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4821.25,EUR
+F018,OF-2026-0018,2027-08-15,2027-09-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,225.00,EUR
+F018,OF-2026-0018,2027-09-15,2027-10-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4821.25,EUR
+F018,OF-2026-0018,2027-09-15,2027-10-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,225.00,EUR
+F018,OF-2026-0018,2027-10-15,2027-11-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4821.25,EUR
+F018,OF-2026-0018,2027-10-15,2027-11-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,225.00,EUR
+F018,OF-2026-0018,2027-11-15,2027-12-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4821.25,EUR
+F018,OF-2026-0018,2027-11-15,2027-12-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,225.00,EUR
 F018,OF-2026-0018,2027-12-15,2028-01-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4821.25,EUR
 F018,OF-2026-0018,2027-12-15,2028-01-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,225.00,EUR
-F018,RNW-0018-01,2028-01-15,2028-02-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4971.41,EUR
-F018,RNW-0018-01,2028-01-15,2028-02-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,232.01,EUR
-F018,RNW-0018-01,2028-02-15,2028-03-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4671.09,EUR
-F018,RNW-0018-01,2028-02-15,2028-03-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,217.99,EUR
-F018,RNW-0018-01,2028-03-15,2028-04-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4893.83,EUR
-F018,RNW-0018-01,2028-03-15,2028-04-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,228.39,EUR
-F018,RNW-0018-01,2028-04-15,2028-05-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4748.67,EUR
-F018,RNW-0018-01,2028-04-15,2028-05-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,221.61,EUR
-F018,RNW-0018-01,2028-05-15,2028-06-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4893.83,EUR
-F018,RNW-0018-01,2028-05-15,2028-06-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,228.39,EUR
-F018,RNW-0018-01,2028-06-15,2028-07-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4748.67,EUR
-F018,RNW-0018-01,2028-06-15,2028-07-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,221.61,EUR
+F018,RNW-0018-01,2028-01-15,2028-02-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4821.25,EUR
+F018,RNW-0018-01,2028-01-15,2028-02-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,225.00,EUR
+F018,RNW-0018-01,2028-02-15,2028-03-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4821.25,EUR
+F018,RNW-0018-01,2028-02-15,2028-03-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,225.00,EUR
+F018,RNW-0018-01,2028-03-15,2028-04-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4821.25,EUR
+F018,RNW-0018-01,2028-03-15,2028-04-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,225.00,EUR
+F018,RNW-0018-01,2028-04-15,2028-05-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4821.25,EUR
+F018,RNW-0018-01,2028-04-15,2028-05-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,225.00,EUR
+F018,RNW-0018-01,2028-05-15,2028-06-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4821.25,EUR
+F018,RNW-0018-01,2028-05-15,2028-06-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,225.00,EUR
+F018,RNW-0018-01,2028-06-15,2028-07-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4821.25,EUR
+F018,RNW-0018-01,2028-06-15,2028-07-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,225.00,EUR
 F018,RNW-0018-01,2028-07-15,2028-08-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4821.25,EUR
 F018,RNW-0018-01,2028-07-15,2028-08-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,225.00,EUR
-F018,RNW-0018-01,2028-08-15,2028-09-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4893.83,EUR
-F018,RNW-0018-01,2028-08-15,2028-09-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,228.39,EUR
-F018,RNW-0018-01,2028-09-15,2028-10-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4748.67,EUR
-F018,RNW-0018-01,2028-09-15,2028-10-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,221.61,EUR
-F018,RNW-0018-01,2028-10-15,2028-11-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4893.83,EUR
-F018,RNW-0018-01,2028-10-15,2028-11-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,228.39,EUR
-F018,RNW-0018-01,2028-11-15,2028-12-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4748.67,EUR
-F018,RNW-0018-01,2028-11-15,2028-12-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,221.61,EUR
+F018,RNW-0018-01,2028-08-15,2028-09-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4821.25,EUR
+F018,RNW-0018-01,2028-08-15,2028-09-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,225.00,EUR
+F018,RNW-0018-01,2028-09-15,2028-10-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4821.25,EUR
+F018,RNW-0018-01,2028-09-15,2028-10-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,225.00,EUR
+F018,RNW-0018-01,2028-10-15,2028-11-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4821.25,EUR
+F018,RNW-0018-01,2028-10-15,2028-11-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,225.00,EUR
+F018,RNW-0018-01,2028-11-15,2028-12-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4821.25,EUR
+F018,RNW-0018-01,2028-11-15,2028-12-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,225.00,EUR
 F018,RNW-0018-01,2028-12-15,2029-01-14,recurring,SEAT-STD,Licencia de Usuario Estándar,4821.25,EUR
 F018,RNW-0018-01,2028-12-15,2029-01-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,225.00,EUR
-F019,OF-2025-0019,2025-05-04,2026-02-15,recurring,API-10K,"API Access - 10,000 calls per month",17686.45,USD
-F019,OF-2025-0019,2025-05-04,2026-02-15,recurring,PLT-CORE,Platform Subscription - Core,12195.57,USD
-F019,OF-2025-0019,2025-05-04,2026-02-15,recurring,SEAT-PRO,Professional User Seat,58403.44,USD
+F019,OF-2025-0019,2025-05-04,2026-02-15,recurring,API-10K,"API Access - 10,000 calls per month",17690.30,USD
+F019,OF-2025-0019,2025-05-04,2026-02-15,recurring,PLT-CORE,Platform Subscription - Core,12236.55,USD
+F019,OF-2025-0019,2025-05-04,2026-02-15,recurring,SEAT-PRO,Professional User Seat,58586.30,USD
 F019,OF-2025-0019,2025-05-04,2026-02-15,credit,,Migration credit,-500.00,USD
-F020,OF-2025-0020,2025-03-29,2025-04-28,recurring,SUP-PREM,Premium Support,772.58,USD
+F020,OF-2025-0020,2025-03-29,2025-04-28,recurring,SUP-PREM,Premium Support,750.00,USD
 F020,OF-2025-0020,2025-03-29,2025-04-28,fee,,Onboarding fee,5000.00,USD
-F020,OF-2025-0020,2025-04-29,2025-05-28,recurring,SUP-PREM,Premium Support,727.42,USD
-F020,OF-2025-0020,2025-05-29,2025-06-28,recurring,SUP-PREM,Premium Support,772.58,USD
-F020,OF-2025-0020,2025-06-29,2025-07-28,recurring,SUP-PREM,Premium Support,727.42,USD
+F020,OF-2025-0020,2025-04-29,2025-05-28,recurring,SUP-PREM,Premium Support,750.00,USD
+F020,OF-2025-0020,2025-05-29,2025-06-28,recurring,SUP-PREM,Premium Support,750.00,USD
+F020,OF-2025-0020,2025-06-29,2025-07-28,recurring,SUP-PREM,Premium Support,750.00,USD
 F020,OF-2025-0020,2025-07-29,2025-08-28,recurring,SUP-PREM,Premium Support,750.00,USD
-F020,OF-2025-0020,2025-08-29,2025-09-28,recurring,SUP-PREM,Premium Support,772.58,USD
-F020,OF-2025-0020,2025-09-29,2025-10-28,recurring,SUP-PREM,Premium Support,727.42,USD
-F020,OF-2025-0020,2025-10-29,2025-11-28,recurring,SUP-PREM,Premium Support,772.58,USD
-F020,OF-2025-0020,2025-11-29,2025-12-28,recurring,SUP-PREM,Premium Support,727.42,USD
+F020,OF-2025-0020,2025-08-29,2025-09-28,recurring,SUP-PREM,Premium Support,750.00,USD
+F020,OF-2025-0020,2025-09-29,2025-10-28,recurring,SUP-PREM,Premium Support,750.00,USD
+F020,OF-2025-0020,2025-10-29,2025-11-28,recurring,SUP-PREM,Premium Support,750.00,USD
+F020,OF-2025-0020,2025-11-29,2025-12-28,recurring,SUP-PREM,Premium Support,750.00,USD
 F020,OF-2025-0020,2025-12-29,2026-01-28,recurring,SUP-PREM,Premium Support,750.00,USD
-F020,OF-2025-0020,2026-01-29,2026-02-27,recurring,SUP-PREM,Premium Support,795.79,USD
-F020,OF-2025-0020,2026-02-28,2026-03-28,recurring,SUP-PREM,Premium Support,704.21,USD
-F020,OF-2025-0020,2026-03-29,2026-04-28,recurring,SUP-PREM,Premium Support,772.58,USD
-F020,OF-2025-0020,2026-04-29,2026-05-28,recurring,SUP-PREM,Premium Support,727.42,USD
-F020,OF-2025-0020,2026-05-29,2026-06-28,recurring,SUP-PREM,Premium Support,772.58,USD
-F020,OF-2025-0020,2026-06-29,2026-07-28,recurring,SUP-PREM,Premium Support,727.42,USD
+F020,OF-2025-0020,2026-01-29,2026-02-27,recurring,SUP-PREM,Premium Support,750.00,USD
+F020,OF-2025-0020,2026-02-28,2026-03-28,recurring,SUP-PREM,Premium Support,750.00,USD
+F020,OF-2025-0020,2026-03-29,2026-04-28,recurring,SUP-PREM,Premium Support,750.00,USD
+F020,OF-2025-0020,2026-04-29,2026-05-28,recurring,SUP-PREM,Premium Support,750.00,USD
+F020,OF-2025-0020,2026-05-29,2026-06-28,recurring,SUP-PREM,Premium Support,750.00,USD
+F020,OF-2025-0020,2026-06-29,2026-07-28,recurring,SUP-PREM,Premium Support,750.00,USD
 F020,OF-2025-0020,2026-07-29,2026-08-28,recurring,SUP-PREM,Premium Support,750.00,USD
-F020,OF-2025-0020,2026-08-29,2026-09-28,recurring,SUP-PREM,Premium Support,772.58,USD
-F020,OF-2025-0020,2026-09-29,2026-10-28,recurring,SUP-PREM,Premium Support,727.42,USD
-F020,OF-2025-0020,2026-10-29,2026-11-28,recurring,SUP-PREM,Premium Support,772.58,USD
-F020,OF-2025-0020,2026-11-29,2026-12-28,recurring,SUP-PREM,Premium Support,727.42,USD
+F020,OF-2025-0020,2026-08-29,2026-09-28,recurring,SUP-PREM,Premium Support,750.00,USD
+F020,OF-2025-0020,2026-09-29,2026-10-28,recurring,SUP-PREM,Premium Support,750.00,USD
+F020,OF-2025-0020,2026-10-29,2026-11-28,recurring,SUP-PREM,Premium Support,750.00,USD
+F020,OF-2025-0020,2026-11-29,2026-12-28,recurring,SUP-PREM,Premium Support,750.00,USD
 F020,OF-2025-0020,2026-12-29,2027-01-28,recurring,SUP-PREM,Premium Support,750.00,USD
-F020,OF-2025-0020,2027-01-29,2027-02-27,recurring,SUP-PREM,Premium Support,795.79,USD
-F020,OF-2025-0020,2027-02-28,2027-03-28,recurring,SUP-PREM,Premium Support,704.21,USD
-F020,RNW-0020-01,2027-03-29,2027-04-28,recurring,SUP-PREM,Premium Support,772.58,USD
-F020,RNW-0020-01,2027-04-29,2027-05-28,recurring,SUP-PREM,Premium Support,727.42,USD
-F020,RNW-0020-01,2027-05-29,2027-06-28,recurring,SUP-PREM,Premium Support,772.58,USD
-F020,RNW-0020-01,2027-06-29,2027-07-28,recurring,SUP-PREM,Premium Support,727.42,USD
+F020,OF-2025-0020,2027-01-29,2027-02-27,recurring,SUP-PREM,Premium Support,750.00,USD
+F020,OF-2025-0020,2027-02-28,2027-03-28,recurring,SUP-PREM,Premium Support,750.00,USD
+F020,RNW-0020-01,2027-03-29,2027-04-28,recurring,SUP-PREM,Premium Support,750.00,USD
+F020,RNW-0020-01,2027-04-29,2027-05-28,recurring,SUP-PREM,Premium Support,750.00,USD
+F020,RNW-0020-01,2027-05-29,2027-06-28,recurring,SUP-PREM,Premium Support,750.00,USD
+F020,RNW-0020-01,2027-06-29,2027-07-28,recurring,SUP-PREM,Premium Support,750.00,USD
 F020,RNW-0020-01,2027-07-29,2027-08-28,recurring,SUP-PREM,Premium Support,750.00,USD
-F020,RNW-0020-01,2027-08-29,2027-09-28,recurring,SUP-PREM,Premium Support,772.58,USD
-F020,RNW-0020-01,2027-09-29,2027-10-28,recurring,SUP-PREM,Premium Support,727.42,USD
-F020,RNW-0020-01,2027-10-29,2027-11-28,recurring,SUP-PREM,Premium Support,772.58,USD
-F020,RNW-0020-01,2027-11-29,2027-12-28,recurring,SUP-PREM,Premium Support,727.42,USD
+F020,RNW-0020-01,2027-08-29,2027-09-28,recurring,SUP-PREM,Premium Support,750.00,USD
+F020,RNW-0020-01,2027-09-29,2027-10-28,recurring,SUP-PREM,Premium Support,750.00,USD
+F020,RNW-0020-01,2027-10-29,2027-11-28,recurring,SUP-PREM,Premium Support,750.00,USD
+F020,RNW-0020-01,2027-11-29,2027-12-28,recurring,SUP-PREM,Premium Support,750.00,USD
 F020,RNW-0020-01,2027-12-29,2028-01-28,recurring,SUP-PREM,Premium Support,750.00,USD
-F020,RNW-0020-01,2028-01-29,2028-02-28,recurring,SUP-PREM,Premium Support,796.72,USD
-F020,RNW-0020-01,2028-02-29,2028-03-28,recurring,SUP-PREM,Premium Support,703.28,USD
-F021,OF-2025-0021,2025-04-09,2025-07-08,recurring,PLT-CORE,Platform Subscription - Core,4262.74,USD
-F021,OF-2025-0021,2025-04-09,2025-07-08,recurring,SEAT-PRO,Professional User Seat,17667.94,USD
-F021,OF-2025-0021,2025-04-09,2025-07-08,recurring,SUP-PREM,Premium Support,2344.51,USD
+F020,RNW-0020-01,2028-01-29,2028-02-28,recurring,SUP-PREM,Premium Support,750.00,USD
+F020,RNW-0020-01,2028-02-29,2028-03-28,recurring,SUP-PREM,Premium Support,750.00,USD
+F021,OF-2025-0021,2025-04-09,2025-07-08,recurring,PLT-CORE,Platform Subscription - Core,4275.00,USD
+F021,OF-2025-0021,2025-04-09,2025-07-08,recurring,SEAT-PRO,Professional User Seat,17718.75,USD
+F021,OF-2025-0021,2025-04-09,2025-07-08,recurring,SUP-PREM,Premium Support,2351.25,USD
 F021,OF-2025-0021,2025-07-09,2025-10-08,recurring,PLT-CORE,Platform Subscription - Core,4275.00,USD
 F021,OF-2025-0021,2025-07-09,2025-10-08,recurring,SEAT-PRO,Professional User Seat,19687.50,USD
 F021,OF-2025-0021,2025-07-09,2025-10-08,recurring,SUP-PREM,Premium Support,2351.25,USD
 F021,OF-2025-0021,2025-10-09,2026-01-08,recurring,PLT-CORE,Platform Subscription - Core,4500.00,USD
 F021,OF-2025-0021,2025-10-09,2026-01-08,recurring,SEAT-PRO,Professional User Seat,19687.50,USD
 F021,OF-2025-0021,2025-10-09,2026-01-08,recurring,SUP-PREM,Premium Support,2351.25,USD
-F021,OF-2025-0021,2026-01-09,2026-04-08,recurring,PLT-CORE,Platform Subscription - Core,4512.90,USD
-F021,OF-2025-0021,2026-01-09,2026-04-08,recurring,SEAT-PRO,Professional User Seat,19743.95,USD
-F021,OF-2025-0021,2026-01-09,2026-04-08,recurring,SUP-PREM,Premium Support,2357.99,USD
-F021,OF-2025-0021,2026-04-09,2026-07-08,recurring,PLT-CORE,Platform Subscription - Core,4487.10,USD
-F021,OF-2025-0021,2026-04-09,2026-07-08,recurring,SEAT-PRO,Professional User Seat,19631.05,USD
-F021,OF-2025-0021,2026-04-09,2026-07-08,recurring,SUP-PREM,Premium Support,2344.51,USD
+F021,OF-2025-0021,2026-01-09,2026-04-08,recurring,PLT-CORE,Platform Subscription - Core,4500.00,USD
+F021,OF-2025-0021,2026-01-09,2026-04-08,recurring,SEAT-PRO,Professional User Seat,19687.50,USD
+F021,OF-2025-0021,2026-01-09,2026-04-08,recurring,SUP-PREM,Premium Support,2351.25,USD
+F021,OF-2025-0021,2026-04-09,2026-07-08,recurring,PLT-CORE,Platform Subscription - Core,4500.00,USD
+F021,OF-2025-0021,2026-04-09,2026-07-08,recurring,SEAT-PRO,Professional User Seat,19687.50,USD
+F021,OF-2025-0021,2026-04-09,2026-07-08,recurring,SUP-PREM,Premium Support,2351.25,USD
 F021,OF-2025-0021,2026-07-09,2026-10-08,recurring,PLT-CORE,Platform Subscription - Core,4500.00,USD
 F021,OF-2025-0021,2026-07-09,2026-10-08,recurring,SEAT-PRO,Professional User Seat,19687.50,USD
 F021,OF-2025-0021,2026-07-09,2026-10-08,recurring,SUP-PREM,Premium Support,2351.25,USD
-F021,OF-2025-0021,2026-10-09,2026-12-30,recurring,PLT-CORE,Platform Subscription - Core,4064.52,USD
-F021,OF-2025-0021,2026-10-09,2026-12-30,recurring,SEAT-PRO,Professional User Seat,17782.26,USD
-F021,OF-2025-0021,2026-10-09,2026-12-30,recurring,SUP-PREM,Premium Support,2123.71,USD
-F022,OF-2025-0022,2025-04-15,2025-07-14,recurring,ANL-ADD,Complemento de Analítica,10776.40,EUR
-F022,OF-2025-0022,2025-04-15,2025-07-14,recurring,SUP-PREM,Soporte Premium,1790.97,EUR
+F021,OF-2025-0021,2026-10-09,2026-12-30,recurring,PLT-CORE,Platform Subscription - Core,4059.78,USD
+F021,OF-2025-0021,2026-10-09,2026-12-30,recurring,SEAT-PRO,Professional User Seat,17761.55,USD
+F021,OF-2025-0021,2026-10-09,2026-12-30,recurring,SUP-PREM,Premium Support,2121.24,USD
+F022,OF-2025-0022,2025-04-15,2025-07-14,recurring,ANL-ADD,Complemento de Analítica,10830.75,EUR
+F022,OF-2025-0022,2025-04-15,2025-07-14,recurring,SUP-PREM,Soporte Premium,1800.00,EUR
 F022,OF-2025-0022,2025-04-15,2025-07-14,credit,,Crédito de migración,-1000.00,EUR
-F022,OF-2025-0022,2025-07-15,2025-10-14,recurring,ANL-ADD,Complemento de Analítica,10749.35,EUR
-F022,OF-2025-0022,2025-07-15,2025-10-14,recurring,SUP-PREM,Soporte Premium,2070.97,EUR
+F022,OF-2025-0022,2025-07-15,2025-10-14,recurring,ANL-ADD,Complemento de Analítica,10748.46,EUR
+F022,OF-2025-0022,2025-07-15,2025-10-14,recurring,SUP-PREM,Soporte Premium,2073.91,EUR
 F022,OF-2025-0022,2025-10-15,2026-01-14,recurring,ANL-ADD,Complemento de Analítica,10290.00,EUR
-F022,OF-2025-0022,2025-10-15,2026-01-14,recurring,SUP-PREM,Soporte Premium,7954.84,EUR
-F022,OF-2025-0022,2026-01-15,2026-01-29,recurring,ANL-ADD,Complemento de Analítica,1659.68,EUR
-F022,OF-2025-0022,2026-01-15,2026-01-29,recurring,SUP-PREM,Soporte Premium,2032.26,EUR
-F023,OF-2025-0023,2025-08-15,2025-09-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,205.55,EUR
+F022,OF-2025-0022,2025-10-15,2026-01-14,recurring,SUP-PREM,Soporte Premium,8002.17,EUR
+F022,OF-2025-0022,2026-01-15,2026-01-29,recurring,ANL-ADD,Complemento de Analítica,1715.00,EUR
+F022,OF-2025-0022,2026-01-15,2026-01-29,recurring,SUP-PREM,Soporte Premium,2100.00,EUR
+F023,OF-2025-0023,2025-08-15,2025-09-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,202.50,EUR
 F023,OF-2025-0023,2025-08-15,2025-09-14,fee,,Tarifa de implementación,5000.00,EUR
-F023,OF-2025-0023,2025-09-15,2025-10-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,199.45,EUR
-F023,OF-2025-0023,2025-10-15,2025-11-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,205.55,EUR
-F023,OF-2025-0023,2025-11-15,2025-12-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,199.45,EUR
+F023,OF-2025-0023,2025-09-15,2025-10-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,202.50,EUR
+F023,OF-2025-0023,2025-10-15,2025-11-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,202.50,EUR
+F023,OF-2025-0023,2025-11-15,2025-12-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,202.50,EUR
 F023,OF-2025-0023,2025-12-15,2026-01-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,385.40,EUR
-F023,OF-2025-0023,2026-01-15,2026-02-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,636.90,EUR
-F023,OF-2025-0023,2026-02-15,2026-03-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,578.10,EUR
-F023,OF-2025-0023,2026-03-15,2026-04-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,616.65,EUR
-F023,OF-2025-0023,2026-04-15,2026-05-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,598.35,EUR
-F023,OF-2025-0023,2026-05-15,2026-06-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,616.65,EUR
-F023,OF-2025-0023,2026-06-15,2026-07-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,598.35,EUR
+F023,OF-2025-0023,2026-01-15,2026-02-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,607.50,EUR
+F023,OF-2025-0023,2026-02-15,2026-03-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,607.50,EUR
+F023,OF-2025-0023,2026-03-15,2026-04-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,607.50,EUR
+F023,OF-2025-0023,2026-04-15,2026-05-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,607.50,EUR
+F023,OF-2025-0023,2026-05-15,2026-06-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,607.50,EUR
+F023,OF-2025-0023,2026-06-15,2026-07-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,607.50,EUR
 F023,OF-2025-0023,2026-07-15,2026-08-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,607.50,EUR
-F023,RNW-0023-01,2026-08-15,2026-11-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,1509.31,EUR
-F023,RNW-0023-01,2026-11-15,2027-02-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,1898.08,EUR
-F023,RNW-0023-01,2027-02-15,2027-05-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,1846.94,EUR
+F023,RNW-0023-01,2026-08-15,2026-11-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,1501.78,EUR
+F023,RNW-0023-01,2026-11-15,2027-02-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,1877.22,EUR
+F023,RNW-0023-01,2027-02-15,2027-05-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,1877.22,EUR
 F023,RNW-0023-01,2027-05-15,2027-08-14,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,1877.22,EUR
-F024,OF-2025-0024,2025-11-15,2025-12-14,recurring,PLT-ENT,Platform Subscription - Enterprise,2978.48,USD
+F024,OF-2025-0024,2025-11-15,2025-12-14,recurring,PLT-ENT,Platform Subscription - Enterprise,3024.00,USD
 F024,OF-2025-0024,2025-11-15,2025-12-14,fee,,Onboarding fee,750.00,USD
 F024,OF-2025-0024,2025-12-15,2026-01-14,recurring,PLT-ENT,Platform Subscription - Enterprise,3024.00,USD
-F024,OF-2025-0024,2026-01-15,2026-02-14,recurring,PLT-ENT,Platform Subscription - Enterprise,3170.32,USD
-F024,OF-2025-0024,2026-02-15,2026-03-14,recurring,PLT-ENT,Platform Subscription - Enterprise,3597.10,USD
-F024,OF-2025-0024,2026-03-15,2026-04-14,recurring,PLT-ENT,Platform Subscription - Enterprise,3836.90,USD
-F024,OF-2025-0024,2026-04-15,2026-05-14,recurring,PLT-ENT,Platform Subscription - Enterprise,3723.10,USD
-F024,OF-2025-0024,2026-05-15,2026-06-14,recurring,PLT-ENT,Platform Subscription - Enterprise,3836.90,USD
-F024,OF-2025-0024,2026-06-15,2026-07-14,recurring,PLT-ENT,Platform Subscription - Enterprise,3723.10,USD
+F024,OF-2025-0024,2026-01-15,2026-02-14,recurring,PLT-ENT,Platform Subscription - Enterprise,3024.00,USD
+F024,OF-2025-0024,2026-02-15,2026-03-14,recurring,PLT-ENT,Platform Subscription - Enterprise,3780.00,USD
+F024,OF-2025-0024,2026-03-15,2026-04-14,recurring,PLT-ENT,Platform Subscription - Enterprise,3780.00,USD
+F024,OF-2025-0024,2026-04-15,2026-05-14,recurring,PLT-ENT,Platform Subscription - Enterprise,3780.00,USD
+F024,OF-2025-0024,2026-05-15,2026-06-14,recurring,PLT-ENT,Platform Subscription - Enterprise,3780.00,USD
+F024,OF-2025-0024,2026-06-15,2026-07-14,recurring,PLT-ENT,Platform Subscription - Enterprise,3780.00,USD
 F024,OF-2025-0024,2026-07-15,2026-08-14,recurring,PLT-ENT,Platform Subscription - Enterprise,3780.00,USD
-F024,OF-2025-0024,2026-08-15,2026-09-14,recurring,PLT-ENT,Platform Subscription - Enterprise,3836.90,USD
-F024,OF-2025-0024,2026-09-15,2026-10-14,recurring,PLT-ENT,Platform Subscription - Enterprise,3723.10,USD
-F024,OF-2025-0024,2026-10-15,2026-11-14,recurring,PLT-ENT,Platform Subscription - Enterprise,3836.90,USD
-F024,RNW-0024-01,2026-11-15,2026-12-14,recurring,PLT-ENT,Platform Subscription - Enterprise,3983.71,USD
+F024,OF-2025-0024,2026-08-15,2026-09-14,recurring,PLT-ENT,Platform Subscription - Enterprise,3780.00,USD
+F024,OF-2025-0024,2026-09-15,2026-10-14,recurring,PLT-ENT,Platform Subscription - Enterprise,3780.00,USD
+F024,OF-2025-0024,2026-10-15,2026-11-14,recurring,PLT-ENT,Platform Subscription - Enterprise,3780.00,USD
+F024,RNW-0024-01,2026-11-15,2026-12-14,recurring,PLT-ENT,Platform Subscription - Enterprise,4044.60,USD
 F024,RNW-0024-01,2026-12-15,2027-01-14,recurring,PLT-ENT,Platform Subscription - Enterprise,4044.60,USD
-F024,RNW-0024-01,2027-01-15,2027-02-14,recurring,PLT-ENT,Platform Subscription - Enterprise,4240.31,USD
-F024,RNW-0024-01,2027-02-15,2027-03-14,recurring,PLT-ENT,Platform Subscription - Enterprise,3848.89,USD
-F024,RNW-0024-01,2027-03-15,2027-04-14,recurring,PLT-ENT,Platform Subscription - Enterprise,4105.49,USD
-F024,RNW-0024-01,2027-04-15,2027-05-14,recurring,PLT-ENT,Platform Subscription - Enterprise,3983.71,USD
-F024,RNW-0024-01,2027-05-15,2027-06-14,recurring,PLT-ENT,Platform Subscription - Enterprise,4105.49,USD
-F024,RNW-0024-01,2027-06-15,2027-07-14,recurring,PLT-ENT,Platform Subscription - Enterprise,3983.71,USD
+F024,RNW-0024-01,2027-01-15,2027-02-14,recurring,PLT-ENT,Platform Subscription - Enterprise,4044.60,USD
+F024,RNW-0024-01,2027-02-15,2027-03-14,recurring,PLT-ENT,Platform Subscription - Enterprise,4044.60,USD
+F024,RNW-0024-01,2027-03-15,2027-04-14,recurring,PLT-ENT,Platform Subscription - Enterprise,4044.60,USD
+F024,RNW-0024-01,2027-04-15,2027-05-14,recurring,PLT-ENT,Platform Subscription - Enterprise,4044.60,USD
+F024,RNW-0024-01,2027-05-15,2027-06-14,recurring,PLT-ENT,Platform Subscription - Enterprise,4044.60,USD
+F024,RNW-0024-01,2027-06-15,2027-07-14,recurring,PLT-ENT,Platform Subscription - Enterprise,4044.60,USD
 F024,RNW-0024-01,2027-07-15,2027-08-14,recurring,PLT-ENT,Platform Subscription - Enterprise,4044.60,USD
-F024,RNW-0024-01,2027-08-15,2027-09-14,recurring,PLT-ENT,Platform Subscription - Enterprise,4105.49,USD
-F024,RNW-0024-01,2027-09-15,2027-10-14,recurring,PLT-ENT,Platform Subscription - Enterprise,3983.71,USD
-F024,RNW-0024-01,2027-10-15,2027-11-14,recurring,PLT-ENT,Platform Subscription - Enterprise,4105.49,USD
-F025,OF-2025-0025,2025-02-15,2026-02-14,recurring,ANL-ADD,Analytics Add-on,40415.63,USD
+F024,RNW-0024-01,2027-08-15,2027-09-14,recurring,PLT-ENT,Platform Subscription - Enterprise,4044.60,USD
+F024,RNW-0024-01,2027-09-15,2027-10-14,recurring,PLT-ENT,Platform Subscription - Enterprise,4044.60,USD
+F024,RNW-0024-01,2027-10-15,2027-11-14,recurring,PLT-ENT,Platform Subscription - Enterprise,4044.60,USD
+F025,OF-2025-0025,2025-02-15,2026-02-14,recurring,ANL-ADD,Analytics Add-on,40435.27,USD
 F025,OF-2025-0025,2025-02-15,2026-02-14,fee,,Onboarding fee,2500.00,USD
 F026,OF-2025-0026,2025-05-01,2025-05-31,recurring,ANL-ADD,Analytics Add-on,1513.85,USD
 F026,OF-2025-0026,2025-05-01,2025-05-31,recurring,API-10K,"API Access - 10,000 calls per month",456.00,USD
@@ -644,21 +644,21 @@ F026,OF-2025-0026,2026-10-01,2026-10-31,recurring,PLT-ENT,Platform Subscription 
 F026,OF-2025-0026,2026-11-01,2026-11-13,recurring,ANL-ADD,Analytics Add-on,656.00,USD
 F026,OF-2025-0026,2026-11-01,2026-11-13,recurring,API-10K,"API Access - 10,000 calls per month",395.20,USD
 F026,OF-2025-0026,2026-11-01,2026-11-13,recurring,PLT-ENT,Platform Subscription - Enterprise,4004.00,USD
-F027,OF-2026-0027,2026-03-31,2026-06-29,recurring,SSO-ADD,Single Sign-On Add-on,607.28,USD
+F027,OF-2026-0027,2026-03-31,2026-06-29,recurring,SSO-ADD,Single Sign-On Add-on,607.50,USD
 F027,OF-2026-0027,2026-03-31,2026-06-29,fee,,Onboarding fee,1500.00,USD
 F027,OF-2026-0027,2026-03-31,2026-06-29,credit,,Migration credit,-1000.00,USD
-F027,OF-2026-0027,2026-06-30,2026-09-29,recurring,PLT-ENT,Platform Subscription - Enterprise,12460.00,USD
-F027,OF-2026-0027,2026-06-30,2026-09-29,recurring,SSO-ADD,Single Sign-On Add-on,1809.00,USD
-F027,OF-2026-0027,2026-09-30,2026-12-30,recurring,PLT-ENT,Platform Subscription - Enterprise,12604.52,USD
-F027,OF-2026-0027,2026-09-30,2026-12-30,recurring,SSO-ADD,Single Sign-On Add-on,1823.15,USD
+F027,OF-2026-0027,2026-06-30,2026-09-29,recurring,PLT-ENT,Platform Subscription - Enterprise,12463.04,USD
+F027,OF-2026-0027,2026-06-30,2026-09-29,recurring,SSO-ADD,Single Sign-On Add-on,1809.29,USD
+F027,OF-2026-0027,2026-09-30,2026-12-30,recurring,PLT-ENT,Platform Subscription - Enterprise,12600.00,USD
+F027,OF-2026-0027,2026-09-30,2026-12-30,recurring,SSO-ADD,Single Sign-On Add-on,1822.50,USD
 F027,OF-2026-0027,2026-12-31,2027-03-30,recurring,PLT-ENT,Platform Subscription - Enterprise,12600.00,USD
 F027,OF-2026-0027,2026-12-31,2027-03-30,recurring,SSO-ADD,Single Sign-On Add-on,1822.50,USD
-F027,RNW-0027-01,2027-03-31,2027-06-29,recurring,PLT-ENT,Platform Subscription - Enterprise,12973.35,USD
-F027,RNW-0027-01,2027-03-31,2027-06-29,recurring,SSO-ADD,Single Sign-On Add-on,1876.55,USD
+F027,RNW-0027-01,2027-03-31,2027-06-29,recurring,PLT-ENT,Platform Subscription - Enterprise,12978.00,USD
+F027,RNW-0027-01,2027-03-31,2027-06-29,recurring,SSO-ADD,Single Sign-On Add-on,1877.22,USD
 F027,RNW-0027-01,2027-06-30,2027-09-29,recurring,PLT-ENT,Platform Subscription - Enterprise,12978.00,USD
 F027,RNW-0027-01,2027-06-30,2027-09-29,recurring,SSO-ADD,Single Sign-On Add-on,1877.22,USD
-F027,RNW-0027-01,2027-09-30,2027-12-30,recurring,PLT-ENT,Platform Subscription - Enterprise,12982.65,USD
-F027,RNW-0027-01,2027-09-30,2027-12-30,recurring,SSO-ADD,Single Sign-On Add-on,1877.89,USD
+F027,RNW-0027-01,2027-09-30,2027-12-30,recurring,PLT-ENT,Platform Subscription - Enterprise,12978.00,USD
+F027,RNW-0027-01,2027-09-30,2027-12-30,recurring,SSO-ADD,Single Sign-On Add-on,1877.22,USD
 F027,RNW-0027-01,2027-12-31,2028-03-30,recurring,PLT-ENT,Platform Subscription - Enterprise,12978.00,USD
 F027,RNW-0027-01,2027-12-31,2028-03-30,recurring,SSO-ADD,Single Sign-On Add-on,1877.22,USD
 F028,OF-2025-0028,2025-10-01,2025-10-31,recurring,API-10K,"API Access - 10,000 calls per month",1920.00,USD
@@ -799,9 +799,9 @@ F030,OF-2025-0030,2026-08-01,2026-10-31,recurring,SSO-ADD,Single Sign-On Add-on,
 F030,OF-2025-0030,2026-11-01,2027-01-31,recurring,SEAT-PRO,Professional User Seat,14251.20,USD
 F030,OF-2025-0030,2026-11-01,2027-01-31,recurring,SSO-ADD,Single Sign-On Add-on,1620.00,USD
 F030,RNW-0030-01,2027-02-01,2027-04-30,recurring,SEAT-PRO,Professional User Seat,11437.20,USD
-F030,RNW-0030-01,2027-02-01,2027-04-30,recurring,SSO-ADD,Single Sign-On Add-on,1950.07,USD
+F030,RNW-0030-01,2027-02-01,2027-04-30,recurring,SSO-ADD,Single Sign-On Add-on,1950.08,USD
 F030,RNW-0030-01,2027-05-01,2027-07-31,recurring,SEAT-PRO,Professional User Seat,11437.20,USD
-F030,RNW-0030-01,2027-05-01,2027-07-31,recurring,SSO-ADD,Single Sign-On Add-on,1950.07,USD
+F030,RNW-0030-01,2027-05-01,2027-07-31,recurring,SSO-ADD,Single Sign-On Add-on,1950.08,USD
 F030,RNW-0030-01,2027-08-01,2027-10-31,recurring,SEAT-PRO,Professional User Seat,15249.60,USD
 F030,RNW-0030-01,2027-08-01,2027-10-31,recurring,SSO-ADD,Single Sign-On Add-on,2166.75,USD
 F030,RNW-0030-01,2027-11-01,2028-01-31,recurring,SEAT-PRO,Professional User Seat,15249.60,USD
@@ -810,9 +810,9 @@ F031,OF-2026-0031,2026-04-01,2026-06-30,recurring,PLT-ENT,Platform Subscription 
 F031,OF-2026-0031,2026-04-01,2026-06-30,recurring,SEAT-STD,Standard User Seat,13125.00,USD
 F031,OF-2026-0031,2026-07-01,2026-09-30,recurring,PLT-ENT,Platform Subscription - Enterprise,13860.00,USD
 F031,OF-2026-0031,2026-07-01,2026-09-30,recurring,SEAT-STD,Standard User Seat,13125.00,USD
-F031,OF-2026-0031,2026-10-01,2026-12-31,recurring,API-10K,"API Access - 10,000 calls per month",1602.58,USD
+F031,OF-2026-0031,2026-10-01,2026-12-31,recurring,API-10K,"API Access - 10,000 calls per month",1620.00,USD
 F031,OF-2026-0031,2026-10-01,2026-12-31,recurring,PLT-ENT,Platform Subscription - Enterprise,13860.00,USD
-F031,OF-2026-0031,2026-10-01,2026-12-31,recurring,SEAT-STD,Standard User Seat,13287.30,USD
+F031,OF-2026-0031,2026-10-01,2026-12-31,recurring,SEAT-STD,Standard User Seat,13289.06,USD
 F031,OF-2026-0031,2027-01-01,2027-03-31,recurring,API-10K,"API Access - 10,000 calls per month",6480.00,USD
 F031,OF-2026-0031,2027-01-01,2027-03-31,recurring,PLT-ENT,Platform Subscription - Enterprise,13860.00,USD
 F031,OF-2026-0031,2027-01-01,2027-03-31,recurring,SEAT-STD,Standard User Seat,13781.25,USD
@@ -833,9 +833,9 @@ F032,OF-2025-0032,2025-06-01,2026-05-31,recurring,SEAT-PRO,Professional User Sea
 F032,OF-2025-0032,2025-06-01,2026-05-31,recurring,SSO-ADD,Single Sign-On Add-on,2970.00,USD
 F032,OF-2025-0032,2025-06-01,2026-05-31,fee,,Onboarding fee,750.00,USD
 F032,OF-2025-0032,2025-06-01,2026-05-31,credit,,Migration credit,-500.00,USD
-F032,OF-2025-0032,2026-06-01,2027-03-26,recurring,API-10K,"API Access - 10,000 calls per month",20837.03,USD
-F032,OF-2025-0032,2026-06-01,2027-03-26,recurring,SEAT-PRO,Professional User Seat,60877.02,USD
-F032,OF-2025-0032,2026-06-01,2027-03-26,recurring,SSO-ADD,Single Sign-On Add-on,2435.08,USD
+F032,OF-2025-0032,2026-06-01,2027-03-26,recurring,API-10K,"API Access - 10,000 calls per month",20821.22,USD
+F032,OF-2025-0032,2026-06-01,2027-03-26,recurring,SEAT-PRO,Professional User Seat,60823.97,USD
+F032,OF-2025-0032,2026-06-01,2027-03-26,recurring,SSO-ADD,Single Sign-On Add-on,2432.96,USD
 F033,OF-2025-0033,2025-07-15,2025-10-14,recurring,PLT-ENT,Platform Subscription - Enterprise,11340.00,USD
 F033,OF-2025-0033,2025-07-15,2025-10-14,recurring,SEAT-PRO,Professional User Seat,15000.00,USD
 F033,OF-2025-0033,2025-07-15,2025-10-14,recurring,SSO-ADD,Single Sign-On Add-on,641.25,USD
@@ -844,24 +844,24 @@ F033,OF-2025-0033,2025-07-15,2025-10-14,credit,,Migration credit,-2500.00,USD
 F033,OF-2025-0033,2025-10-15,2026-01-14,recurring,PLT-ENT,Platform Subscription - Enterprise,11340.00,USD
 F033,OF-2025-0033,2025-10-15,2026-01-14,recurring,SEAT-PRO,Professional User Seat,15000.00,USD
 F033,OF-2025-0033,2025-10-15,2026-01-14,recurring,SSO-ADD,Single Sign-On Add-on,641.25,USD
-F033,OF-2025-0033,2026-01-15,2026-04-14,recurring,PLT-ENT,Platform Subscription - Enterprise,11396.90,USD
-F033,OF-2025-0033,2026-01-15,2026-04-14,recurring,SEAT-PRO,Professional User Seat,15075.27,USD
-F033,OF-2025-0033,2026-01-15,2026-04-14,recurring,SSO-ADD,Single Sign-On Add-on,644.47,USD
-F033,OF-2025-0033,2026-04-15,2026-07-14,recurring,PLT-ENT,Platform Subscription - Enterprise,11283.10,USD
-F033,OF-2025-0033,2026-04-15,2026-07-14,recurring,SEAT-PRO,Professional User Seat,14924.73,USD
-F033,OF-2025-0033,2026-04-15,2026-07-14,recurring,SSO-ADD,Single Sign-On Add-on,638.03,USD
+F033,OF-2025-0033,2026-01-15,2026-04-14,recurring,PLT-ENT,Platform Subscription - Enterprise,11340.00,USD
+F033,OF-2025-0033,2026-01-15,2026-04-14,recurring,SEAT-PRO,Professional User Seat,15000.00,USD
+F033,OF-2025-0033,2026-01-15,2026-04-14,recurring,SSO-ADD,Single Sign-On Add-on,641.25,USD
+F033,OF-2025-0033,2026-04-15,2026-07-14,recurring,PLT-ENT,Platform Subscription - Enterprise,11340.00,USD
+F033,OF-2025-0033,2026-04-15,2026-07-14,recurring,SEAT-PRO,Professional User Seat,15000.00,USD
+F033,OF-2025-0033,2026-04-15,2026-07-14,recurring,SSO-ADD,Single Sign-On Add-on,641.25,USD
 F033,OF-2025-0033,2026-07-15,2026-10-14,recurring,PLT-ENT,Platform Subscription - Enterprise,11340.00,USD
 F033,OF-2025-0033,2026-07-15,2026-10-14,recurring,SEAT-PRO,Professional User Seat,15000.00,USD
 F033,OF-2025-0033,2026-07-15,2026-10-14,recurring,SSO-ADD,Single Sign-On Add-on,641.25,USD
 F033,OF-2025-0033,2026-10-15,2027-01-14,recurring,PLT-ENT,Platform Subscription - Enterprise,11340.00,USD
-F033,OF-2025-0033,2026-10-15,2027-01-14,recurring,SEAT-PRO,Professional User Seat,15613.88,USD
+F033,OF-2025-0033,2026-10-15,2027-01-14,recurring,SEAT-PRO,Professional User Seat,15612.39,USD
 F033,OF-2025-0033,2026-10-15,2027-01-14,recurring,SSO-ADD,Single Sign-On Add-on,641.25,USD
-F033,OF-2025-0033,2027-01-15,2027-04-14,recurring,PLT-ENT,Platform Subscription - Enterprise,11396.90,USD
-F033,OF-2025-0033,2027-01-15,2027-04-14,recurring,SEAT-PRO,Professional User Seat,15830.24,USD
-F033,OF-2025-0033,2027-01-15,2027-04-14,recurring,SSO-ADD,Single Sign-On Add-on,644.47,USD
-F033,OF-2025-0033,2027-04-15,2027-07-14,recurring,PLT-ENT,Platform Subscription - Enterprise,11283.10,USD
-F033,OF-2025-0033,2027-04-15,2027-07-14,recurring,SEAT-PRO,Professional User Seat,15028.86,USD
-F033,OF-2025-0033,2027-04-15,2027-07-14,recurring,SSO-ADD,Single Sign-On Add-on,638.03,USD
+F033,OF-2025-0033,2027-01-15,2027-04-14,recurring,PLT-ENT,Platform Subscription - Enterprise,11340.00,USD
+F033,OF-2025-0033,2027-01-15,2027-04-14,recurring,SEAT-PRO,Professional User Seat,15751.20,USD
+F033,OF-2025-0033,2027-01-15,2027-04-14,recurring,SSO-ADD,Single Sign-On Add-on,641.25,USD
+F033,OF-2025-0033,2027-04-15,2027-07-14,recurring,PLT-ENT,Platform Subscription - Enterprise,11340.00,USD
+F033,OF-2025-0033,2027-04-15,2027-07-14,recurring,SEAT-PRO,Professional User Seat,15102.41,USD
+F033,OF-2025-0033,2027-04-15,2027-07-14,recurring,SSO-ADD,Single Sign-On Add-on,641.25,USD
 F033,OF-2025-0033,2027-04-15,2027-07-14,credit,,Service credit,-400.00,USD
 F033,OF-2025-0033,2027-07-15,2027-10-14,recurring,PLT-ENT,Platform Subscription - Enterprise,11340.00,USD
 F033,OF-2025-0033,2027-07-15,2027-10-14,recurring,SEAT-PRO,Professional User Seat,14964.00,USD
@@ -869,121 +869,121 @@ F033,OF-2025-0033,2027-07-15,2027-10-14,recurring,SSO-ADD,Single Sign-On Add-on,
 F033,OF-2025-0033,2027-10-15,2028-01-14,recurring,PLT-ENT,Platform Subscription - Enterprise,11340.00,USD
 F033,OF-2025-0033,2027-10-15,2028-01-14,recurring,SEAT-PRO,Professional User Seat,14964.00,USD
 F033,OF-2025-0033,2027-10-15,2028-01-14,recurring,SSO-ADD,Single Sign-On Add-on,641.25,USD
-F033,OF-2025-0033,2028-01-15,2028-04-14,recurring,PLT-ENT,Platform Subscription - Enterprise,11396.90,USD
-F033,OF-2025-0033,2028-01-15,2028-04-14,recurring,SEAT-PRO,Professional User Seat,15039.09,USD
-F033,OF-2025-0033,2028-01-15,2028-04-14,recurring,SSO-ADD,Single Sign-On Add-on,644.47,USD
-F033,OF-2025-0033,2028-04-15,2028-07-14,recurring,PLT-ENT,Platform Subscription - Enterprise,11283.10,USD
-F033,OF-2025-0033,2028-04-15,2028-07-14,recurring,SEAT-PRO,Professional User Seat,14888.91,USD
-F033,OF-2025-0033,2028-04-15,2028-07-14,recurring,SSO-ADD,Single Sign-On Add-on,638.03,USD
-F034,OF-2025-0034,2025-09-15,2025-10-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,425.50,EUR
-F034,OF-2025-0034,2025-09-15,2025-10-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1052.66,EUR
+F033,OF-2025-0033,2028-01-15,2028-04-14,recurring,PLT-ENT,Platform Subscription - Enterprise,11340.00,USD
+F033,OF-2025-0033,2028-01-15,2028-04-14,recurring,SEAT-PRO,Professional User Seat,14964.00,USD
+F033,OF-2025-0033,2028-01-15,2028-04-14,recurring,SSO-ADD,Single Sign-On Add-on,641.25,USD
+F033,OF-2025-0033,2028-04-15,2028-07-14,recurring,PLT-ENT,Platform Subscription - Enterprise,11340.00,USD
+F033,OF-2025-0033,2028-04-15,2028-07-14,recurring,SEAT-PRO,Professional User Seat,14964.00,USD
+F033,OF-2025-0033,2028-04-15,2028-07-14,recurring,SSO-ADD,Single Sign-On Add-on,641.25,USD
+F034,OF-2025-0034,2025-09-15,2025-10-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,432.00,EUR
+F034,OF-2025-0034,2025-09-15,2025-10-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1068.75,EUR
 F034,OF-2025-0034,2025-09-15,2025-10-14,fee,,Tarifa de implementación,1500.00,EUR
-F034,OF-2025-0034,2025-10-15,2025-11-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,438.50,EUR
-F034,OF-2025-0034,2025-10-15,2025-11-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1084.84,EUR
-F034,OF-2025-0034,2025-11-15,2025-12-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,425.50,EUR
-F034,OF-2025-0034,2025-11-15,2025-12-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1052.66,EUR
+F034,OF-2025-0034,2025-10-15,2025-11-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,432.00,EUR
+F034,OF-2025-0034,2025-10-15,2025-11-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1068.75,EUR
+F034,OF-2025-0034,2025-11-15,2025-12-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,432.00,EUR
+F034,OF-2025-0034,2025-11-15,2025-12-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1068.75,EUR
 F034,OF-2025-0034,2025-12-15,2026-01-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,432.00,EUR
 F034,OF-2025-0034,2025-12-15,2026-01-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1425.00,EUR
-F034,OF-2025-0034,2026-01-15,2026-02-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,452.90,EUR
-F034,OF-2025-0034,2026-01-15,2026-02-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1493.95,EUR
-F034,OF-2025-0034,2026-02-15,2026-03-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,411.10,EUR
-F034,OF-2025-0034,2026-02-15,2026-03-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1356.05,EUR
-F034,OF-2025-0034,2026-03-15,2026-04-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,438.50,EUR
-F034,OF-2025-0034,2026-03-15,2026-04-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1446.45,EUR
-F034,OF-2025-0034,2026-04-15,2026-05-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,425.50,EUR
-F034,OF-2025-0034,2026-04-15,2026-05-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1403.55,EUR
-F034,OF-2025-0034,2026-05-15,2026-06-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,438.50,EUR
-F034,OF-2025-0034,2026-05-15,2026-06-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1446.45,EUR
-F034,OF-2025-0034,2026-06-15,2026-07-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,425.50,EUR
-F034,OF-2025-0034,2026-06-15,2026-07-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1403.55,EUR
+F034,OF-2025-0034,2026-01-15,2026-02-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,432.00,EUR
+F034,OF-2025-0034,2026-01-15,2026-02-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1425.00,EUR
+F034,OF-2025-0034,2026-02-15,2026-03-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,432.00,EUR
+F034,OF-2025-0034,2026-02-15,2026-03-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1425.00,EUR
+F034,OF-2025-0034,2026-03-15,2026-04-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,432.00,EUR
+F034,OF-2025-0034,2026-03-15,2026-04-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1425.00,EUR
+F034,OF-2025-0034,2026-04-15,2026-05-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,432.00,EUR
+F034,OF-2025-0034,2026-04-15,2026-05-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1425.00,EUR
+F034,OF-2025-0034,2026-05-15,2026-06-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,432.00,EUR
+F034,OF-2025-0034,2026-05-15,2026-06-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1425.00,EUR
+F034,OF-2025-0034,2026-06-15,2026-07-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,432.00,EUR
+F034,OF-2025-0034,2026-06-15,2026-07-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1425.00,EUR
 F034,OF-2025-0034,2026-07-15,2026-08-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,432.00,EUR
 F034,OF-2025-0034,2026-07-15,2026-08-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1425.00,EUR
-F034,OF-2025-0034,2026-08-15,2026-09-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,438.50,EUR
-F034,OF-2025-0034,2026-08-15,2026-09-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1446.45,EUR
-F034,OF-2025-0034,2026-09-15,2026-10-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,425.50,EUR
-F034,OF-2025-0034,2026-09-15,2026-10-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1403.55,EUR
-F034,OF-2025-0034,2026-10-15,2026-11-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,438.50,EUR
-F034,OF-2025-0034,2026-10-15,2026-11-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1446.45,EUR
-F034,OF-2025-0034,2026-11-15,2026-12-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,425.50,EUR
-F034,OF-2025-0034,2026-11-15,2026-12-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1403.55,EUR
+F034,OF-2025-0034,2026-08-15,2026-09-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,432.00,EUR
+F034,OF-2025-0034,2026-08-15,2026-09-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1425.00,EUR
+F034,OF-2025-0034,2026-09-15,2026-10-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,432.00,EUR
+F034,OF-2025-0034,2026-09-15,2026-10-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1425.00,EUR
+F034,OF-2025-0034,2026-10-15,2026-11-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,432.00,EUR
+F034,OF-2025-0034,2026-10-15,2026-11-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1425.00,EUR
+F034,OF-2025-0034,2026-11-15,2026-12-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,432.00,EUR
+F034,OF-2025-0034,2026-11-15,2026-12-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1425.00,EUR
 F034,OF-2025-0034,2026-12-15,2027-01-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,432.00,EUR
 F034,OF-2025-0034,2026-12-15,2027-01-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1425.00,EUR
-F034,OF-2025-0034,2027-01-15,2027-02-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,452.90,EUR
-F034,OF-2025-0034,2027-01-15,2027-02-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1493.95,EUR
-F034,OF-2025-0034,2027-02-15,2027-03-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,411.10,EUR
-F034,OF-2025-0034,2027-02-15,2027-03-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1356.05,EUR
-F034,OF-2025-0034,2027-03-15,2027-04-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,438.50,EUR
-F034,OF-2025-0034,2027-03-15,2027-04-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1446.45,EUR
-F034,OF-2025-0034,2027-04-15,2027-05-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,425.50,EUR
-F034,OF-2025-0034,2027-04-15,2027-05-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1403.55,EUR
-F034,OF-2025-0034,2027-05-15,2027-06-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,438.50,EUR
-F034,OF-2025-0034,2027-05-15,2027-06-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1446.45,EUR
-F034,OF-2025-0034,2027-06-15,2027-07-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,425.50,EUR
-F034,OF-2025-0034,2027-06-15,2027-07-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1403.55,EUR
+F034,OF-2025-0034,2027-01-15,2027-02-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,432.00,EUR
+F034,OF-2025-0034,2027-01-15,2027-02-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1425.00,EUR
+F034,OF-2025-0034,2027-02-15,2027-03-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,432.00,EUR
+F034,OF-2025-0034,2027-02-15,2027-03-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1425.00,EUR
+F034,OF-2025-0034,2027-03-15,2027-04-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,432.00,EUR
+F034,OF-2025-0034,2027-03-15,2027-04-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1425.00,EUR
+F034,OF-2025-0034,2027-04-15,2027-05-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,432.00,EUR
+F034,OF-2025-0034,2027-04-15,2027-05-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1425.00,EUR
+F034,OF-2025-0034,2027-05-15,2027-06-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,432.00,EUR
+F034,OF-2025-0034,2027-05-15,2027-06-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1425.00,EUR
+F034,OF-2025-0034,2027-06-15,2027-07-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,432.00,EUR
+F034,OF-2025-0034,2027-06-15,2027-07-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1425.00,EUR
 F034,OF-2025-0034,2027-07-15,2027-08-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,432.00,EUR
 F034,OF-2025-0034,2027-07-15,2027-08-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1425.00,EUR
-F034,OF-2025-0034,2027-08-15,2027-09-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,438.50,EUR
-F034,OF-2025-0034,2027-08-15,2027-09-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1446.45,EUR
-F034,RNW-0034-01,2027-09-15,2027-10-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,505.87,EUR
-F034,RNW-0034-01,2027-09-15,2027-10-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1501.80,EUR
-F034,RNW-0034-01,2027-10-15,2027-11-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,521.33,EUR
-F034,RNW-0034-01,2027-10-15,2027-11-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1547.70,EUR
-F034,RNW-0034-01,2027-11-15,2027-12-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,505.87,EUR
-F034,RNW-0034-01,2027-11-15,2027-12-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1501.80,EUR
+F034,OF-2025-0034,2027-08-15,2027-09-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,432.00,EUR
+F034,OF-2025-0034,2027-08-15,2027-09-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1425.00,EUR
+F034,RNW-0034-01,2027-09-15,2027-10-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,513.60,EUR
+F034,RNW-0034-01,2027-09-15,2027-10-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1524.75,EUR
+F034,RNW-0034-01,2027-10-15,2027-11-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,513.60,EUR
+F034,RNW-0034-01,2027-10-15,2027-11-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1524.75,EUR
+F034,RNW-0034-01,2027-11-15,2027-12-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,513.60,EUR
+F034,RNW-0034-01,2027-11-15,2027-12-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1524.75,EUR
 F034,RNW-0034-01,2027-12-15,2028-01-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,513.60,EUR
 F034,RNW-0034-01,2027-12-15,2028-01-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1524.75,EUR
-F034,RNW-0034-01,2028-01-15,2028-02-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,529.60,EUR
-F034,RNW-0034-01,2028-01-15,2028-02-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1572.24,EUR
-F034,RNW-0034-01,2028-02-15,2028-03-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,497.60,EUR
-F034,RNW-0034-01,2028-02-15,2028-03-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1477.26,EUR
-F034,RNW-0034-01,2028-03-15,2028-04-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,521.33,EUR
-F034,RNW-0034-01,2028-03-15,2028-04-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1547.70,EUR
-F034,RNW-0034-01,2028-04-15,2028-05-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,505.87,EUR
-F034,RNW-0034-01,2028-04-15,2028-05-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1501.80,EUR
-F034,RNW-0034-01,2028-05-15,2028-06-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,521.33,EUR
-F034,RNW-0034-01,2028-05-15,2028-06-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1547.70,EUR
-F034,RNW-0034-01,2028-06-15,2028-07-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,505.87,EUR
-F034,RNW-0034-01,2028-06-15,2028-07-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1501.80,EUR
+F034,RNW-0034-01,2028-01-15,2028-02-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,513.60,EUR
+F034,RNW-0034-01,2028-01-15,2028-02-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1524.75,EUR
+F034,RNW-0034-01,2028-02-15,2028-03-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,513.60,EUR
+F034,RNW-0034-01,2028-02-15,2028-03-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1524.75,EUR
+F034,RNW-0034-01,2028-03-15,2028-04-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,513.60,EUR
+F034,RNW-0034-01,2028-03-15,2028-04-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1524.75,EUR
+F034,RNW-0034-01,2028-04-15,2028-05-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,513.60,EUR
+F034,RNW-0034-01,2028-04-15,2028-05-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1524.75,EUR
+F034,RNW-0034-01,2028-05-15,2028-06-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,513.60,EUR
+F034,RNW-0034-01,2028-05-15,2028-06-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1524.75,EUR
+F034,RNW-0034-01,2028-06-15,2028-07-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,513.60,EUR
+F034,RNW-0034-01,2028-06-15,2028-07-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1524.75,EUR
 F034,RNW-0034-01,2028-07-15,2028-08-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,513.60,EUR
 F034,RNW-0034-01,2028-07-15,2028-08-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1524.75,EUR
-F034,RNW-0034-01,2028-08-15,2028-09-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,521.33,EUR
-F034,RNW-0034-01,2028-08-15,2028-09-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1547.70,EUR
-F035,OF-2026-0035,2026-03-15,2026-06-14,recurring,SSO-ADD,Single Sign-On Add-on,580.02,USD
+F034,RNW-0034-01,2028-08-15,2028-09-14,recurring,API-10K,Acceso API - 10.000 llamadas al mes,513.60,EUR
+F034,RNW-0034-01,2028-08-15,2028-09-14,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1524.75,EUR
+F035,OF-2026-0035,2026-03-15,2026-06-14,recurring,SSO-ADD,Single Sign-On Add-on,577.13,USD
 F035,OF-2026-0035,2026-06-15,2026-09-14,recurring,SSO-ADD,Single Sign-On Add-on,577.13,USD
-F035,OF-2026-0035,2026-09-15,2026-12-14,recurring,SSO-ADD,Single Sign-On Add-on,604.45,USD
+F035,OF-2026-0035,2026-09-15,2026-12-14,recurring,SSO-ADD,Single Sign-On Add-on,607.50,USD
 F035,OF-2026-0035,2026-12-15,2027-03-14,recurring,SSO-ADD,Single Sign-On Add-on,607.50,USD
-F035,OF-2026-0035,2027-03-15,2027-06-14,recurring,SSO-ADD,Single Sign-On Add-on,610.55,USD
+F035,OF-2026-0035,2027-03-15,2027-06-14,recurring,SSO-ADD,Single Sign-On Add-on,607.50,USD
 F035,OF-2026-0035,2027-06-15,2027-09-14,recurring,SSO-ADD,Single Sign-On Add-on,607.50,USD
-F035,OF-2026-0035,2027-09-15,2027-12-14,recurring,SSO-ADD,Single Sign-On Add-on,604.45,USD
-F035,OF-2026-0035,2027-12-15,2028-03-14,recurring,SSO-ADD,Single Sign-On Add-on,790.40,USD
-F035,OF-2026-0035,2028-03-15,2028-06-14,recurring,SSO-ADD,Single Sign-On Add-on,1831.65,USD
+F035,OF-2026-0035,2027-09-15,2027-12-14,recurring,SSO-ADD,Single Sign-On Add-on,607.50,USD
+F035,OF-2026-0035,2027-12-15,2028-03-14,recurring,SSO-ADD,Single Sign-On Add-on,794.42,USD
+F035,OF-2026-0035,2028-03-15,2028-06-14,recurring,SSO-ADD,Single Sign-On Add-on,1822.50,USD
 F035,OF-2026-0035,2028-06-15,2028-09-14,recurring,SSO-ADD,Single Sign-On Add-on,1822.50,USD
-F035,OF-2026-0035,2028-09-15,2028-12-14,recurring,SSO-ADD,Single Sign-On Add-on,1813.35,USD
+F035,OF-2026-0035,2028-09-15,2028-12-14,recurring,SSO-ADD,Single Sign-On Add-on,1822.50,USD
 F035,OF-2026-0035,2028-12-15,2029-03-14,recurring,SSO-ADD,Single Sign-On Add-on,1822.50,USD
 F036,OF-2025-0036,2025-12-01,2025-12-31,recurring,ANL-ADD,Analytics Add-on,1097.20,USD
 F036,OF-2025-0036,2026-01-01,2026-01-31,recurring,ANL-ADD,Analytics Add-on,1097.20,USD
 F036,OF-2025-0036,2026-02-01,2026-02-11,recurring,ANL-ADD,Analytics Add-on,431.04,USD
-F037,OF-2026-0037,2026-04-04,2026-07-03,recurring,ANL-ADD,Analytics Add-on,8005.88,USD
-F037,OF-2026-0037,2026-04-04,2026-07-03,recurring,API-10K,"API Access - 10,000 calls per month",7192.26,USD
-F037,OF-2026-0037,2026-04-04,2026-07-03,recurring,SEAT-STD,Standard User Seat,772.26,USD
-F037,OF-2026-0037,2026-04-04,2026-07-03,recurring,SUP-PREM,Premium Support,2135.20,USD
+F037,OF-2026-0037,2026-04-04,2026-07-03,recurring,ANL-ADD,Analytics Add-on,8014.50,USD
+F037,OF-2026-0037,2026-04-04,2026-07-03,recurring,API-10K,"API Access - 10,000 calls per month",7200.00,USD
+F037,OF-2026-0037,2026-04-04,2026-07-03,recurring,SEAT-STD,Standard User Seat,789.23,USD
+F037,OF-2026-0037,2026-04-04,2026-07-03,recurring,SUP-PREM,Premium Support,2137.50,USD
 F037,OF-2026-0037,2026-04-04,2026-07-03,credit,,Migration credit,-2500.00,USD
 F037,OF-2026-0037,2026-07-04,2026-10-03,recurring,ANL-ADD,Analytics Add-on,8014.50,USD
 F037,OF-2026-0037,2026-07-04,2026-10-03,recurring,API-10K,"API Access - 10,000 calls per month",7200.00,USD
 F037,OF-2026-0037,2026-07-04,2026-10-03,recurring,SEAT-STD,Standard User Seat,23940.00,USD
 F037,OF-2026-0037,2026-07-04,2026-10-03,recurring,SUP-PREM,Premium Support,2137.50,USD
 F037,OF-2026-0037,2026-10-04,2027-01-03,recurring,ANL-ADD,Analytics Add-on,8014.50,USD
-F037,OF-2026-0037,2026-10-04,2027-01-03,recurring,API-10K,"API Access - 10,000 calls per month",9832.26,USD
+F037,OF-2026-0037,2026-10-04,2027-01-03,recurring,API-10K,"API Access - 10,000 calls per month",9860.87,USD
 F037,OF-2026-0037,2026-10-04,2027-01-03,recurring,SEAT-STD,Standard User Seat,23940.00,USD
 F037,OF-2026-0037,2026-10-04,2027-01-03,recurring,SUP-PREM,Premium Support,2137.50,USD
-F037,OF-2026-0037,2027-01-04,2027-04-03,recurring,ANL-ADD,Analytics Add-on,8023.12,USD
-F037,OF-2026-0037,2027-01-04,2027-04-03,recurring,API-10K,"API Access - 10,000 calls per month",14415.48,USD
-F037,OF-2026-0037,2027-01-04,2027-04-03,recurring,SEAT-STD,Standard User Seat,23965.74,USD
-F037,OF-2026-0037,2027-01-04,2027-04-03,recurring,SUP-PREM,Premium Support,2139.80,USD
-F037,OF-2026-0037,2027-04-04,2027-07-03,recurring,ANL-ADD,Analytics Add-on,8005.88,USD
-F037,OF-2026-0037,2027-04-04,2027-07-03,recurring,API-10K,"API Access - 10,000 calls per month",14384.52,USD
-F037,OF-2026-0037,2027-04-04,2027-07-03,recurring,SEAT-STD,Standard User Seat,23914.26,USD
-F037,OF-2026-0037,2027-04-04,2027-07-03,recurring,SUP-PREM,Premium Support,2135.20,USD
+F037,OF-2026-0037,2027-01-04,2027-04-03,recurring,ANL-ADD,Analytics Add-on,8014.50,USD
+F037,OF-2026-0037,2027-01-04,2027-04-03,recurring,API-10K,"API Access - 10,000 calls per month",14400.00,USD
+F037,OF-2026-0037,2027-01-04,2027-04-03,recurring,SEAT-STD,Standard User Seat,23940.00,USD
+F037,OF-2026-0037,2027-01-04,2027-04-03,recurring,SUP-PREM,Premium Support,2137.50,USD
+F037,OF-2026-0037,2027-04-04,2027-07-03,recurring,ANL-ADD,Analytics Add-on,8014.50,USD
+F037,OF-2026-0037,2027-04-04,2027-07-03,recurring,API-10K,"API Access - 10,000 calls per month",14400.00,USD
+F037,OF-2026-0037,2027-04-04,2027-07-03,recurring,SEAT-STD,Standard User Seat,23940.00,USD
+F037,OF-2026-0037,2027-04-04,2027-07-03,recurring,SUP-PREM,Premium Support,2137.50,USD
 F037,OF-2026-0037,2027-07-04,2027-10-03,recurring,ANL-ADD,Analytics Add-on,8014.50,USD
 F037,OF-2026-0037,2027-07-04,2027-10-03,recurring,API-10K,"API Access - 10,000 calls per month",14400.00,USD
 F037,OF-2026-0037,2027-07-04,2027-10-03,recurring,SEAT-STD,Standard User Seat,23940.00,USD
@@ -992,14 +992,14 @@ F037,OF-2026-0037,2027-10-04,2028-01-03,recurring,ANL-ADD,Analytics Add-on,8014.
 F037,OF-2026-0037,2027-10-04,2028-01-03,recurring,API-10K,"API Access - 10,000 calls per month",14400.00,USD
 F037,OF-2026-0037,2027-10-04,2028-01-03,recurring,SEAT-STD,Standard User Seat,23940.00,USD
 F037,OF-2026-0037,2027-10-04,2028-01-03,recurring,SUP-PREM,Premium Support,2137.50,USD
-F037,OF-2026-0037,2028-01-04,2028-04-03,recurring,ANL-ADD,Analytics Add-on,8023.12,USD
-F037,OF-2026-0037,2028-01-04,2028-04-03,recurring,API-10K,"API Access - 10,000 calls per month",14415.48,USD
-F037,OF-2026-0037,2028-01-04,2028-04-03,recurring,SEAT-STD,Standard User Seat,23965.74,USD
-F037,OF-2026-0037,2028-01-04,2028-04-03,recurring,SUP-PREM,Premium Support,2139.80,USD
-F037,RNW-0037-01,2028-04-04,2028-07-03,recurring,ANL-ADD,Analytics Add-on,8567.78,USD
-F037,RNW-0037-01,2028-04-04,2028-07-03,recurring,API-10K,"API Access - 10,000 calls per month",15391.43,USD
-F037,RNW-0037-01,2028-04-04,2028-07-03,recurring,SEAT-STD,Standard User Seat,25590.05,USD
-F037,RNW-0037-01,2028-04-04,2028-07-03,recurring,SUP-PREM,Premium Support,2284.68,USD
+F037,OF-2026-0037,2028-01-04,2028-04-03,recurring,ANL-ADD,Analytics Add-on,8014.50,USD
+F037,OF-2026-0037,2028-01-04,2028-04-03,recurring,API-10K,"API Access - 10,000 calls per month",14400.00,USD
+F037,OF-2026-0037,2028-01-04,2028-04-03,recurring,SEAT-STD,Standard User Seat,23940.00,USD
+F037,OF-2026-0037,2028-01-04,2028-04-03,recurring,SUP-PREM,Premium Support,2137.50,USD
+F037,RNW-0037-01,2028-04-04,2028-07-03,recurring,ANL-ADD,Analytics Add-on,8577.00,USD
+F037,RNW-0037-01,2028-04-04,2028-07-03,recurring,API-10K,"API Access - 10,000 calls per month",15408.00,USD
+F037,RNW-0037-01,2028-04-04,2028-07-03,recurring,SEAT-STD,Standard User Seat,25617.60,USD
+F037,RNW-0037-01,2028-04-04,2028-07-03,recurring,SUP-PREM,Premium Support,2287.14,USD
 F037,RNW-0037-01,2028-07-04,2028-10-03,recurring,ANL-ADD,Analytics Add-on,8577.00,USD
 F037,RNW-0037-01,2028-07-04,2028-10-03,recurring,API-10K,"API Access - 10,000 calls per month",15408.00,USD
 F037,RNW-0037-01,2028-07-04,2028-10-03,recurring,SEAT-STD,Standard User Seat,25617.60,USD
@@ -1008,26 +1008,26 @@ F037,RNW-0037-01,2028-10-04,2029-01-03,recurring,ANL-ADD,Analytics Add-on,8577.0
 F037,RNW-0037-01,2028-10-04,2029-01-03,recurring,API-10K,"API Access - 10,000 calls per month",15408.00,USD
 F037,RNW-0037-01,2028-10-04,2029-01-03,recurring,SEAT-STD,Standard User Seat,25617.60,USD
 F037,RNW-0037-01,2028-10-04,2029-01-03,recurring,SUP-PREM,Premium Support,2287.14,USD
-F037,RNW-0037-01,2029-01-04,2029-04-03,recurring,ANL-ADD,Analytics Add-on,8586.22,USD
-F037,RNW-0037-01,2029-01-04,2029-04-03,recurring,API-10K,"API Access - 10,000 calls per month",15424.57,USD
-F037,RNW-0037-01,2029-01-04,2029-04-03,recurring,SEAT-STD,Standard User Seat,25645.15,USD
-F037,RNW-0037-01,2029-01-04,2029-04-03,recurring,SUP-PREM,Premium Support,2289.60,USD
-F038,OF-2026-0038,2026-04-14,2026-07-13,recurring,API-10K,"API Access - 10,000 calls per month",1576.62,USD
-F038,OF-2026-0038,2026-04-14,2026-07-13,recurring,PLT-ENT,Platform Subscription - Enterprise,13795.42,USD
-F038,OF-2026-0038,2026-04-14,2026-07-13,recurring,SEAT-STD,Standard User Seat,1567.66,USD
+F037,RNW-0037-01,2029-01-04,2029-04-03,recurring,ANL-ADD,Analytics Add-on,8577.00,USD
+F037,RNW-0037-01,2029-01-04,2029-04-03,recurring,API-10K,"API Access - 10,000 calls per month",15408.00,USD
+F037,RNW-0037-01,2029-01-04,2029-04-03,recurring,SEAT-STD,Standard User Seat,25617.60,USD
+F037,RNW-0037-01,2029-01-04,2029-04-03,recurring,SUP-PREM,Premium Support,2287.14,USD
+F038,OF-2026-0038,2026-04-14,2026-07-13,recurring,API-10K,"API Access - 10,000 calls per month",1584.00,USD
+F038,OF-2026-0038,2026-04-14,2026-07-13,recurring,PLT-ENT,Platform Subscription - Enterprise,13860.00,USD
+F038,OF-2026-0038,2026-04-14,2026-07-13,recurring,SEAT-STD,Standard User Seat,1575.00,USD
 F038,OF-2026-0038,2026-07-14,2026-10-13,recurring,API-10K,"API Access - 10,000 calls per month",1584.00,USD
 F038,OF-2026-0038,2026-07-14,2026-10-13,recurring,PLT-ENT,Platform Subscription - Enterprise,13860.00,USD
 F038,OF-2026-0038,2026-07-14,2026-10-13,recurring,SEAT-STD,Standard User Seat,1575.00,USD
 F038,OF-2026-0038,2026-10-14,2027-01-13,recurring,API-10K,"API Access - 10,000 calls per month",1584.00,USD
 F038,OF-2026-0038,2026-10-14,2027-01-13,recurring,PLT-ENT,Platform Subscription - Enterprise,13860.00,USD
 F038,OF-2026-0038,2026-10-14,2027-01-13,recurring,SEAT-STD,Standard User Seat,1575.00,USD
-F038,OF-2026-0038,2027-01-14,2027-04-13,recurring,API-10K,"API Access - 10,000 calls per month",1591.38,USD
-F038,OF-2026-0038,2027-01-14,2027-04-13,recurring,PLT-ENT,Platform Subscription - Enterprise,13924.58,USD
-F038,OF-2026-0038,2027-01-14,2027-04-13,recurring,SEAT-STD,Standard User Seat,1582.34,USD
-F038,OF-2026-0038,2027-04-14,2027-07-13,recurring,API-10K,"API Access - 10,000 calls per month",1576.62,USD
-F038,OF-2026-0038,2027-04-14,2027-07-13,recurring,PLT-ENT,Platform Subscription - Enterprise,13795.42,USD
-F038,OF-2026-0038,2027-04-14,2027-07-13,recurring,SEAT-STD,Standard User Seat,1567.66,USD
-F038,OF-2026-0038,2027-04-14,2027-07-13,recurring,SSO-ADD,Single Sign-On Add-on,319.35,USD
+F038,OF-2026-0038,2027-01-14,2027-04-13,recurring,API-10K,"API Access - 10,000 calls per month",1584.00,USD
+F038,OF-2026-0038,2027-01-14,2027-04-13,recurring,PLT-ENT,Platform Subscription - Enterprise,13860.00,USD
+F038,OF-2026-0038,2027-01-14,2027-04-13,recurring,SEAT-STD,Standard User Seat,1575.00,USD
+F038,OF-2026-0038,2027-04-14,2027-07-13,recurring,API-10K,"API Access - 10,000 calls per month",1584.00,USD
+F038,OF-2026-0038,2027-04-14,2027-07-13,recurring,PLT-ENT,Platform Subscription - Enterprise,13860.00,USD
+F038,OF-2026-0038,2027-04-14,2027-07-13,recurring,SEAT-STD,Standard User Seat,1575.00,USD
+F038,OF-2026-0038,2027-04-14,2027-07-13,recurring,SSO-ADD,Single Sign-On Add-on,318.96,USD
 F038,OF-2026-0038,2027-07-14,2027-10-13,recurring,API-10K,"API Access - 10,000 calls per month",1584.00,USD
 F038,OF-2026-0038,2027-07-14,2027-10-13,recurring,PLT-ENT,Platform Subscription - Enterprise,13860.00,USD
 F038,OF-2026-0038,2027-07-14,2027-10-13,recurring,SEAT-STD,Standard User Seat,1575.00,USD
@@ -1036,14 +1036,14 @@ F038,OF-2026-0038,2027-10-14,2028-01-13,recurring,API-10K,"API Access - 10,000 c
 F038,OF-2026-0038,2027-10-14,2028-01-13,recurring,PLT-ENT,Platform Subscription - Enterprise,13860.00,USD
 F038,OF-2026-0038,2027-10-14,2028-01-13,recurring,SEAT-STD,Standard User Seat,1575.00,USD
 F038,OF-2026-0038,2027-10-14,2028-01-13,recurring,SSO-ADD,Single Sign-On Add-on,675.00,USD
-F038,OF-2026-0038,2028-01-14,2028-04-13,recurring,API-10K,"API Access - 10,000 calls per month",1591.38,USD
-F038,OF-2026-0038,2028-01-14,2028-04-13,recurring,PLT-ENT,Platform Subscription - Enterprise,13924.58,USD
-F038,OF-2026-0038,2028-01-14,2028-04-13,recurring,SEAT-STD,Standard User Seat,1582.34,USD
-F038,OF-2026-0038,2028-01-14,2028-04-13,recurring,SSO-ADD,Single Sign-On Add-on,678.15,USD
-F038,OF-2026-0038,2028-04-14,2028-07-13,recurring,API-10K,"API Access - 10,000 calls per month",1576.62,USD
-F038,OF-2026-0038,2028-04-14,2028-07-13,recurring,PLT-ENT,Platform Subscription - Enterprise,13795.42,USD
-F038,OF-2026-0038,2028-04-14,2028-07-13,recurring,SEAT-STD,Standard User Seat,1567.66,USD
-F038,OF-2026-0038,2028-04-14,2028-07-13,recurring,SSO-ADD,Single Sign-On Add-on,671.85,USD
+F038,OF-2026-0038,2028-01-14,2028-04-13,recurring,API-10K,"API Access - 10,000 calls per month",1584.00,USD
+F038,OF-2026-0038,2028-01-14,2028-04-13,recurring,PLT-ENT,Platform Subscription - Enterprise,13860.00,USD
+F038,OF-2026-0038,2028-01-14,2028-04-13,recurring,SEAT-STD,Standard User Seat,1575.00,USD
+F038,OF-2026-0038,2028-01-14,2028-04-13,recurring,SSO-ADD,Single Sign-On Add-on,675.00,USD
+F038,OF-2026-0038,2028-04-14,2028-07-13,recurring,API-10K,"API Access - 10,000 calls per month",1584.00,USD
+F038,OF-2026-0038,2028-04-14,2028-07-13,recurring,PLT-ENT,Platform Subscription - Enterprise,13860.00,USD
+F038,OF-2026-0038,2028-04-14,2028-07-13,recurring,SEAT-STD,Standard User Seat,1575.00,USD
+F038,OF-2026-0038,2028-04-14,2028-07-13,recurring,SSO-ADD,Single Sign-On Add-on,675.00,USD
 F038,OF-2026-0038,2028-07-14,2028-10-13,recurring,API-10K,"API Access - 10,000 calls per month",1584.00,USD
 F038,OF-2026-0038,2028-07-14,2028-10-13,recurring,PLT-ENT,Platform Subscription - Enterprise,13860.00,USD
 F038,OF-2026-0038,2028-07-14,2028-10-13,recurring,SEAT-STD,Standard User Seat,1575.00,USD
@@ -1052,41 +1052,41 @@ F038,OF-2026-0038,2028-10-14,2029-01-13,recurring,API-10K,"API Access - 10,000 c
 F038,OF-2026-0038,2028-10-14,2029-01-13,recurring,PLT-ENT,Platform Subscription - Enterprise,13860.00,USD
 F038,OF-2026-0038,2028-10-14,2029-01-13,recurring,SEAT-STD,Standard User Seat,1575.00,USD
 F038,OF-2026-0038,2028-10-14,2029-01-13,recurring,SSO-ADD,Single Sign-On Add-on,675.00,USD
-F038,OF-2026-0038,2029-01-14,2029-04-13,recurring,API-10K,"API Access - 10,000 calls per month",1591.38,USD
-F038,OF-2026-0038,2029-01-14,2029-04-13,recurring,PLT-ENT,Platform Subscription - Enterprise,13924.58,USD
-F038,OF-2026-0038,2029-01-14,2029-04-13,recurring,SEAT-STD,Standard User Seat,1582.34,USD
-F038,OF-2026-0038,2029-01-14,2029-04-13,recurring,SSO-ADD,Single Sign-On Add-on,678.15,USD
-F039,OF-2026-0039,2026-01-31,2026-02-27,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1136.06,EUR
-F039,OF-2026-0039,2026-01-31,2026-02-27,recurring,SEAT-STD,Licencia de Usuario Estándar,6121.27,EUR
-F039,OF-2026-0039,2026-01-31,2026-02-27,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,213.01,EUR
+F038,OF-2026-0038,2029-01-14,2029-04-13,recurring,API-10K,"API Access - 10,000 calls per month",1584.00,USD
+F038,OF-2026-0038,2029-01-14,2029-04-13,recurring,PLT-ENT,Platform Subscription - Enterprise,13860.00,USD
+F038,OF-2026-0038,2029-01-14,2029-04-13,recurring,SEAT-STD,Standard User Seat,1575.00,USD
+F038,OF-2026-0038,2029-01-14,2029-04-13,recurring,SSO-ADD,Single Sign-On Add-on,675.00,USD
+F039,OF-2026-0039,2026-01-31,2026-02-27,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1140.00,EUR
+F039,OF-2026-0039,2026-01-31,2026-02-27,recurring,SEAT-STD,Licencia de Usuario Estándar,6142.50,EUR
+F039,OF-2026-0039,2026-01-31,2026-02-27,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,213.75,EUR
 F039,OF-2026-0039,2026-01-31,2026-02-27,fee,,Tarifa de implementación,2500.00,EUR
-F039,OF-2026-0039,2026-02-28,2026-03-30,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1143.94,EUR
-F039,OF-2026-0039,2026-02-28,2026-03-30,recurring,SEAT-STD,Licencia de Usuario Estándar,6163.73,EUR
-F039,OF-2026-0039,2026-02-28,2026-03-30,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,214.49,EUR
-F039,OF-2026-0039,2026-03-31,2026-04-29,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1138.77,EUR
-F039,OF-2026-0039,2026-03-31,2026-04-29,recurring,SEAT-STD,Licencia de Usuario Estándar,4308.90,EUR
-F039,OF-2026-0039,2026-03-31,2026-04-29,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,213.52,EUR
-F039,OF-2026-0039,2026-04-30,2026-05-30,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1426.53,EUR
-F039,OF-2026-0039,2026-04-30,2026-05-30,recurring,SEAT-STD,Licencia de Usuario Estándar,4257.07,EUR
-F039,OF-2026-0039,2026-04-30,2026-05-30,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,213.98,EUR
-F039,OF-2026-0039,2026-05-31,2026-06-29,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1423.47,EUR
-F039,OF-2026-0039,2026-05-31,2026-06-29,recurring,SEAT-STD,Licencia de Usuario Estándar,4247.93,EUR
-F039,OF-2026-0039,2026-05-31,2026-06-29,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,213.52,EUR
-F039,OF-2026-0039,2026-06-30,2026-07-30,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1426.53,EUR
-F039,OF-2026-0039,2026-06-30,2026-07-30,recurring,SEAT-STD,Licencia de Usuario Estándar,4257.07,EUR
-F039,OF-2026-0039,2026-06-30,2026-07-30,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,213.98,EUR
+F039,OF-2026-0039,2026-02-28,2026-03-30,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1140.00,EUR
+F039,OF-2026-0039,2026-02-28,2026-03-30,recurring,SEAT-STD,Licencia de Usuario Estándar,6142.50,EUR
+F039,OF-2026-0039,2026-02-28,2026-03-30,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,213.75,EUR
+F039,OF-2026-0039,2026-03-31,2026-04-29,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1140.00,EUR
+F039,OF-2026-0039,2026-03-31,2026-04-29,recurring,SEAT-STD,Licencia de Usuario Estándar,4315.50,EUR
+F039,OF-2026-0039,2026-03-31,2026-04-29,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,213.75,EUR
+F039,OF-2026-0039,2026-04-30,2026-05-30,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1425.00,EUR
+F039,OF-2026-0039,2026-04-30,2026-05-30,recurring,SEAT-STD,Licencia de Usuario Estándar,4252.50,EUR
+F039,OF-2026-0039,2026-04-30,2026-05-30,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,213.75,EUR
+F039,OF-2026-0039,2026-05-31,2026-06-29,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1425.00,EUR
+F039,OF-2026-0039,2026-05-31,2026-06-29,recurring,SEAT-STD,Licencia de Usuario Estándar,4252.50,EUR
+F039,OF-2026-0039,2026-05-31,2026-06-29,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,213.75,EUR
+F039,OF-2026-0039,2026-06-30,2026-07-30,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1425.00,EUR
+F039,OF-2026-0039,2026-06-30,2026-07-30,recurring,SEAT-STD,Licencia de Usuario Estándar,4252.50,EUR
+F039,OF-2026-0039,2026-06-30,2026-07-30,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,213.75,EUR
 F039,OF-2026-0039,2026-07-31,2026-08-30,recurring,PLT-CORE,Suscripción a la Plataforma - Core,1425.00,EUR
 F039,OF-2026-0039,2026-07-31,2026-08-30,recurring,SEAT-STD,Licencia de Usuario Estándar,4252.50,EUR
 F039,OF-2026-0039,2026-07-31,2026-08-30,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,213.75,EUR
-F039,OF-2026-0039,2026-08-31,2026-09-08,recurring,PLT-CORE,Suscripción a la Plataforma - Core,425.97,EUR
-F039,OF-2026-0039,2026-08-31,2026-09-08,recurring,SEAT-STD,Licencia de Usuario Estándar,1271.18,EUR
-F039,OF-2026-0039,2026-08-31,2026-09-08,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,63.90,EUR
+F039,OF-2026-0039,2026-08-31,2026-09-08,recurring,PLT-CORE,Suscripción a la Plataforma - Core,427.50,EUR
+F039,OF-2026-0039,2026-08-31,2026-09-08,recurring,SEAT-STD,Licencia de Usuario Estándar,1275.75,EUR
+F039,OF-2026-0039,2026-08-31,2026-09-08,recurring,SSO-ADD,Complemento de Inicio de Sesión Único,64.13,EUR
 F040,OF-2026-0040,2026-01-01,2026-12-31,recurring,SEAT-PRO,Professional User Seat,45375.00,USD
 F040,OF-2026-0040,2026-01-01,2026-12-31,recurring,SEAT-STD,Standard User Seat,79800.00,USD
 F040,OF-2026-0040,2026-01-01,2026-12-31,recurring,SSO-ADD,Single Sign-On Add-on,2700.00,USD
 F040,OF-2026-0040,2026-01-01,2026-12-31,credit,,Migration credit,-2500.00,USD
-F040,OF-2026-0040,2027-01-01,2027-12-31,recurring,SEAT-PRO,Professional User Seat,44996.60,USD
-F040,OF-2026-0040,2027-01-01,2027-12-31,recurring,SEAT-STD,Standard User Seat,78470.00,USD
+F040,OF-2026-0040,2027-01-01,2027-12-31,recurring,SEAT-PRO,Professional User Seat,44995.56,USD
+F040,OF-2026-0040,2027-01-01,2027-12-31,recurring,SEAT-STD,Standard User Seat,78466.36,USD
 F040,OF-2026-0040,2027-01-01,2027-12-31,recurring,SSO-ADD,Single Sign-On Add-on,2700.00,USD
 F040,RNW-0040-01,2028-01-01,2028-12-31,recurring,SEAT-PRO,Professional User Seat,46120.80,USD
 F040,RNW-0040-01,2028-01-01,2028-12-31,recurring,SEAT-STD,Standard User Seat,81122.40,USD
@@ -1128,60 +1128,60 @@ F042,RNW-0042-01,2026-11-01,2027-01-31,recurring,SEAT-STD,Standard User Seat,262
 F042,RNW-0042-01,2027-02-01,2027-04-30,recurring,PLT-CORE,Platform Subscription - Core,4050.00,USD
 F042,RNW-0042-01,2027-02-01,2027-04-30,recurring,SEAT-PRO,Professional User Seat,7500.00,USD
 F042,RNW-0042-01,2027-02-01,2027-04-30,recurring,SEAT-STD,Standard User Seat,2625.00,USD
-F043,OF-2025-0043,2025-11-15,2025-12-14,recurring,ANL-ADD,Analytics Add-on,3075.79,USD
+F043,OF-2025-0043,2025-11-15,2025-12-14,recurring,ANL-ADD,Analytics Add-on,3122.80,USD
 F043,OF-2025-0043,2025-12-15,2026-01-14,recurring,ANL-ADD,Analytics Add-on,3122.80,USD
-F043,OF-2025-0043,2026-01-15,2026-02-14,recurring,ANL-ADD,Analytics Add-on,2809.70,USD
-F043,OF-2025-0043,2026-02-15,2026-03-14,recurring,ANL-ADD,Analytics Add-on,2088.22,USD
-F043,OF-2025-0043,2026-03-15,2026-04-14,recurring,ANL-ADD,Analytics Add-on,2227.43,USD
-F043,OF-2025-0043,2026-04-15,2026-05-14,recurring,ANL-ADD,Analytics Add-on,2161.37,USD
-F043,OF-2025-0043,2026-05-15,2026-06-14,recurring,ANL-ADD,Analytics Add-on,2227.43,USD
-F043,OF-2025-0043,2026-06-15,2026-07-14,recurring,ANL-ADD,Analytics Add-on,2161.37,USD
+F043,OF-2025-0043,2026-01-15,2026-02-14,recurring,ANL-ADD,Analytics Add-on,2703.52,USD
+F043,OF-2025-0043,2026-02-15,2026-03-14,recurring,ANL-ADD,Analytics Add-on,2194.40,USD
+F043,OF-2025-0043,2026-03-15,2026-04-14,recurring,ANL-ADD,Analytics Add-on,2194.40,USD
+F043,OF-2025-0043,2026-04-15,2026-05-14,recurring,ANL-ADD,Analytics Add-on,2194.40,USD
+F043,OF-2025-0043,2026-05-15,2026-06-14,recurring,ANL-ADD,Analytics Add-on,2194.40,USD
+F043,OF-2025-0043,2026-06-15,2026-07-14,recurring,ANL-ADD,Analytics Add-on,2194.40,USD
 F043,OF-2025-0043,2026-07-15,2026-08-14,recurring,ANL-ADD,Analytics Add-on,2542.89,USD
-F043,OF-2025-0043,2026-08-15,2026-09-14,recurring,ANL-ADD,Analytics Add-on,2912.80,USD
-F043,OF-2025-0043,2026-09-15,2026-10-10,recurring,ANL-ADD,Analytics Add-on,2456.13,USD
-F044,OF-2025-0044,2025-10-30,2025-11-29,recurring,SEAT-STD,Standard User Seat,5327.09,USD
-F044,OF-2025-0044,2025-11-30,2025-12-29,recurring,SEAT-STD,Standard User Seat,5004.91,USD
+F043,OF-2025-0043,2026-08-15,2026-09-14,recurring,ANL-ADD,Analytics Add-on,2869.60,USD
+F043,OF-2025-0043,2026-09-15,2026-10-10,recurring,ANL-ADD,Analytics Add-on,2486.99,USD
+F044,OF-2025-0044,2025-10-30,2025-11-29,recurring,SEAT-STD,Standard User Seat,5166.00,USD
+F044,OF-2025-0044,2025-11-30,2025-12-29,recurring,SEAT-STD,Standard User Seat,5166.00,USD
 F044,OF-2025-0044,2025-12-30,2026-01-29,recurring,SEAT-STD,Standard User Seat,5166.00,USD
-F044,OF-2025-0044,2026-01-30,2026-02-27,recurring,SEAT-STD,Standard User Seat,6643.49,USD
-F044,OF-2025-0044,2026-02-28,2026-03-29,recurring,SEAT-STD,Standard User Seat,6271.51,USD
-F044,OF-2025-0044,2026-03-30,2026-04-29,recurring,SEAT-STD,Standard User Seat,6658.86,USD
-F044,OF-2025-0044,2026-04-30,2026-05-29,recurring,SEAT-STD,Standard User Seat,4488.07,USD
-F044,OF-2025-0044,2026-05-30,2026-06-29,recurring,SEAT-STD,Standard User Seat,4709.93,USD
-F044,OF-2025-0044,2026-06-30,2026-07-29,recurring,SEAT-STD,Standard User Seat,4699.43,USD
+F044,OF-2025-0044,2026-01-30,2026-02-27,recurring,SEAT-STD,Standard User Seat,6457.50,USD
+F044,OF-2025-0044,2026-02-28,2026-03-29,recurring,SEAT-STD,Standard User Seat,6457.50,USD
+F044,OF-2025-0044,2026-03-30,2026-04-29,recurring,SEAT-STD,Standard User Seat,6457.50,USD
+F044,OF-2025-0044,2026-04-30,2026-05-29,recurring,SEAT-STD,Standard User Seat,4630.50,USD
+F044,OF-2025-0044,2026-05-30,2026-06-29,recurring,SEAT-STD,Standard User Seat,4567.50,USD
+F044,OF-2025-0044,2026-06-30,2026-07-29,recurring,SEAT-STD,Standard User Seat,4851.00,USD
 F044,OF-2025-0044,2026-07-30,2026-08-29,recurring,SEAT-STD,Standard User Seat,5985.00,USD
-F044,OF-2025-0044,2026-08-30,2026-09-29,recurring,SEAT-STD,Standard User Seat,6171.63,USD
-F044,OF-2025-0044,2026-09-30,2026-10-29,recurring,SEAT-STD,Standard User Seat,5798.37,USD
-F045,OF-2025-0045,2025-07-15,2026-06-04,recurring,API-10K,"API Access - 10,000 calls per month",2252.54,USD
-F045,OF-2025-0045,2025-07-15,2026-06-04,recurring,SEAT-PRO,Professional User Seat,63252.02,USD
+F044,OF-2025-0044,2026-08-30,2026-09-29,recurring,SEAT-STD,Standard User Seat,5985.00,USD
+F044,OF-2025-0044,2026-09-30,2026-10-29,recurring,SEAT-STD,Standard User Seat,5985.00,USD
+F045,OF-2025-0045,2025-07-15,2026-06-04,recurring,API-10K,"API Access - 10,000 calls per month",2233.78,USD
+F045,OF-2025-0045,2025-07-15,2026-06-04,recurring,SEAT-PRO,Professional User Seat,63236.30,USD
 F045,OF-2025-0045,2025-07-15,2026-06-04,fee,,Onboarding fee,750.00,USD
-F046,OF-2026-0046,2026-01-15,2026-04-14,recurring,SUP-PREM,Premium Support,1933.40,USD
-F046,OF-2026-0046,2026-04-15,2026-07-14,recurring,SUP-PREM,Premium Support,1945.19,USD
+F046,OF-2026-0046,2026-01-15,2026-04-14,recurring,SUP-PREM,Premium Support,1923.75,USD
+F046,OF-2026-0046,2026-04-15,2026-07-14,recurring,SUP-PREM,Premium Support,1955.46,USD
 F046,OF-2026-0046,2026-07-15,2026-10-14,recurring,SUP-PREM,Premium Support,2227.50,USD
 F046,OF-2026-0046,2026-10-15,2027-01-14,recurring,SUP-PREM,Premium Support,2227.50,USD
-F047,OF-2026-0047,2026-04-14,2026-05-13,recurring,API-10K,"API Access - 10,000 calls per month",1893.16,USD
-F047,OF-2026-0047,2026-04-14,2026-05-13,recurring,PLT-ENT,Platform Subscription - Enterprise,3313.03,USD
+F047,OF-2026-0047,2026-04-14,2026-05-13,recurring,API-10K,"API Access - 10,000 calls per month",1920.00,USD
+F047,OF-2026-0047,2026-04-14,2026-05-13,recurring,PLT-ENT,Platform Subscription - Enterprise,3360.00,USD
 F047,OF-2026-0047,2026-04-14,2026-05-13,credit,,Migration credit,-500.00,USD
-F047,OF-2026-0047,2026-05-14,2026-06-13,recurring,API-10K,"API Access - 10,000 calls per month",1946.84,USD
-F047,OF-2026-0047,2026-05-14,2026-06-13,recurring,PLT-ENT,Platform Subscription - Enterprise,3406.97,USD
-F047,OF-2026-0047,2026-06-14,2026-07-13,recurring,API-10K,"API Access - 10,000 calls per month",1893.16,USD
-F047,OF-2026-0047,2026-06-14,2026-07-13,recurring,PLT-ENT,Platform Subscription - Enterprise,3313.03,USD
+F047,OF-2026-0047,2026-05-14,2026-06-13,recurring,API-10K,"API Access - 10,000 calls per month",1920.00,USD
+F047,OF-2026-0047,2026-05-14,2026-06-13,recurring,PLT-ENT,Platform Subscription - Enterprise,3360.00,USD
+F047,OF-2026-0047,2026-06-14,2026-07-13,recurring,API-10K,"API Access - 10,000 calls per month",1920.00,USD
+F047,OF-2026-0047,2026-06-14,2026-07-13,recurring,PLT-ENT,Platform Subscription - Enterprise,3360.00,USD
 F047,OF-2026-0047,2026-07-14,2026-08-13,recurring,API-10K,"API Access - 10,000 calls per month",2400.00,USD
 F047,OF-2026-0047,2026-07-14,2026-08-13,recurring,PLT-ENT,Platform Subscription - Enterprise,3360.00,USD
-F047,OF-2026-0047,2026-08-14,2026-09-13,recurring,API-10K,"API Access - 10,000 calls per month",2433.55,USD
-F047,OF-2026-0047,2026-08-14,2026-09-13,recurring,PLT-ENT,Platform Subscription - Enterprise,3406.97,USD
-F047,OF-2026-0047,2026-09-14,2026-10-13,recurring,API-10K,"API Access - 10,000 calls per month",2366.45,USD
-F047,OF-2026-0047,2026-09-14,2026-10-13,recurring,PLT-ENT,Platform Subscription - Enterprise,3313.03,USD
-F047,OF-2026-0047,2026-10-14,2026-11-06,recurring,API-10K,"API Access - 10,000 calls per month",1873.55,USD
-F047,OF-2026-0047,2026-10-14,2026-11-06,recurring,PLT-ENT,Platform Subscription - Enterprise,2622.97,USD
-F048,OF-2025-0048,2025-02-15,2025-03-14,recurring,SUP-PREM,Premium Support,678.02,USD
-F048,OF-2025-0048,2025-03-15,2025-04-14,recurring,SUP-PREM,Premium Support,723.23,USD
-F048,OF-2025-0048,2025-04-15,2025-05-14,recurring,SUP-PREM,Premium Support,1345.32,USD
-F048,OF-2025-0048,2025-05-15,2025-06-14,recurring,SUP-PREM,Premium Support,2169.68,USD
-F048,OF-2025-0048,2025-06-15,2025-07-14,recurring,SUP-PREM,Premium Support,2105.32,USD
+F047,OF-2026-0047,2026-08-14,2026-09-13,recurring,API-10K,"API Access - 10,000 calls per month",2400.00,USD
+F047,OF-2026-0047,2026-08-14,2026-09-13,recurring,PLT-ENT,Platform Subscription - Enterprise,3360.00,USD
+F047,OF-2026-0047,2026-09-14,2026-10-13,recurring,API-10K,"API Access - 10,000 calls per month",2400.00,USD
+F047,OF-2026-0047,2026-09-14,2026-10-13,recurring,PLT-ENT,Platform Subscription - Enterprise,3360.00,USD
+F047,OF-2026-0047,2026-10-14,2026-11-06,recurring,API-10K,"API Access - 10,000 calls per month",1858.06,USD
+F047,OF-2026-0047,2026-10-14,2026-11-06,recurring,PLT-ENT,Platform Subscription - Enterprise,2601.29,USD
+F048,OF-2025-0048,2025-02-15,2025-03-14,recurring,SUP-PREM,Premium Support,712.50,USD
+F048,OF-2025-0048,2025-03-15,2025-04-14,recurring,SUP-PREM,Premium Support,712.50,USD
+F048,OF-2025-0048,2025-04-15,2025-05-14,recurring,SUP-PREM,Premium Support,1377.50,USD
+F048,OF-2025-0048,2025-05-15,2025-06-14,recurring,SUP-PREM,Premium Support,2137.50,USD
+F048,OF-2025-0048,2025-06-15,2025-07-14,recurring,SUP-PREM,Premium Support,2137.50,USD
 F048,OF-2025-0048,2025-07-15,2025-08-14,recurring,SUP-PREM,Premium Support,3746.37,USD
-F048,OF-2025-0048,2025-08-15,2025-09-14,recurring,SUP-PREM,Premium Support,5785.81,USD
-F048,OF-2025-0048,2025-09-15,2025-10-14,recurring,SUP-PREM,Premium Support,5614.19,USD
-F048,OF-2025-0048,2025-10-15,2025-11-14,recurring,SUP-PREM,Premium Support,5785.81,USD
-F048,OF-2025-0048,2025-11-15,2025-12-14,recurring,SUP-PREM,Premium Support,5614.19,USD
+F048,OF-2025-0048,2025-08-15,2025-09-14,recurring,SUP-PREM,Premium Support,5700.00,USD
+F048,OF-2025-0048,2025-09-15,2025-10-14,recurring,SUP-PREM,Premium Support,5700.00,USD
+F048,OF-2025-0048,2025-10-15,2025-11-14,recurring,SUP-PREM,Premium Support,5700.00,USD
+F048,OF-2025-0048,2025-11-15,2025-12-14,recurring,SUP-PREM,Premium Support,5700.00,USD
 F048,OF-2025-0048,2025-12-15,2026-01-14,recurring,SUP-PREM,Premium Support,5700.00,USD
-F048,OF-2025-0048,2026-01-15,2026-02-14,recurring,SUP-PREM,Premium Support,5975.81,USD
+F048,OF-2025-0048,2026-01-15,2026-02-14,recurring,SUP-PREM,Premium Support,5700.00,USD

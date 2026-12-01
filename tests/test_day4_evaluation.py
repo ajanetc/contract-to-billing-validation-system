@@ -17,7 +17,7 @@ from contract_billing.evaluation import (
     evaluate_saved_extractions,
     wilson_interval,
 )
-from scripts import run_batch_extraction
+from scripts import evaluate_day4, evaluate_saved, run_batch_extraction
 
 FIXTURES_DIR = Path("tests/fixtures/extractions")
 FIXTURE_MODEL = "claude-sonnet-4-6"
@@ -269,8 +269,8 @@ def test_end_to_end_vs_truth_on_saved_fixtures():
 
     assert e2e.with_human_review.mode == "simulated_perfect_review"
     assert e2e.with_human_review.planted_errors_caught == 2
-    # F008 requires no review; F003 has an unscheduled post-amendment frequency check.
-    assert e2e.with_human_review.families_sent_to_review == 1
+    # Both F003 (unchanged annual cadence across AMD-0003-01) and F008 require no actionable review.
+    assert e2e.with_human_review.families_sent_to_review == 0
 
 
 def test_end_to_end_vs_truth_blocked_family_is_routed_not_caught(tmp_path):
@@ -340,3 +340,73 @@ def test_batch_extraction_cli_defaults_to_safe_dry_run(monkeypatch, capsys, tmp_
 
     with pytest.raises(ValueError, match="--limit must be at least 1"):
         run_batch_extraction.main(["--version", "A", "--limit", "0"])
+
+
+def test_evaluate_saved_cli_scores_parsed_extraction_when_strict_conversion_blocks(
+    capsys,
+):
+    # OF-2025-0003 has null unstated discounts (strict_conversion_passed=False)
+    # but valid schema parsing (parse_passed=True); CLI must still score its fields.
+    evaluate_saved.main(
+        [
+            "OF-2025-0003",
+            "--revision",
+            FIXTURE_REVISION,
+            "--model",
+            FIXTURE_MODEL,
+            "--results-dir",
+            str(FIXTURES_DIR),
+        ]
+    )
+    out = capsys.readouterr().out
+    assert "Parse passed: True" in out
+    assert "Strict conversion passed: False" in out
+    assert "Strict conversion note:" in out
+    assert "Quotes found: 16/16" in out
+    assert "Document fields:" in out
+    assert "Field scoring unavailable" not in out
+
+
+def test_unquantified_mismatch_routes_family_for_actionable_review(tmp_path):
+    # Corrupt RNW-0008-01 PLT-ENT discount_percent to null so E003 unit_price
+    # mismatch is still detected automatically, while its exposure becomes unknown
+    # and routes F008 for human review to quantify variance.
+    of8 = json.loads((FIXTURES_DIR / "OF-2025-0008.json").read_text(encoding="utf-8"))
+    rnw8 = json.loads((FIXTURES_DIR / "RNW-0008-01.json").read_text(encoding="utf-8"))
+    payload = _unpack_response_json(rnw8)
+    payload["line_items"][0]["discount_percent"] = None
+    rnw8["response"]["content"][0]["text"] = json.dumps(payload)
+
+    (tmp_path / "OF-2025-0008.json").write_text(json.dumps(of8), encoding="utf-8")
+    (tmp_path / "RNW-0008-01.json").write_text(json.dumps(rnw8), encoding="utf-8")
+
+    e2e = evaluate_end_to_end_vs_truth(
+        data_dir="data",
+        results_dir=tmp_path,
+        model=FIXTURE_MODEL,
+        prompt_revision=FIXTURE_REVISION,
+        prompt_version="A",
+    )
+    assert e2e.without_human_review.planted_errors_caught == 2
+    assert e2e.without_human_review.quantified_charge_exposure_by_currency == {
+        "USD": Decimal("2500.00")
+    }
+    assert e2e.with_human_review.families_sent_to_review == 1
+    assert e2e.with_human_review.quantified_charge_exposure_by_currency == {
+        "USD": Decimal("7792.00")
+    }
+
+
+def test_evaluate_day4_markdown_report_contains_no_hardcoded_batch_prose():
+    md = evaluate_day4.build_markdown_report(
+        model=FIXTURE_MODEL,
+        revision=FIXTURE_REVISION,
+        results_dir=str(FIXTURES_DIR),
+    )
+
+    assert "- **Prompt A documents evaluated:** `5` of `125`" in md
+    assert "14 amendment" not in md
+    assert "65` to `79" not in md
+    assert "65 to 79" not in md
+    assert "single homogeneous failure mode" not in md
+    assert "No true field/record extraction errors were observed in this batch." in md

@@ -33,20 +33,25 @@ def test_amendment_mid_year_with_full_year_discount():
 
 
 def test_daily_proration_partial_month():
-    # 10 seats at $31 from Jan 16: 16 of 31 days -> 160.00
-    t = term(10, "31.00", date(2026, 1, 16), date(2026, 12, 31))
+    # Unknown-frequency fallback: 10 seats at $31 from Jan 16..31 -> 16/31 * 310 = 160.00
+    t = term(10, "31.00", date(2026, 1, 16), date(2027, 1, 15))
     assert recurring_amount([t], date(2026, 1, 16), date(2026, 1, 31)) == Decimal("160.00")
-    # first monthly period Jan 16 - Feb 15 spans two calendar months: 160 + 15/28 of 310
+    # Anniversary-cycle proration (Option A): full unsplit cycle Jan 16 - Feb 15 = exact 1.0x ($310.00)
     lines = build_schedule([window(date(2026, 1, 16), date(2027, 1, 15))], [t])
     assert (lines[0].period_start, lines[0].period_end) == (date(2026, 1, 16), date(2026, 2, 15))
-    assert lines[0].amount == Decimal("326.07")
+    assert [ln.amount for ln in lines] == [Decimal("310.00")] * 12
+    # Clipped partial cycle Jan 16 - Jan 31 (16 of 31 days in Jan 16 - Feb 15 cycle) -> 160.00
+    clipped = build_schedule([window(date(2026, 1, 16), date(2026, 1, 31))], [t])
+    assert len(clipped) == 1
+    assert (clipped[0].period_start, clipped[0].period_end) == (date(2026, 1, 16), date(2026, 1, 31))
+    assert clipped[0].amount == Decimal("160.00")
 
 
 def test_quarterly_discount_ends_mid_period():
-    # 10 x $100, 20% off through Feb 28: Jan 800 + Feb 800 + Mar 1,000
+    # Q1 (Jan 1 - Mar 31 = 90 days): 59 discounted days @ 20% off (47.2) + 31 full days = 78.2 / 90 * $3,000 = $2,606.67
     t = term(10, "100.00", date(2026, 1, 1), date(2026, 12, 31), "20", date(2026, 2, 28), freq=Q)
     lines = build_schedule([window(date(2026, 1, 1), date(2026, 12, 31), Q)], [t])
-    assert [ln.amount for ln in lines] == [Decimal("2600.00"), Decimal("3000.00"), Decimal("3000.00"), Decimal("3000.00")]
+    assert [ln.amount for ln in lines] == [Decimal("2606.67"), Decimal("3000.00"), Decimal("3000.00"), Decimal("3000.00")]
 
 
 def test_annual_full_year_equals_twelve_months():

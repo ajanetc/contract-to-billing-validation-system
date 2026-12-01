@@ -17,7 +17,7 @@
 - **Total tokens & estimated API cost:** `326,150` in / `98,029` out (`$2.4487`)
 - **Mean latency (`elapsed_seconds`):** `7.93s` across `108` timed calls
 
-> *Scoring note:* `applicable_fields` equals non-null ground-truth fields plus any spurious non-null predictions on absent clauses (e.g., 14 amendment `billing_frequency` hallucinations expand `billing_frequency` from `65` to `79`). Wilson 95% intervals treat field trials as i.i.d. approximations across documents.
+> *Scoring note:* `applicable_fields` equals non-null ground-truth fields plus any spurious non-null predictions on absent clauses. Wilson 95% intervals treat field trials as i.i.d. approximations across documents.
 
 ### By Document Type
 | Document Type | Accuracy [95% CI] (Correct / Applicable) |
@@ -83,26 +83,26 @@ Paired documents (`N = 5`): `AMD-0002-01`, `OF-2025-0001`, `OF-2025-0003`, `OF-2
 ## 3. End-to-End Test: True Terms vs. AI-Extracted Terms
 
 - **Complete families evaluated (`N = 48`):** `F001`, `F002`, `F003`, `F004`, `F005`, `F006`, `F007`, `F008`, `F009`, `F010`, `F011`, `F012`, `F013`, `F014`, `F015`, `F016`, `F017`, `F018`, `F019`, `F020`, `F021`, `F022`, `F023`, `F024`, `F025`, `F026`, `F027`, `F028`, `F029`, `F030`, `F031`, `F032`, `F033`, `F034`, `F035`, `F036`, `F037`, `F038`, `F039`, `F040`, `F041`, `F042`, `F043`, `F044`, `F045`, `F046`, `F047`, `F048`
-- **Blocked families (evidence/parse gate, `13`):** `{'F001': 'ValueError: Evidence check failed for OF-2025-0001: 1 quote(s) not found on stated page', 'F006': 'ValueError: Evidence check failed for AMD-0006-01: 2 quote(s) not found on stated page', 'F011': 'ValueError: Evidence check failed for OF-2025-0011: 2 quote(s) not found on stated page', 'F012': 'ValueError: Evidence check failed for AMD-0012-01: 1 quote(s) not found on stated page', 'F013': 'ValueError: Evidence check failed for AMD-0013-01: 1 quote(s) not found on stated page', 'F022': 'ValueError: Evidence check failed for AMD-0022-02: 2 quote(s) not found on stated page', 'F023': 'ValueError: Evidence check failed for AMD-0023-01: 1 quote(s) not found on stated page', 'F024': 'ValueError: Evidence check failed for RNW-0024-01: 1 quote(s) not found on stated page', 'F029': 'ValueError: Evidence check failed for AMD-0029-01: 2 quote(s) not found on stated page', 'F030': 'ValueError: Evidence check failed for AMD-0030-01: 1 quote(s) not found on stated page', 'F037': 'ValueError: Evidence check failed for AMD-0037-02: 1 quote(s) not found on stated page', 'F043': 'ValueError: Evidence check failed for OF-2025-0043: 1 quote(s) not found on stated page', 'F048': 'ValueError: Evidence check failed for OF-2025-0048: 1 quote(s) not found on stated page'}`
+- **Blocked families (evidence/parse gate, `13`):** `{'F001': 'Evidence check failed for OF-2025-0001: 1 quote(s) not found on stated page', 'F006': 'Evidence check failed for AMD-0006-01: 2 quote(s) not found on stated page', 'F011': 'Evidence check failed for OF-2025-0011: 2 quote(s) not found on stated page', 'F012': 'Evidence check failed for AMD-0012-01: 1 quote(s) not found on stated page', 'F013': 'Evidence check failed for AMD-0013-01: 1 quote(s) not found on stated page', 'F022': 'Evidence check failed for AMD-0022-02: 2 quote(s) not found on stated page', 'F023': 'Evidence check failed for AMD-0023-01: 1 quote(s) not found on stated page', 'F024': 'Evidence check failed for RNW-0024-01: 1 quote(s) not found on stated page', 'F029': 'Evidence check failed for AMD-0029-01: 2 quote(s) not found on stated page', 'F030': 'Evidence check failed for AMD-0030-01: 1 quote(s) not found on stated page', 'F037': 'Evidence check failed for AMD-0037-02: 1 quote(s) not found on stated page', 'F043': 'Evidence check failed for OF-2025-0043: 1 quote(s) not found on stated page', 'F048': 'Evidence check failed for OF-2025-0048: 1 quote(s) not found on stated page; Evidence check failed for AMD-0048-02: 1 quote(s) not found on stated page'}`
 - **True planted errors in evaluated families (`31`):** `E001`, `E002`, `E003`, `E028`, `E029`, `E004`, `E005`, `E006`, `E030`, `E007`, `E008`, `E009`, `E010`, `E011`, `E012`, `E013`, `E014`, `E015`, `E016`, `E017`, `E031`, `E018`, `E019`, `E020`, `E021`, `E022`, `E023`, `E024`, `E025`, `E026`, `E027`
-- **True modeled charge variance:** `{'EUR': Decimal('60226.65'), 'USD': Decimal('114227.52')}`
+- **True modeled charge variance:** `{'EUR': Decimal('60122.61'), 'USD': Decimal('114207.62')}`
 
 | Mode | Cause Identified (`Caught`) | Cause Unidentified | Routed to Review (Not Auto-Detected) | Silently Missed | False Alarms | Families Sent to Review | Quantified Charge Variance | Gross Family Variance Gap |
 |---|---:|---:|---:|---:|---:|---:|---|---|
-| **Automatic** *(mismatch findings only)* | `19/31` | `0` | `9` (`['E004', 'E005', 'E006', 'E011', 'E012', 'E016', 'E020', 'E021', 'E025']`) | `3` (`['E001', 'E010', 'E027']`) | `0` | `0/48` | `{'USD': Decimal('66565.35'), 'EUR': Decimal('2177.34')}` | `{'EUR': Decimal('58049.31'), 'USD': Decimal('47662.17')}` |
-| **Simulated perfect review** *(mismatch + needs_review; reference recovery on reviewed families)* | `22/31` | `0` | `9` (`['E004', 'E005', 'E006', 'E011', 'E012', 'E016', 'E020', 'E021', 'E025']`) | `0` (`none`) | `0` | `39/48` | `{'EUR': Decimal('60226.65'), 'USD': Decimal('114227.52')}` | `none` |
+| **Automatic** *(mismatch findings only)* | `22/31` | `0` | `9` (`['E004', 'E005', 'E006', 'E011', 'E012', 'E016', 'E020', 'E021', 'E025']`) | `0` (`none`) | `0` | `0/48` | `{'USD': Decimal('69416.49'), 'EUR': Decimal('5817.84')}` | `{'EUR': Decimal('54304.77'), 'USD': Decimal('44791.13')}` |
+| **Simulated perfect review** *(mismatch + needs_review; reference recovery on reviewed families)* | `22/31` | `0` | `9` (`['E004', 'E005', 'E006', 'E011', 'E012', 'E016', 'E020', 'E021', 'E025']`) | `0` (`none`) | `0` | `25/48` | `{'EUR': Decimal('60122.61'), 'USD': Decimal('114207.62')}` | `none` |
 
 ## 4. Review Routing Experiment (Rule Baselines vs. StratifiedGroupKFold Logistic Regression)
 
 - **Dataset:** `125` documents across `48` families (`14` documents with a true field/record extraction error against `answer_key.json`).
 - **Cross-validation:** `5`-fold `StratifiedGroupKFold` grouped by `family_id` (Experimental out-of-fold StratifiedGroupKFold evaluation grouped by family_id on parsed documents against non-circular answer_key.json labels (synthetic benchmark; not a production claim).)
-- **Interpretation note:** All `14` true field-value errors in this synthetic batch are a single homogeneous failure mode (amendments hallucinating `billing_frequency`), linearly separable via `is_amendment` + `extracted_has_frequency`. `rule_domain_invariants_in_sample` intentionally also routes `34` value-accurate documents with unverified PDF quotes or underived discount end dates as governance/audit holds (counted here as `FP` against value-only `y_true`).
+- **Interpretation note:** All `14` true field/record error document(s) in this batch share a single homogeneous failure mode (amendment spurious `billing_frequency`). `rule_domain_invariants_in_sample` intentionally also routes `14` value-accurate documents with unverified PDF quotes or underived discount end dates as governance/audit holds (counted here as `FP` against value-only `y_true`).
 
 | Router | Precision | Recall (% Errors Caught) | F1 | % Sent to Review | TP / FP / TN / FN |
 |---|---:|---:|---:|---:|---|
 | `rule_quote_and_null_baseline` | `18.9%` | `100.0%` | `0.318` | `59.2%` | `14 / 60 / 51 / 0` |
 | `logistic_regression_5fold_stratified_group_cv` | `100.0%` | `100.0%` | `1.000` | `11.2%` | `14 / 0 / 111 / 0` |
-| `rule_domain_invariants_in_sample` | `29.2%` | `100.0%` | `0.452` | `38.4%` | `14 / 34 / 77 / 0` |
+| `rule_domain_invariants_in_sample` | `50.0%` | `100.0%` | `0.667` | `22.4%` | `14 / 14 / 97 / 0` |
 
 **Top standardized logistic regression coefficients (`|w|`):** `extracted_has_frequency` (`+2.484`), `is_amendment` (`+2.248`), `is_renewal` (`-0.498`), `has_relative_start` (`-0.489`), `page_count` (`-0.474`), `unknown_discount_count` (`+0.469`)
 

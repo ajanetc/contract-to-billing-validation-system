@@ -1,7 +1,9 @@
-"""Early reconstruction prototype for synthetic contract families.
+"""Reconstruct effective-dated recurring term segments for a contract family.
 
-Not yet suitable for billing: one-time charges and semantic evidence
-checks are not implemented. Discount-date support is deliberately limited.
+Applies order forms, amendments, renewals, and terminations in chronological
+order while tracking explicit, inherited, and unknown field provenance. PDF
+quote verification, billing-frequency context checks, and one-time charge
+comparisons are performed by companion modules in ``contract_billing.billing``.
 """
 
 from dataclasses import dataclass, replace

@@ -12,6 +12,8 @@ from contract_billing.billing.exposure import (
 from contract_billing.billing.one_time_comparison import (
     compare_extracted_one_time_items,
 )
+from contract_billing.billing.schedule import TermWindow
+from contract_billing.schemas import BillingFrequency
 
 
 def _row(**overrides):
@@ -89,10 +91,10 @@ def test_discount_running_too_long_computes_negative_modeled_variance():
     exposures = estimate_recurring_exposures(findings, expected, configured)
 
     assert len(exposures) == 1
-    assert exposures[0].expected_amount == Decimal("11600.00")
+    assert exposures[0].expected_amount == Decimal("11606.67")
     assert exposures[0].actual_amount == Decimal("11400.00")
-    assert exposures[0].variance == Decimal("-200.00")
-    assert exposures[0].exposure == Decimal("200.00")
+    assert exposures[0].variance == Decimal("-206.67")
+    assert exposures[0].exposure == Decimal("206.67")
 
 
 def test_frequency_mismatch_reports_first_period_cadence_separately():
@@ -164,11 +166,11 @@ def test_summarize_family_exposure_separates_charge_and_cadence_without_double_c
     summary = summarize_family_exposure(findings, exposures, [], [])
 
     # Accrual: 12 * 100 = 1200 vs 12 * 2 * 150 = 3600 -> 2400 counted once.
-    # First-period cadence: 100 vs 3600 -> 3500 reported separately, not mixed or dropped.
+    # First-period cadence (isolated at expected price/qty): 100 vs 1200 -> 1100 reported separately.
     assert summary.charge_exposure_by_currency == {"USD": Decimal("2400.00")}
     assert summary.net_charge_variance_by_currency == {"USD": Decimal("2400.00")}
-    assert summary.cadence_exposure_by_currency == {"USD": Decimal("3500.00")}
-    assert summary.net_cadence_variance_by_currency == {"USD": Decimal("3500.00")}
+    assert summary.cadence_exposure_by_currency == {"USD": Decimal("1100.00")}
+    assert summary.net_cadence_variance_by_currency == {"USD": Decimal("1100.00")}
     assert summary.quantified_finding_count == 3
     assert summary.unresolved_finding_count == 0
     assert summary.is_complete
@@ -268,3 +270,103 @@ def test_one_time_missing_credit_and_missing_fee_signs():
     assert by_desc["Migration credit"].exposure == Decimal("2500.00")
     assert by_desc["Onboarding fee"].variance == Decimal("-1500.00")
     assert by_desc["Onboarding fee"].exposure == Decimal("1500.00")
+
+
+def test_multi_family_identical_skus_do_not_collide_in_exposure():
+    expected = [
+        _row(family_id="F001", sku="PLT-CORE", quantity=1, unit_price="1500.00"),
+        _row(family_id="F002", sku="PLT-CORE", quantity=2, unit_price="1500.00"),
+    ]
+    configured = [
+        _row(family_id="F001", sku="PLT-CORE", quantity=2, unit_price="1500.00"),
+        _row(family_id="F002", sku="PLT-CORE", quantity=5, unit_price="1500.00"),
+    ]
+    findings = compare_billing_setup(expected, configured, fields=("quantity",))
+    exposures = estimate_recurring_exposures(findings, expected, configured)
+
+    assert len(exposures) == 2
+    by_family = {f.family_id: exp for f, exp in zip(findings, exposures)}
+    assert by_family["F001"].basis == "segment_accrual"
+    assert by_family["F001"].variance == Decimal("18000.00")
+    assert by_family["F002"].basis == "segment_accrual"
+    assert by_family["F002"].variance == Decimal("54000.00")
+
+
+def test_cadence_exposure_is_isolated_from_simultaneous_quantity_error():
+    expected = [_row(quantity=10, unit_price="50.00", billing_frequency="monthly")]
+    configured = [_row(quantity=20, unit_price="50.00", billing_frequency="quarterly")]
+    findings = compare_billing_setup(
+        expected, configured, fields=("quantity", "billing_frequency")
+    )
+    exposures = estimate_recurring_exposures(findings, expected, configured)
+    by_field = {f.field: exp for f, exp in zip(findings, exposures)}
+
+    # Quantity variance over 12 months: (20 - 10) * $50 * 12 = +$6,000.00
+    assert by_field["quantity"].basis == "segment_accrual"
+    assert by_field["quantity"].variance == Decimal("6000.00")
+
+    # Cadence variance isolated at expected qty=10: quarterly ($1,500) - monthly ($500) = +$1,000.00
+    assert by_field["billing_frequency"].basis == "first_period_cadence"
+    assert by_field["billing_frequency"].expected_amount == Decimal("500.00")
+    assert by_field["billing_frequency"].actual_amount == Decimal("1500.00")
+    assert by_field["billing_frequency"].variance == Decimal("1000.00")
+
+
+def test_reference_windows_anchor_mid_cycle_amendment_segment_accrual():
+    # Quarterly window starting 2026-01-15: Q1 is 2026-01-15..2026-04-14 (90 days),
+    # Q2 is 2026-04-15..2026-07-14 (91 days).
+    # Amendment effective 2026-03-01 covers 45 days of Q1 (half a quarter) + full Q2 (1 quarter) = 1.5 quarters.
+    ref_window = TermWindow(
+        family_id="F001",
+        term_document="OF-2026-0001",
+        start=date(2026, 1, 15),
+        end=date(2026, 7, 14),
+        billing_frequency=BillingFrequency.QUARTERLY,
+        currency="USD",
+    )
+    expected = [
+        _row(
+            quantity=2,
+            unit_price="1000.00",
+            billing_frequency="quarterly",
+            start_date="2026-03-01",
+            end_date="2026-07-14",
+        )
+    ]
+    configured = [
+        _row(
+            quantity=1,
+            unit_price="1000.00",
+            billing_frequency="quarterly",
+            start_date="2026-03-01",
+            end_date="2026-07-14",
+        )
+    ]
+    findings = compare_billing_setup(expected, configured, fields=("quantity",))
+    exposures = estimate_recurring_exposures(
+        findings, expected, configured, reference_windows=[ref_window]
+    )
+
+    assert len(exposures) == 1
+    # Anchored to ref_window:
+    # expected = (2 * 1000 * 3 * 45/90) + (2 * 1000 * 3) = 3000 + 6000 = 9000.00
+    # actual   = (1 * 1000 * 3 * 45/90) + (1 * 1000 * 3) = 1500 + 3000 = 4500.00
+    assert exposures[0].expected_amount == Decimal("9000.00")
+    assert exposures[0].actual_amount == Decimal("4500.00")
+    assert exposures[0].variance == Decimal("-4500.00")
+    assert exposures[0].exposure == Decimal("4500.00")
+
+
+def test_currency_mismatch_finding_returns_explicit_unknown_exposure():
+    expected = [_row(currency="USD")]
+    configured = [_row(currency="EUR")]
+    findings = compare_billing_setup(expected, configured, fields=("currency",))
+    exposures = estimate_recurring_exposures(findings, expected, configured)
+
+    assert len(exposures) == 1
+    assert exposures[0].basis == "unknown"
+    assert exposures[0].currency is None
+    assert (
+        exposures[0].note
+        == "Currency differs across expected and configured rows; cannot compute single-currency variance"
+    )

@@ -5,7 +5,10 @@ from decimal import Decimal
 
 import pytest
 
-from contract_billing.billing.comparison import compare_billing_setup
+from contract_billing.billing.comparison import (
+    DEFAULT_FIELDS,
+    compare_billing_setup,
+)
 
 from conftest import billing_row
 
@@ -306,3 +309,44 @@ def test_absent_frequency_does_not_silently_pass():
     frequency = _find_field(results, "billing_frequency")
 
     assert frequency.status == "needs_review"
+
+
+# ---------- Currency ----------
+
+
+def test_default_fields_remain_quantity_and_unit_price():
+    assert DEFAULT_FIELDS == ("quantity", "unit_price")
+
+
+def test_matching_currency_passes_case_insensitively():
+    assert compare_billing_setup(
+        [billing_row(currency="USD")],
+        [billing_row(currency=" usd ")],
+        fields=("quantity", "unit_price", "currency"),
+    ) == []
+
+
+def test_differing_supported_currencies_report_mismatch():
+    results = compare_billing_setup(
+        [billing_row(currency="USD")],
+        [billing_row(currency="EUR")],
+        fields=("currency",),
+    )
+    curr = _find_field(results, "currency")
+
+    assert curr.status == "mismatch"
+    assert curr.expected == "USD"
+    assert curr.actual == "EUR"
+
+
+@pytest.mark.parametrize("bad_currency", [None, "", "   ", "GBP", 123])
+def test_missing_or_unsupported_currency_requires_review(bad_currency):
+    results = compare_billing_setup(
+        [billing_row(currency="USD")],
+        [billing_row(currency=bad_currency)],
+        fields=("currency",),
+    )
+    curr = _find_field(results, "currency")
+
+    assert curr.status == "needs_review"
+    assert curr.expected == "USD"

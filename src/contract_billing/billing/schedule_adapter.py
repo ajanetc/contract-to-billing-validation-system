@@ -136,14 +136,21 @@ def _amendment_frequency_conflict_date(
     order_frequency: str,
     window_start: date,
     window_end: date,
+    doc_type: str = "order_form",
 ) -> date | None:
     conflict_dates: list[date] = []
     for amd in amendments:
         fields = amd.get("fields", {})
-        if fields.get("billing_frequency") is None:
+        has_freq_evidence = any(
+            isinstance(entry, dict) and entry.get("field") == "billing_frequency"
+            for entry in amd.get("evidence", [])
+        )
+        if fields.get("billing_frequency") is None and not has_freq_evidence:
             continue
         eff = _parse_date(fields.get("effective_date"), "effective_date")
         if eff > window_end:
+            continue
+        if doc_type == "renewal" and eff < window_start:
             continue
         amd_context = extract_billing_context(amd)
         if (
@@ -290,9 +297,13 @@ def build_expected_schedule(
 
         amd_conflict_date = (
             _amendment_frequency_conflict_date(
-                amendments, ctx.billing_frequency.value, w_start, w_end
+                amendments,
+                ctx.billing_frequency.value,
+                w_start,
+                w_end,
+                doc_type,
             )
-            if doc_type == "order_form"
+            if doc_type in ("order_form", "renewal")
             else None
         )
 
@@ -553,16 +564,20 @@ def compare_recurring_schedules(
     configured_lines: list[ScheduleLine] | tuple[ScheduleLine, ...],
 ) -> list[ScheduleFinding]:
     """Reconcile expected recurring ScheduleLine entries against configured lines."""
-    exp_by_sku: dict[str, dict[tuple[date, date], ScheduleLine]] = defaultdict(dict)
+    exp_by_sku: dict[str, dict[tuple[date, date], list[ScheduleLine]]] = (
+        defaultdict(lambda: defaultdict(list))
+    )
     for ln in expected.lines:
         if ln.charge_type == "recurring" and ln.sku is not None:
-            exp_by_sku[ln.sku][(ln.period_start, ln.period_end)] = ln
+            exp_by_sku[ln.sku][(ln.period_start, ln.period_end)].append(ln)
 
     unsched_by_sku: dict[str, dict[tuple[date, date], UnscheduledSegment]] = defaultdict(dict)
     for seg in expected.unscheduled_segments:
         unsched_by_sku[seg.sku][(seg.period_start, seg.period_end)] = seg
 
-    cfg_by_sku: dict[str, dict[tuple[date, date], ScheduleLine]] = defaultdict(dict)
+    cfg_by_sku: dict[str, dict[tuple[date, date], list[ScheduleLine]]] = (
+        defaultdict(lambda: defaultdict(list))
+    )
     family_id_fallback = (
         expected.windows[0].family_id
         if expected.windows
@@ -574,7 +589,7 @@ def compare_recurring_schedules(
     )
     for ln in configured_lines:
         if ln.charge_type == "recurring" and ln.sku is not None:
-            cfg_by_sku[ln.sku][(ln.period_start, ln.period_end)] = ln
+            cfg_by_sku[ln.sku][(ln.period_start, ln.period_end)].append(ln)
 
     all_skus = sorted(set(exp_by_sku) | set(unsched_by_sku) | set(cfg_by_sku))
     findings: list[ScheduleFinding] = []
@@ -592,10 +607,75 @@ def compare_recurring_schedules(
         for key in sorted(set(exp_map) | set(unsched_map)):
             p_start, p_end = key
             if key in exp_map:
-                exp_ln = exp_map[key]
+                exp_lines = exp_map[key]
+                exp_ln = exp_lines[0]
+                if len(exp_lines) > 1:
+                    if key in cfg_map:
+                        matched_cfg_keys.add(key)
+                    findings.append(
+                        ScheduleFinding(
+                            family_id=exp_ln.family_id,
+                            sku=sku,
+                            period_start=p_start,
+                            period_end=p_end,
+                            status="needs_review",
+                            expected_amount=None,
+                            actual_amount=None,
+                            variance=None,
+                            currency=None,
+                            reason=(
+                                f"Duplicate expected billing lines "
+                                f"({len(exp_lines)} lines) for the same period"
+                            ),
+                        )
+                    )
+                    continue
+
                 if key in cfg_map:
                     matched_cfg_keys.add(key)
-                    cfg_ln = cfg_map[key]
+                    cfg_lines = cfg_map[key]
+                    if len(cfg_lines) > 1:
+                        dup_reason = (
+                            f"Duplicate configured billing lines "
+                            f"({len(cfg_lines)} lines) for the same period"
+                        )
+                        cfg_currencies = {ln.currency for ln in cfg_lines}
+                        if cfg_currencies == {exp_ln.currency}:
+                            total_actual = sum(
+                                (ln.amount for ln in cfg_lines), ZERO
+                            )
+                            findings.append(
+                                ScheduleFinding(
+                                    family_id=exp_ln.family_id,
+                                    sku=sku,
+                                    period_start=p_start,
+                                    period_end=p_end,
+                                    status="mismatch",
+                                    expected_amount=exp_ln.amount,
+                                    actual_amount=total_actual,
+                                    variance=total_actual - exp_ln.amount,
+                                    currency=exp_ln.currency,
+                                    reason=dup_reason,
+                                )
+                            )
+                        else:
+                            findings.append(
+                                ScheduleFinding(
+                                    family_id=exp_ln.family_id,
+                                    sku=sku,
+                                    period_start=p_start,
+                                    period_end=p_end,
+                                    status="needs_review",
+                                    expected_amount=exp_ln.amount,
+                                    actual_amount=None,
+                                    variance=None,
+                                    currency=None,
+                                    reason=dup_reason,
+                                )
+                            )
+                        continue
+
+                    cfg_ln = cfg_lines[0]
                     if exp_ln.currency != cfg_ln.currency:
                         findings.append(
                             ScheduleFinding(
@@ -651,21 +731,51 @@ def compare_recurring_schedules(
                 seg = unsched_map[key]
                 if key in cfg_map:
                     matched_cfg_keys.add(key)
-                    cfg_ln = cfg_map[key]
-                    findings.append(
-                        ScheduleFinding(
-                            family_id=seg.family_id,
-                            sku=sku,
-                            period_start=p_start,
-                            period_end=p_end,
-                            status="needs_review",
-                            expected_amount=None,
-                            actual_amount=cfg_ln.amount,
-                            variance=None,
-                            currency=cfg_ln.currency,
-                            reason=seg.reason,
+                    cfg_lines = cfg_map[key]
+                    if len(cfg_lines) > 1:
+                        dup_reason = (
+                            f"Duplicate configured billing lines "
+                            f"({len(cfg_lines)} lines) for the same period"
                         )
-                    )
+                        cfg_currencies = {ln.currency for ln in cfg_lines}
+                        if len(cfg_currencies) == 1:
+                            single_curr = next(iter(cfg_currencies))
+                            total_actual = sum(
+                                (ln.amount for ln in cfg_lines), ZERO
+                            )
+                        else:
+                            single_curr = None
+                            total_actual = None
+                        findings.append(
+                            ScheduleFinding(
+                                family_id=seg.family_id,
+                                sku=sku,
+                                period_start=p_start,
+                                period_end=p_end,
+                                status="needs_review",
+                                expected_amount=None,
+                                actual_amount=total_actual,
+                                variance=None,
+                                currency=single_curr,
+                                reason=dup_reason,
+                            )
+                        )
+                    else:
+                        cfg_ln = cfg_lines[0]
+                        findings.append(
+                            ScheduleFinding(
+                                family_id=seg.family_id,
+                                sku=sku,
+                                period_start=p_start,
+                                period_end=p_end,
+                                status="needs_review",
+                                expected_amount=None,
+                                actual_amount=cfg_ln.amount,
+                                variance=None,
+                                currency=cfg_ln.currency,
+                                reason=seg.reason,
+                            )
+                        )
                 else:
                     overlapping_cfg = [
                         cfg_k for cfg_k in cfg_map
@@ -694,7 +804,9 @@ def compare_recurring_schedules(
             if key in matched_cfg_keys:
                 continue
             p_start, p_end = key
-            cfg_ln = cfg_map[key]
+            cfg_lines = cfg_map[key]
+            cfg_ln = cfg_lines[0]
+            fam_id = cfg_ln.family_id or family_id_fallback
             overlaps_unsched = [
                 seg for (u_s, u_e), seg in unsched_map.items()
                 if _overlaps(p_start, p_end, u_s, u_e)
@@ -706,13 +818,95 @@ def compare_recurring_schedules(
                 p_start, p_end, unsched_ranges
             )
 
+            if len(cfg_lines) > 1:
+                dup_reason = (
+                    f"Duplicate configured billing lines "
+                    f"({len(cfg_lines)} lines) for the same period"
+                )
+                cfg_currencies = {ln.currency for ln in cfg_lines}
+                overlapping_exp_currencies = {
+                    ln.currency
+                    for (e_s, e_e), lns in exp_map.items()
+                    if _overlaps(p_start, p_end, e_s, e_e)
+                    for ln in lns
+                }
+                if len(cfg_currencies) > 1 or (
+                    overlapping_exp_currencies
+                    and overlapping_exp_currencies != cfg_currencies
+                ):
+                    findings.append(
+                        ScheduleFinding(
+                            family_id=fam_id,
+                            sku=sku,
+                            period_start=p_start,
+                            period_end=p_end,
+                            status="needs_review",
+                            expected_amount=None,
+                            actual_amount=None,
+                            variance=None,
+                            currency=None,
+                            reason=dup_reason,
+                        )
+                    )
+                else:
+                    single_curr = next(iter(cfg_currencies))
+                    total_actual = sum((ln.amount for ln in cfg_lines), ZERO)
+                    if not covered_by_contract and not overlaps_unsched and not any(
+                        _overlaps(p_start, p_end, e_s, e_e) for e_s, e_e in exp_map
+                    ):
+                        findings.append(
+                            ScheduleFinding(
+                                family_id=fam_id,
+                                sku=sku,
+                                period_start=p_start,
+                                period_end=p_end,
+                                status="mismatch",
+                                expected_amount=ZERO,
+                                actual_amount=total_actual,
+                                variance=total_actual,
+                                currency=single_curr,
+                                reason=dup_reason,
+                            )
+                        )
+                    elif covered_by_unsched and overlaps_unsched:
+                        findings.append(
+                            ScheduleFinding(
+                                family_id=fam_id,
+                                sku=sku,
+                                period_start=p_start,
+                                period_end=p_end,
+                                status="needs_review",
+                                expected_amount=None,
+                                actual_amount=total_actual,
+                                variance=None,
+                                currency=single_curr,
+                                reason=dup_reason,
+                            )
+                        )
+                    else:
+                        findings.append(
+                            ScheduleFinding(
+                                family_id=fam_id,
+                                sku=sku,
+                                period_start=p_start,
+                                period_end=p_end,
+                                status="mismatch",
+                                expected_amount=None,
+                                actual_amount=total_actual,
+                                variance=None,
+                                currency=single_curr,
+                                reason=dup_reason,
+                            )
+                        )
+                continue
+
             if not covered_by_contract:
                 if not overlaps_unsched and not any(
                     _overlaps(p_start, p_end, e_s, e_e) for e_s, e_e in exp_map
                 ):
                     findings.append(
                         ScheduleFinding(
-                            family_id=cfg_ln.family_id or family_id_fallback,
+                            family_id=fam_id,
                             sku=sku,
                             period_start=p_start,
                             period_end=p_end,
@@ -730,7 +924,7 @@ def compare_recurring_schedules(
                 else:
                     findings.append(
                         ScheduleFinding(
-                            family_id=cfg_ln.family_id or family_id_fallback,
+                            family_id=fam_id,
                             sku=sku,
                             period_start=p_start,
                             period_end=p_end,
@@ -748,7 +942,7 @@ def compare_recurring_schedules(
             elif covered_by_unsched and overlaps_unsched:
                 findings.append(
                     ScheduleFinding(
-                        family_id=cfg_ln.family_id or family_id_fallback,
+                        family_id=fam_id,
                         sku=sku,
                         period_start=p_start,
                         period_end=p_end,
@@ -763,7 +957,7 @@ def compare_recurring_schedules(
             else:
                 findings.append(
                     ScheduleFinding(
-                        family_id=cfg_ln.family_id or family_id_fallback,
+                        family_id=fam_id,
                         sku=sku,
                         period_start=p_start,
                         period_end=p_end,

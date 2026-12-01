@@ -18,7 +18,7 @@ from contract_billing.reconstruction import (
     SourcedValue,
     reconstruct_family,
 )
-from contract_billing.schemas import BillingFrequency
+from contract_billing.schemas import BillingFrequency, ScheduleLine
 
 from conftest import answer_key_family
 
@@ -450,3 +450,233 @@ def test_month_end_clamping_preserved_for_jan_31_start():
         (date(2026, 2, 28), date(2026, 3, 30)),
         (date(2026, 3, 31), date(2026, 4, 29)),
     ]
+
+
+def test_duplicate_configured_lines_same_currency_emits_summed_mismatch():
+    term = ReconstructedTerm(
+        family_id="F1",
+        sku="SKU-1",
+        start_date=date(2026, 1, 1),
+        end_date=date(2026, 1, 31),
+        quantity=_sourced(1),
+        unit_price=_sourced(Decimal("1000.00")),
+        discount_percent=_sourced(Decimal("0")),
+        discount_end_date=SourcedDate(value=None, status="not_applicable"),
+    )
+    expected = build_expected_schedule([term], [_order_record(end="2026-01-31")])
+
+    dup_cfg = [
+        ScheduleLine(
+            family_id="F1",
+            term_document="S1",
+            period_start=date(2026, 1, 1),
+            period_end=date(2026, 1, 31),
+            charge_type="recurring",
+            sku="SKU-1",
+            description="Core Seat",
+            amount=Decimal("1000.00"),
+            currency="USD",
+        ),
+        ScheduleLine(
+            family_id="F1",
+            term_document="S2",
+            period_start=date(2026, 1, 1),
+            period_end=date(2026, 1, 31),
+            charge_type="recurring",
+            sku="SKU-1",
+            description="Core Seat",
+            amount=Decimal("500.00"),
+            currency="USD",
+        ),
+        # Duplicate outside contracted dates (Feb 2026)
+        ScheduleLine(
+            family_id="F1",
+            term_document="S1",
+            period_start=date(2026, 2, 1),
+            period_end=date(2026, 2, 28),
+            charge_type="recurring",
+            sku="SKU-1",
+            description="Core Seat",
+            amount=Decimal("400.00"),
+            currency="USD",
+        ),
+        ScheduleLine(
+            family_id="F1",
+            term_document="S2",
+            period_start=date(2026, 2, 1),
+            period_end=date(2026, 2, 28),
+            charge_type="recurring",
+            sku="SKU-1",
+            description="Core Seat",
+            amount=Decimal("300.00"),
+            currency="USD",
+        ),
+    ]
+
+    findings = compare_recurring_schedules(expected, dup_cfg)
+    assert len(findings) == 2
+
+    jan, feb = findings
+    assert jan.status == "mismatch"
+    assert jan.expected_amount == Decimal("1000.00")
+    assert jan.actual_amount == Decimal("1500.00")
+    assert jan.variance == Decimal("500.00")
+    assert jan.currency == "USD"
+    assert jan.reason == "Duplicate configured billing lines (2 lines) for the same period"
+
+    assert feb.status == "mismatch"
+    assert feb.expected_amount == Decimal("0.00")
+    assert feb.actual_amount == Decimal("700.00")
+    assert feb.variance == Decimal("700.00")
+    assert feb.currency == "USD"
+    assert feb.reason == "Duplicate configured billing lines (2 lines) for the same period"
+
+
+def test_duplicate_configured_lines_mixed_currency_emits_needs_review():
+    term = ReconstructedTerm(
+        family_id="F1",
+        sku="SKU-1",
+        start_date=date(2026, 1, 1),
+        end_date=date(2026, 1, 31),
+        quantity=_sourced(1),
+        unit_price=_sourced(Decimal("1000.00")),
+        discount_percent=_sourced(Decimal("0")),
+        discount_end_date=SourcedDate(value=None, status="not_applicable"),
+    )
+    expected = build_expected_schedule([term], [_order_record(end="2026-01-31")])
+
+    mixed_cfg = [
+        ScheduleLine(
+            family_id="F1",
+            term_document="S1",
+            period_start=date(2026, 1, 1),
+            period_end=date(2026, 1, 31),
+            charge_type="recurring",
+            sku="SKU-1",
+            description="Core Seat",
+            amount=Decimal("600.00"),
+            currency="USD",
+        ),
+        ScheduleLine(
+            family_id="F1",
+            term_document="S2",
+            period_start=date(2026, 1, 1),
+            period_end=date(2026, 1, 31),
+            charge_type="recurring",
+            sku="SKU-1",
+            description="Core Seat",
+            amount=Decimal("400.00"),
+            currency="EUR",
+        ),
+    ]
+
+    findings = compare_recurring_schedules(expected, mixed_cfg)
+    assert len(findings) == 1
+    assert findings[0].status == "needs_review"
+    assert findings[0].actual_amount is None
+    assert findings[0].variance is None
+    assert findings[0].currency is None
+    assert findings[0].reason == "Duplicate configured billing lines (2 lines) for the same period"
+
+
+def test_amendment_frequency_conflict_checked_on_renewal_windows_but_pre_renewal_ignored():
+    y1_term = ReconstructedTerm(
+        family_id="F1",
+        sku="SKU-1",
+        start_date=date(2025, 1, 1),
+        end_date=date(2025, 12, 31),
+        quantity=_sourced(1, doc="OF-1"),
+        unit_price=_sourced(Decimal("1000.00"), doc="OF-1"),
+        discount_percent=_sourced(Decimal("0"), doc="OF-1"),
+        discount_end_date=SourcedDate(value=None, status="not_applicable"),
+    )
+    y2_term = ReconstructedTerm(
+        family_id="F1",
+        sku="SKU-1",
+        start_date=date(2026, 1, 1),
+        end_date=date(2026, 12, 31),
+        quantity=_sourced(1, doc="RNW-1"),
+        unit_price=_sourced(Decimal("1000.00"), doc="RNW-1"),
+        discount_percent=_sourced(Decimal("0"), doc="RNW-1"),
+        discount_end_date=SourcedDate(value=None, status="not_applicable"),
+    )
+    of_rec = _order_record(
+        doc_id="OF-1",
+        start="2025-01-01",
+        end="2025-12-31",
+        freq="quarterly",
+        freq_quote="Quarterly",
+    )
+    rnw_rec = {
+        "doc_id": "RNW-1",
+        "family_id": "F1",
+        "fields": {
+            "document_type": "renewal",
+            "customer_name": "Acme Corp",
+            "document_number": "RNW-1",
+            "references_document": "OF-1",
+            "effective_date": "2026-01-01",
+            "service_start_date": "2026-01-01",
+            "term_end_date": "2026-12-31",
+            "billing_frequency": "quarterly",
+            "currency": "USD",
+            "line_items": [{"sku": "SKU-1", "description": "Core Seat"}],
+            "one_time_charges": [],
+        },
+        "evidence": [
+            {"field": "billing_frequency", "text": "Quarterly", "page": 1},
+            {"field": "currency", "text": "USD", "page": 1},
+        ],
+    }
+    amd_pre_rnw = {
+        "doc_id": "AMD-1",
+        "family_id": "F1",
+        "fields": {
+            "document_type": "amendment",
+            "customer_name": "Acme Corp",
+            "document_number": "AMD-1",
+            "references_document": "OF-1",
+            "effective_date": "2025-08-01",
+            "billing_frequency": "monthly",
+            "currency": "USD",
+            "line_items": [],
+            "one_time_charges": [],
+        },
+        "evidence": [
+            {"field": "billing_frequency", "text": "per unit / month", "page": 1},
+            {"field": "currency", "text": "USD", "page": 1},
+        ],
+    }
+
+    # Case 1: Pre-renewal amendment blocks OF-1 Q3-Q4, while RNW-1 starts clean (all 4 quarters scheduled).
+    res_pre_only = build_expected_schedule(
+        [y1_term, y2_term], [of_rec, rnw_rec, amd_pre_rnw]
+    )
+    rnw_lines_pre = [ln for ln in res_pre_only.lines if ln.term_document == "RNW-1"]
+    assert len(rnw_lines_pre) == 4
+    assert not [u for u in res_pre_only.unscheduled_segments if u.term_document == "RNW-1"]
+
+    # Case 2: Amendment during renewal window (2026-05-15) blocks RNW-1 Q2-Q4 while keeping RNW-1 Q1 scheduled.
+    amd_in_rnw = {
+        **amd_pre_rnw,
+        "doc_id": "AMD-2",
+        "fields": {
+            **amd_pre_rnw["fields"],
+            "document_number": "AMD-2",
+            "effective_date": "2026-05-15",
+        },
+    }
+    res_with_rnw_amd = build_expected_schedule(
+        [y1_term, y2_term], [of_rec, rnw_rec, amd_pre_rnw, amd_in_rnw]
+    )
+    rnw_lines = [ln for ln in res_with_rnw_amd.lines if ln.term_document == "RNW-1"]
+    rnw_unsched = [
+        u for u in res_with_rnw_amd.unscheduled_segments if u.term_document == "RNW-1"
+    ]
+    assert len(rnw_lines) == 1
+    assert (rnw_lines[0].period_start, rnw_lines[0].period_end) == (
+        date(2026, 1, 1),
+        date(2026, 3, 31),
+    )
+    assert len(rnw_unsched) == 3
+    assert all("billing_frequency" in u.reason for u in rnw_unsched)

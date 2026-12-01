@@ -1,9 +1,12 @@
-"""Assign a conservative frequency to a reconstructed term.
+"""Assign an evidenced or inherited billing frequency to a reconstructed term.
 
-The caller must supply the complete document family. This prototype uses
-recorded dates and evidence entries; it does not verify them against PDFs.
+Requires the complete document family. Carries an order form's explicit billing
+frequency forward across amendments that leave ``billing_frequency`` unstated,
+while routing segments affected by unverified or conflicting amendment
+frequencies to ``unknown`` for manual review.
 """
 
+from dataclasses import replace
 from datetime import date
 
 from .term_context import SourcedText, extract_billing_context
@@ -141,6 +144,16 @@ def frequency_for_term(term, documents):
     window_start, _, source_document = matching_windows[0]
     window_type = source_document["fields"]["document_type"]
 
+    try:
+        window_context = extract_billing_context(source_document)
+    except ValueError as error:
+        return _unknown(f"Billing context needs review: {error}")
+
+    if window_context.billing_frequency.status != "explicit":
+        return window_context.billing_frequency
+
+    inherited_across_amendment = False
+
     for doc in documents:
         doc_type = doc["fields"]["document_type"]
 
@@ -158,9 +171,28 @@ def frequency_for_term(term, documents):
             )
 
             if relevant_to_window and effective_date <= term.end_date:
-                return _unknown(
-                    "An amendment may affect frequency in this segment"
+                has_freq_field = doc["fields"].get("billing_frequency") is not None
+                has_freq_evidence = any(
+                    isinstance(entry, dict)
+                    and entry.get("field") == "billing_frequency"
+                    for entry in doc.get("evidence", [])
                 )
+                if has_freq_field or has_freq_evidence:
+                    try:
+                        amd_context = extract_billing_context(doc)
+                    except ValueError as error:
+                        return _unknown(f"Amendment billing context needs review: {error}")
+
+                    if (
+                        amd_context.billing_frequency.status != "explicit"
+                        or amd_context.billing_frequency.value
+                        != window_context.billing_frequency.value
+                    ):
+                        return _unknown(
+                            "Amendment contains unverified or conflicting billing_frequency"
+                        )
+
+                inherited_across_amendment = True
 
         elif doc_type == "termination":
             termination_date = _recorded_date(doc, "termination_date")
@@ -171,9 +203,7 @@ def frequency_for_term(term, documents):
             if term.end_date > termination_date:
                 return _unknown("Term extends beyond termination")
 
-    try:
-        context = extract_billing_context(source_document)
-    except ValueError as error:
-        return _unknown(f"Billing context needs review: {error}")
+    if inherited_across_amendment:
+        return replace(window_context.billing_frequency, status="inherited")
 
-    return context.billing_frequency
+    return window_context.billing_frequency

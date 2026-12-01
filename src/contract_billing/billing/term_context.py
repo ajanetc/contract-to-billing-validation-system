@@ -1,7 +1,8 @@
-"""Read sourced billing frequency and currency from one document.
+"""Extract evidenced billing frequency and currency context from one document.
 
-This checks supported recorded values and quote formats. It does not verify
-quotes against the PDF or determine which terms inherit these values.
+Verifies that recorded frequency and currency values match unambiguous English
+or Spanish tokens in their supporting evidence quotes. PDF page verification and
+cross-document inheritance are handled by downstream validation modules.
 """
 
 import re
@@ -12,7 +13,7 @@ from typing import Literal
 @dataclass(frozen=True)
 class SourcedText:
     value: str | None
-    status: Literal["explicit", "unknown"]
+    status: Literal["explicit", "inherited", "unknown"]
     source_document: str | None = None
     quote: str | None = None
     page: int | None = None

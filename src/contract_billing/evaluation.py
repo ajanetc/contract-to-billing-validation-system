@@ -28,11 +28,13 @@ from .billing.family_validation import (
     validate_family_extractions,
 )
 from .billing.one_time_comparison import compare_one_time_items
+from .billing.schedule import TermWindow
 from .evaluate_extraction import HEADER_FIELDS, score_header_fields
 from .pdf_reader import read_pdf_pages
 from .prompts import PROMPT_REVISION
 from .record_evaluation import score_line_items, score_one_time_charges
 from .review_extraction import review_saved_extraction
+from .schemas import BillingFrequency
 from .validate_extraction import parse_saved_extraction
 
 ZERO = Decimal("0.00")
@@ -740,6 +742,16 @@ def _family_needs_actionable_review(rep: FamilyValidationReport) -> bool:
     if rep.skipped_recurring_fields:
         return True
 
+    # Any confirmed mismatch whose dollar variance could not be quantified
+    # (e.g., due to an unstated narrative discount on the affected segment)
+    # requires human review to establish exposure.
+    for f, exp in zip(rep.recurring_findings, rep.recurring_exposures):
+        if f.status == "mismatch" and exp.basis == "unknown":
+            return True
+    for ot_f, ot_exp in zip(rep.one_time_findings, rep.one_time_exposures):
+        if ot_f.status == "mismatch" and ot_exp.basis == "unknown":
+            return True
+
     for row in rep.recurring_rows:
         disc = row.get("discount_percent")
         if disc not in (None, "", 0, Decimal("0")) and Decimal(str(disc)) > 0:
@@ -796,8 +808,6 @@ MISSED = "missed"
 
 MODE_AUTOMATIC = "automatic"
 MODE_SIMULATED_REVIEW = "simulated_perfect_review"
-
-EVIDENCE_GATE_PREFIX = "Evidence check failed"
 
 _RECURRING_FIELDS_BY_ERROR_TYPE: dict[str, frozenset[str]] = {
     "quantity_mismatch": frozenset({"quantity"}),
@@ -1056,6 +1066,46 @@ def count_review_findings(report: FamilyValidationReport) -> int:
     )
 
 
+def _true_windows_for_family(
+    fid: str, t_rows: list[dict], sched_rows: list[dict]
+) -> tuple[TermWindow, ...]:
+    by_doc: dict[str, list[dict]] = defaultdict(list)
+    for r in sched_rows:
+        if r["charge_type"] == "recurring":
+            by_doc[r["term_document"]].append(r)
+
+    windows: list[TermWindow] = []
+    for term_doc, doc_rows in by_doc.items():
+        w_start = min(date.fromisoformat(r["period_start"]) for r in doc_rows)
+        w_end = max(date.fromisoformat(r["period_end"]) for r in doc_rows)
+        w_curr = doc_rows[0]["currency"]
+        matching_term = next(
+            (
+                tr
+                for tr in t_rows
+                if date.fromisoformat(tr["start_date"]) <= w_end
+                and date.fromisoformat(tr["end_date"]) >= w_start
+            ),
+            None,
+        )
+        if matching_term is None:
+            continue
+        windows.append(
+            TermWindow(
+                family_id=fid,
+                term_document=term_doc,
+                start=w_start,
+                end=w_end,
+                billing_frequency=BillingFrequency(
+                    matching_term["billing_frequency"]
+                ),
+                currency=w_curr,
+            )
+        )
+    windows.sort(key=lambda w: w.start)
+    return tuple(windows)
+
+
 def _true_one_time_like(fid: str, sched_rows: list[dict]) -> list[dict]:
     return [
         {
@@ -1201,10 +1251,15 @@ def evaluate_end_to_end_vs_truth(
         all_planted.extend(errors_by_fam[fid])
         t_rows = true_terms_by_fam[fid]
         s_rows = setup_by_fam[fid]
+        true_windows = _true_windows_for_family(
+            fid, t_rows, true_sched_by_fam[fid]
+        )
         rec_findings = compare_billing_setup(
             t_rows, s_rows, fields=ALL_RECURRING_FIELDS
         )
-        rec_exp = estimate_recurring_exposures(rec_findings, t_rows, s_rows)
+        rec_exp = estimate_recurring_exposures(
+            rec_findings, t_rows, s_rows, reference_windows=true_windows
+        )
         true_rec_mismatches_by_fam[fid] = [
             f for f in rec_findings if f.status == "mismatch"
         ]
@@ -1242,20 +1297,23 @@ def evaluate_end_to_end_vs_truth(
             blocked_families[fid] = f"Parse gate: {type(exc).__name__}: {exc}"
             continue
         pages = {d["doc_id"]: read_pdf_pages(data_path / d["file"]) for d in drows}
-        try:
-            reports_by_fam[fid] = validate_family_extractions(
-                family_id=fid,
-                document_ids=doc_ids,
-                extractions_by_doc=extractions,
-                pages_by_doc=pages,
-                configured_recurring_rows=setup_rows,
-                configured_one_time_rows=ot_rows,
-                require_verified_evidence=True,
+        rep = validate_family_extractions(
+            family_id=fid,
+            document_ids=doc_ids,
+            extractions_by_doc=extractions,
+            pages_by_doc=pages,
+            configured_recurring_rows=setup_rows,
+            configured_one_time_rows=ot_rows,
+            require_verified_evidence=True,
+        )
+        if rep.status in ("blocked_evidence", "customer_mismatch"):
+            blocked_families[fid] = rep.status_reason
+        elif rep.status in ("evaluated", "missing_setup"):
+            reports_by_fam[fid] = rep
+        else:
+            raise ValueError(
+                f"Unexpected family validation status for {fid}: {rep.status!r}"
             )
-        except ValueError as exc:
-            if not str(exc).startswith(EVIDENCE_GATE_PREFIX):
-                raise
-            blocked_families[fid] = f"{type(exc).__name__}: {exc}"
 
     false_alarms = 0
     review_findings = 0

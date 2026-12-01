@@ -13,7 +13,12 @@ from ..money import round_money, to_money
 from ..schemas import BillingFrequency, EffectiveTerm
 from .comparison import ComparisonResult, SUPPORTED_FREQUENCIES
 from .one_time_comparison import OneTimeFinding
-from .schedule import TermWindow, billing_periods, recurring_amount
+from .schedule import (
+    TermWindow,
+    billing_period_cycles,
+    period_recurring_amount,
+    recurring_amount,
+)
 
 ZERO = Decimal("0.00")
 
@@ -78,8 +83,10 @@ def _parse_optional_date(raw) -> date | None:
     return date.fromisoformat(str(raw))
 
 
-def _row_matches_range(row: dict, sku: str, start: date, end: date) -> bool:
-    if row.get("sku") != sku:
+def _row_matches_range(
+    row: dict, family_id: str, sku: str, start: date, end: date
+) -> bool:
+    if row.get("family_id") != family_id or row.get("sku") != sku:
         return False
     row_start = _parse_optional_date(row.get("start_date"))
     row_end = _parse_optional_date(row.get("end_date"))
@@ -142,11 +149,32 @@ def _row_to_effective_term(
     )
 
 
+def _find_reference_window(
+    reference_windows: list[TermWindow] | tuple[TermWindow, ...],
+    family_id: str,
+    freq: BillingFrequency,
+    currency: str,
+    start: date,
+    end: date,
+) -> TermWindow | None:
+    for ref_w in reference_windows:
+        if (
+            ref_w.family_id == family_id
+            and ref_w.billing_frequency == freq
+            and ref_w.currency == currency
+            and ref_w.start <= start
+            and end <= ref_w.end
+        ):
+            return ref_w
+    return None
+
+
 def _accrued_amount(
     row: dict,
     start: date,
     end: date,
     currency: str,
+    reference_windows: list[TermWindow] | tuple[TermWindow, ...] = (),
 ) -> Decimal | None:
     term = _row_to_effective_term(row, start, end, currency)
     if term is None:
@@ -154,18 +182,32 @@ def _accrued_amount(
 
     raw_freq = row.get("billing_frequency")
     if raw_freq in SUPPORTED_FREQUENCIES:
+        freq_enum = BillingFrequency(raw_freq)
+        ref_w = _find_reference_window(
+            reference_windows, term.family_id, freq_enum, currency, start, end
+        )
+        if ref_w is not None:
+            return sum(
+                (
+                    round_money(period_recurring_amount([term], bp))
+                    for bp in billing_period_cycles(ref_w)
+                    if bp.end >= start and bp.start <= end
+                ),
+                ZERO,
+            )
+
         window = TermWindow(
             family_id=term.family_id,
             term_document="exposure",
             start=start,
             end=end,
-            billing_frequency=BillingFrequency(raw_freq),
+            billing_frequency=freq_enum,
             currency=currency,
         )
         return sum(
             (
-                round_money(recurring_amount([term], p_start, p_end))
-                for p_start, p_end in billing_periods(window)
+                round_money(period_recurring_amount([term], bp))
+                for bp in billing_period_cycles(window)
             ),
             ZERO,
         )
@@ -178,6 +220,7 @@ def _first_period_amount(
     start: date,
     end: date,
     currency: str,
+    reference_windows: list[TermWindow] | tuple[TermWindow, ...] = (),
 ) -> Decimal | None:
     raw_freq = row.get("billing_frequency")
     if raw_freq not in SUPPORTED_FREQUENCIES:
@@ -187,19 +230,30 @@ def _first_period_amount(
     if term is None:
         return None
 
-    window = TermWindow(
-        family_id=term.family_id,
-        term_document="exposure",
-        start=start,
-        end=end,
-        billing_frequency=BillingFrequency(raw_freq),
-        currency=currency,
+    freq_enum = BillingFrequency(raw_freq)
+    ref_w = _find_reference_window(
+        reference_windows, term.family_id, freq_enum, currency, start, end
     )
-    periods = billing_periods(window)
+    if ref_w is not None:
+        periods = [
+            bp
+            for bp in billing_period_cycles(ref_w)
+            if bp.end >= start and bp.start <= end
+        ]
+    else:
+        window = TermWindow(
+            family_id=term.family_id,
+            term_document="exposure",
+            start=start,
+            end=end,
+            billing_frequency=freq_enum,
+            currency=currency,
+        )
+        periods = billing_period_cycles(window)
+
     if not periods:
         return ZERO
-    p_start, p_end = periods[0]
-    return round_money(recurring_amount([term], p_start, p_end))
+    return round_money(period_recurring_amount([term], periods[0]))
 
 
 def _resolve_currency(
@@ -246,6 +300,7 @@ def estimate_recurring_exposures(
     expected_rows: list[dict],
     configured_rows: list[dict],
     default_currency: str | None = None,
+    reference_windows: list[TermWindow] | tuple[TermWindow, ...] = (),
 ) -> list[FindingExposure]:
     """Compute dollar exposure for each recurring comparison finding."""
     exposures: list[FindingExposure] = []
@@ -254,13 +309,21 @@ def estimate_recurring_exposures(
         exp_matches = [
             r for r in expected_rows
             if _row_matches_range(
-                r, finding.sku, finding.start_date, finding.end_date
+                r,
+                finding.family_id,
+                finding.sku,
+                finding.start_date,
+                finding.end_date,
             )
         ]
         act_matches = [
             r for r in configured_rows
             if _row_matches_range(
-                r, finding.sku, finding.start_date, finding.end_date
+                r,
+                finding.family_id,
+                finding.sku,
+                finding.start_date,
+                finding.end_date,
             )
         ]
 
@@ -288,6 +351,16 @@ def estimate_recurring_exposures(
             )
             continue
 
+        if finding.field == "currency":
+            exposures.append(
+                _unknown_exposure(
+                    "recurring",
+                    None,
+                    "Currency differs across expected and configured rows; cannot compute single-currency variance",
+                )
+            )
+            continue
+
         if currency is None:
             exposures.append(
                 _unknown_exposure(
@@ -309,11 +382,23 @@ def estimate_recurring_exposures(
                 )
                 continue
 
+            cadence_act_row = {
+                **exp_row,
+                "billing_frequency": act_row.get("billing_frequency"),
+            }
             exp_first = _first_period_amount(
-                exp_row, finding.start_date, finding.end_date, currency
+                exp_row,
+                finding.start_date,
+                finding.end_date,
+                currency,
+                reference_windows=reference_windows,
             )
             act_first = _first_period_amount(
-                act_row, finding.start_date, finding.end_date, currency
+                cadence_act_row,
+                finding.start_date,
+                finding.end_date,
+                currency,
+                reference_windows=reference_windows,
             )
             if exp_first is None or act_first is None:
                 exposures.append(
@@ -344,14 +429,22 @@ def estimate_recurring_exposures(
             ZERO
             if exp_row is None
             else _accrued_amount(
-                exp_row, finding.start_date, finding.end_date, currency
+                exp_row,
+                finding.start_date,
+                finding.end_date,
+                currency,
+                reference_windows=reference_windows,
             )
         )
         actual_amount = (
             ZERO
             if act_row is None
             else _accrued_amount(
-                act_row, finding.start_date, finding.end_date, currency
+                act_row,
+                finding.start_date,
+                finding.end_date,
+                currency,
+                reference_windows=reference_windows,
             )
         )
 

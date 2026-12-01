@@ -67,6 +67,7 @@ def build_markdown_report(
     }
     with (data_dir / "documents_index.csv").open(newline="", encoding="utf-8") as fh:
         idx_by_doc = {r["doc_id"]: r for r in csv.DictReader(fh)}
+    total_corpus_docs = len(idx_by_doc)
 
     saved_a = load_saved_by_doc(
         results_dir=results_dir,
@@ -98,13 +99,66 @@ def build_markdown_report(
         )
     routing = run_routing_experiment(routing_rows)
 
+    positive_doc_ids = {r["doc_id"] for r in routing_rows if r["y_true"] == 1}
+    rec_by_doc = {r.doc_id: r for r in summary_a.document_records}
+    error_modes: set[str] = set()
+    for doc_id in sorted(positive_doc_ids):
+        rec = rec_by_doc.get(doc_id)
+        if rec is None:
+            continue
+        if not rec.parse_passed:
+            error_modes.add("schema/JSON parse failure")
+            continue
+        if rec.missing_record_count > 0:
+            error_modes.add(f"{rec.document_type} missing record")
+        for iss in rec.issues:
+            kind = iss.get("kind")
+            if kind == "incorrect_field":
+                if iss.get("expected") is None:
+                    error_modes.add(
+                        f"{rec.document_type} spurious `{iss['field']}`"
+                    )
+                else:
+                    error_modes.add(
+                        f"{rec.document_type} `{iss['field']}` value mismatch"
+                    )
+            elif kind == "missing_explicit_field":
+                error_modes.add(
+                    f"{rec.document_type} missing `{iss['field']}`"
+                )
+            elif kind == "unexpected_record":
+                error_modes.add(
+                    f"{rec.document_type} unexpected `{iss['section']}` record"
+                )
+            elif kind == "ambiguous_record":
+                error_modes.add(
+                    f"{rec.document_type} duplicate `{iss['section']}` record"
+                )
+
+    if len(error_modes) == 1:
+        observed_mode = next(iter(error_modes))
+        error_mode_sentence = (
+            f"All `{routing.n_positive_documents}` true field/record error document(s) "
+            f"in this batch share a single homogeneous failure mode ({observed_mode})."
+        )
+    elif len(error_modes) > 1:
+        modes_str = ", ".join(sorted(error_modes))
+        error_mode_sentence = (
+            f"Observed `{len(error_modes)}` distinct error modes across "
+            f"`{routing.n_positive_documents}` positive document(s): {modes_str}."
+        )
+    else:
+        error_mode_sentence = (
+            "No true field/record extraction errors were observed in this batch."
+        )
+
     lines = [
         "# Day 4 Evaluation Report (Synthetic Benchmark)",
         "",
         f"- **Model:** `{model}`",
         f"- **Prompt revision:** `{revision}`",
-        f"- **Prompt A documents evaluated:** `{summary_a.documents_evaluated}` of `125`",
-        f"- **Prompt B documents evaluated:** `{summary_b.documents_evaluated}` of `125`",
+        f"- **Prompt A documents evaluated:** `{summary_a.documents_evaluated}` of `{total_corpus_docs}`",
+        f"- **Prompt B documents evaluated:** `{summary_b.documents_evaluated}` of `{total_corpus_docs}`",
         "",
         "> All contracts, customers, and billing setups are synthetic. Results below reflect an experimental evaluation on saved responses, not production claims.",
         "",
@@ -118,7 +172,7 @@ def build_markdown_report(
         f"- **Total tokens & estimated API cost:** `{summary_a.total_input_tokens:,}` in / `{summary_a.total_output_tokens:,}` out (`${summary_a.total_estimated_cost_usd}`)",
         f"- **Mean latency (`elapsed_seconds`):** `{summary_a.mean_elapsed_seconds}s` across `{summary_a.elapsed_recorded_count}` timed calls",
         "",
-        "> *Scoring note:* `applicable_fields` equals non-null ground-truth fields plus any spurious non-null predictions on absent clauses (e.g., 14 amendment `billing_frequency` hallucinations expand `billing_frequency` from `65` to `79`). Wilson 95% intervals treat field trials as i.i.d. approximations across documents.",
+        "> *Scoring note:* `applicable_fields` equals non-null ground-truth fields plus any spurious non-null predictions on absent clauses. Wilson 95% intervals treat field trials as i.i.d. approximations across documents.",
         "",
         "### By Document Type",
         "| Document Type | Accuracy [95% CI] (Correct / Applicable) |",
@@ -190,7 +244,7 @@ def build_markdown_report(
         "",
         f"- **Dataset:** `{routing.n_documents}` documents across `{routing.n_families}` families (`{routing.n_positive_documents}` documents with a true field/record extraction error against `answer_key.json`).",
         f"- **Cross-validation:** `{routing.n_folds}`-fold `StratifiedGroupKFold` grouped by `family_id` ({routing.note})",
-        "- **Interpretation note:** All `14` true field-value errors in this synthetic batch are a single homogeneous failure mode (amendments hallucinating `billing_frequency`), linearly separable via `is_amendment` + `extracted_has_frequency`. `rule_domain_invariants_in_sample` intentionally also routes `34` value-accurate documents with unverified PDF quotes or underived discount end dates as governance/audit holds (counted here as `FP` against value-only `y_true`).",
+        f"- **Interpretation note:** {error_mode_sentence} `rule_domain_invariants_in_sample` intentionally also routes `{routing.rule_domain_invariants.fp}` value-accurate documents with unverified PDF quotes or underived discount end dates as governance/audit holds (counted here as `FP` against value-only `y_true`).",
         "",
         "| Router | Precision | Recall (% Errors Caught) | F1 | % Sent to Review | TP / FP / TN / FN |",
         "|---|---:|---:|---:|---:|---|",

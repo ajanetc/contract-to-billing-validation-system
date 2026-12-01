@@ -1,14 +1,14 @@
-"""Compare expected one-time schedule entries with billing setup items.
+"""Compare expected or extracted one-time fees and credits against setup items.
 
-This is a prototype for the synthetic dataset. It compares an expected
-billing period with the configured charge date; it does not establish
-the exact charge date required by a contract.
+Supports both schedule-period reconciliation (``compare_one_time_items``) and
+direct comparison from AI-extracted one-time charges
+(``compare_extracted_one_time_items``), routing missing structured charge dates
+to ``needs_review`` rather than inventing timing.
 """
 
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date
-from decimal import Decimal
 from typing import Literal
 
 from ..money import to_money

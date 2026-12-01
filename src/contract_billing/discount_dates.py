@@ -1,16 +1,19 @@
-"""Conservative discount-end-date derivation for the prototype.
+"""Conservative discount-end-date derivation from recorded evidence quotes.
 
-This checks recorded evidence formats, not whether quotes appear in the PDF
-or whether they fully support the contractual interpretation.
+Supports explicit English and Spanish calendar/numeric dates, relative service-start
+offsets, numeric and word-form discount percentages, month durations, and full-term
+clauses. Ambiguous, conflicting, or conditional wording remains ``unknown`` so
+downstream validation routes it to review rather than guessing an end date.
 """
 
 import re
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 from decimal import Decimal
 from typing import Literal
 
 from .dates import add_months
+from .number_words import parse_number_word
 
 
 @dataclass(frozen=True)
@@ -28,6 +31,21 @@ class SourcedDate:
     sources: tuple[EvidenceSource, ...] = ()
 
 
+ENGLISH_MONTHS = {
+    "january": 1,
+    "february": 2,
+    "march": 3,
+    "april": 4,
+    "may": 5,
+    "june": 6,
+    "july": 7,
+    "august": 8,
+    "september": 9,
+    "october": 10,
+    "november": 11,
+    "december": 12,
+}
+
 SPANISH_MONTHS = {
     "enero": 1,
     "febrero": 2,
@@ -42,6 +60,42 @@ SPANISH_MONTHS = {
     "noviembre": 11,
     "diciembre": 12,
 }
+
+_EN_MONTH_ALT = "|".join(ENGLISH_MONTHS)
+_ISO_DATE_RE = re.compile(r"(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)")
+_EN_MDY_TEXT_RE = re.compile(
+    rf"\b({_EN_MONTH_ALT})\s+(\d{{1,2}}),\s*(\d{{4}})\b",
+    flags=re.IGNORECASE,
+)
+_EN_DMY_TEXT_RE = re.compile(
+    rf"(?<!\d)(\d{{1,2}})\s+({_EN_MONTH_ALT})\s+(\d{{4}})(?!\d)",
+    flags=re.IGNORECASE,
+)
+_ES_DMY_TEXT_RE = re.compile(
+    r"(?<!\d)(\d{1,2})\s+de\s+([a-záéíóúñ]+)\s+de\s+(\d{4})(?!\d)",
+    flags=re.IGNORECASE,
+)
+_SLASH_DATE_RE = re.compile(r"(?<!\d)(\d{2})/(\d{2})/(\d{4})(?!\d)")
+
+_CONDITIONAL_RE = re.compile(
+    r"\b(?:if|unless|provided\s+that|subject\s+to|conditioned\s+on|"
+    r"si|salvo|sujeto\s+a|condicionado\s+a)\b",
+    flags=re.IGNORECASE,
+)
+_FULL_TERM_CONFLICT_RE = re.compile(
+    r"\b(?:full\s+term|todo\s+el\s+(?:plazo|per[ií]odo))\b",
+    flags=re.IGNORECASE,
+)
+_DURATION_CONFLICT_RE = re.compile(
+    r"\b(?:for\s+the\s+first\s+(?:(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\s+[a-z]+|[a-z0-9-]+)\s+months?|"
+    r"durante\s+los\s+primeros\s+[a-záéíóú0-9-]+(?:\s+y\s+[a-záéíóú]+)?\s+meses)\b",
+    flags=re.IGNORECASE,
+)
+_NUMERIC_PERCENT_RE = re.compile(r"(?<!\d)(\d+(?:[.,]\d+)?)\s*%")
+_WORD_PERCENT_RE = re.compile(
+    r"(?<![a-záéíóú-])((?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\s+[a-z]+|[a-záéíóú0-9-]+(?:\s+y\s+[a-záéíóú]+)?)\s+(?:percent|por\s+ciento)\b",
+    flags=re.IGNORECASE,
+)
 
 
 def _evidence_source(document, field):
@@ -77,104 +131,132 @@ def _evidence_source(document, field):
     )
 
 
-_RELATIVE_WORD_DAYS = {
-    "thirty": 30,
-    "treinta": 30,
-    "forty-five": 45,
-    "cuarenta y cinco": 45,
-}
-
-
-def _date_from_supported_quote(quote):
-    """Parse an exact ISO or supported English/Spanish date quote."""
+def _date_from_supported_quote(quote: str, language: str | None = None) -> date | None:
+    """Extract a single unambiguous supported date from an evidence quote."""
     text = quote.strip()
+    if not text or _CONDITIONAL_RE.search(text):
+        return None
 
-    try:
-        return date.fromisoformat(text)
-    except ValueError:
-        pass
+    found: set[date] = set()
 
-    for date_format in ("%B %d, %Y", "%d %B %Y"):
+    for match in _ISO_DATE_RE.finditer(text):
         try:
-            return datetime.strptime(text, date_format).date()
+            found.add(
+                date(int(match.group(1)), int(match.group(2)), int(match.group(3)))
+            )
         except ValueError:
-            continue
+            return None
 
-    spanish = _spanish_date_from_quote(text)
-    if spanish is not None:
-        return spanish
+    for match in _EN_MDY_TEXT_RE.finditer(text):
+        month = ENGLISH_MONTHS[match.group(1).lower()]
+        try:
+            found.add(date(int(match.group(3)), month, int(match.group(2))))
+        except ValueError:
+            return None
 
-    effective_spanish = re.fullmatch(
-        r"entra en vigor el (.+)",
-        text,
-        flags=re.IGNORECASE,
-    )
-    if effective_spanish is not None:
-        return _spanish_date_from_quote(effective_spanish.group(1))
+    for match in _EN_DMY_TEXT_RE.finditer(text):
+        month = ENGLISH_MONTHS[match.group(2).lower()]
+        try:
+            found.add(date(int(match.group(3)), month, int(match.group(1))))
+        except ValueError:
+            return None
 
-    return None
+    for match in _ES_DMY_TEXT_RE.finditer(text):
+        month = SPANISH_MONTHS.get(match.group(2).lower())
+        if month is None:
+            return None
+        try:
+            found.add(date(int(match.group(3)), month, int(match.group(1))))
+        except ValueError:
+            return None
+
+    for match in _SLASH_DATE_RE.finditer(text):
+        first, second, year = (
+            int(match.group(1)),
+            int(match.group(2)),
+            int(match.group(3)),
+        )
+        if language == "en":
+            month, day = first, second
+        elif language == "es":
+            day, month = first, second
+        else:
+            # Without explicit document language, MM/DD vs. DD/MM is ambiguous.
+            return None
+        try:
+            found.add(date(year, month, day))
+        except ValueError:
+            return None
+
+    if len(found) != 1:
+        return None
+
+    return next(iter(found))
 
 
-def _relative_days_from_quote(quote):
+def _parse_supported_int_token(raw_token: str) -> int | None:
+    return parse_number_word(raw_token)
+
+
+def _relative_days_from_quote(quote: str) -> int | None:
     """Parse supported English or Spanish relative service-start wording."""
-    text = quote.strip()
+    text = " ".join(quote.strip().split())
+    if _CONDITIONAL_RE.search(text):
+        return None
+
     patterns = (
-        r"([a-z0-9-]+)\s+days after the effective date",
-        r"(?:el plazo de suscripci[oó]n comienza\s+)?([a-z0-9-]+(?:\s+y\s+[a-z]+)?)\s+d[ií]as despu[eé]s de la fecha de entrada en vigor",
+        r"(?:(?:service start date|the subscription term begins)\s+)?"
+        r"([a-z0-9-]+(?:\s+[a-z0-9-]+)?)\s+days after the effective date\.?",
+        r"(?:(?:fecha de inicio del servicio|el plazo de suscripci[oó]n comienza)\s+)?"
+        r"([a-záéíóú0-9-]+(?:\s+y\s+[a-záéíóú]+|\s+[a-záéíóú0-9-]+)?)\s+"
+        r"d[ií]as despu[eé]s de la fecha de entrada en vigor\.?",
     )
 
     for pattern in patterns:
         match = re.fullmatch(pattern, text, flags=re.IGNORECASE)
         if match is None:
             continue
-
-        token = " ".join(match.group(1).lower().split())
-        if token.isdigit():
-            return int(token)
-        if token in _RELATIVE_WORD_DAYS:
-            return _RELATIVE_WORD_DAYS[token]
+        return _parse_supported_int_token(match.group(1))
 
     return None
 
 
-def _spanish_date_from_quote(quote):
-    """Parse an exact Spanish date such as '15 de agosto de 2026'."""
-    match = re.fullmatch(
-        r"(\d{1,2}) de ([a-z]+) de (\d{4})",
-        quote.strip(),
-        flags=re.IGNORECASE,
-    )
+def _percents_in_quote(quote: str) -> set[Decimal] | None:
+    """Extract percentage values from a quote, returning None on unsupported tokens."""
+    found: set[Decimal] = set()
 
-    if match is None:
-        return None
+    for match in _NUMERIC_PERCENT_RE.finditer(quote):
+        found.add(Decimal(match.group(1).replace(",", ".")))
 
-    day = int(match.group(1))
-    month = SPANISH_MONTHS.get(match.group(2).lower())
-    year = int(match.group(3))
+    for match in _WORD_PERCENT_RE.finditer(quote):
+        parsed = _parse_supported_int_token(match.group(1))
+        if parsed is None:
+            return None
+        found.add(Decimal(parsed))
 
-    if month is None:
-        return None
+    return found
 
-    try:
-        return date(year, month, day)
-    except ValueError:
-        return None
+
+def _quote_matches_percent(quote: str, expected_percent: Decimal) -> bool:
+    percents = _percents_in_quote(quote)
+    return percents is not None and percents == {expected_percent}
 
 
 def _supported_start_sources(document, start_date):
     """Return sources for a supported start date, or None if unknown."""
     start_source = _evidence_source(document, "service_start_date")
-
     if start_source is None:
         return None
 
-    # Exact ISO service-start quote.
-    if start_source.quote.strip() == start_date.isoformat():
-        return (start_source,)
+    language = document.get("fields", {}).get("language")
 
-    # Exact Spanish calendar date that agrees with the recorded start.
-    if _spanish_date_from_quote(start_source.quote) == start_date:
-        return (start_source,)
+    # Direct calendar or language-disambiguated numeric service-start quote.
+    if _relative_days_from_quote(start_source.quote) is None:
+        quoted_start = _date_from_supported_quote(
+            start_source.quote, language=language
+        )
+        if quoted_start == start_date:
+            return (start_source,)
 
     # Supported English or Spanish relative-date wording.
     quoted_days = _relative_days_from_quote(start_source.quote)
@@ -197,9 +279,8 @@ def _supported_start_sources(document, start_date):
         return None
 
     quoted_effective_date = _date_from_supported_quote(
-        effective_source.quote
+        effective_source.quote, language=language
     )
-
     if quoted_effective_date != effective_date:
         return None
 
@@ -225,13 +306,18 @@ def _derive_full_term_end(document, index, start_date, discount_percent):
     if discount_source is None or end_source is None:
         return SourcedDate(value=None, status="unknown")
 
-    match = re.fullmatch(
-        r"(\d+(?:\.\d+)?)%\s+for the full term",
-        discount_source.quote.strip(),
-        flags=re.IGNORECASE,
-    )
+    disc_text = " ".join(discount_source.quote.strip().split())
+    if _CONDITIONAL_RE.search(disc_text) or _DURATION_CONFLICT_RE.search(disc_text):
+        return SourcedDate(value=None, status="unknown")
 
-    if match is None or Decimal(match.group(1)) != discount_percent:
+    if re.search(
+        r"\b(?:for the full term|durante todo el plazo)\.?\s*$",
+        disc_text,
+        flags=re.IGNORECASE,
+    ) is None:
+        return SourcedDate(value=None, status="unknown")
+
+    if not _quote_matches_percent(disc_text, discount_percent):
         return SourcedDate(value=None, status="unknown")
 
     try:
@@ -241,8 +327,10 @@ def _derive_full_term_end(document, index, start_date, discount_percent):
     except (KeyError, TypeError, ValueError):
         return SourcedDate(value=None, status="unknown")
 
-    quoted_end = _date_from_supported_quote(end_source.quote)
-
+    language = document.get("fields", {}).get("language")
+    quoted_end = _date_from_supported_quote(
+        end_source.quote, language=language
+    )
     if quoted_end != term_end:
         return SourcedDate(value=None, status="unknown")
 
@@ -257,52 +345,40 @@ def _derive_full_term_end(document, index, start_date, discount_percent):
 
 
 def _duration_matches(quote, months, discount_source, discount_percent):
-    """Check the supported English or Spanish duration wording."""
-    english = re.fullmatch(
-        r"for the first (\d+) months?",
-        quote.strip(),
-        flags=re.IGNORECASE,
-    )
-
-    if english is not None:
-        return int(english.group(1)) == months
-
-    spanish = re.fullmatch(
-        r"(?:con un descuento del (\d+(?:[.,]\d+)?)\s*%\s+)?durante los primeros (\d+) meses",
-        quote.strip(),
-        flags=re.IGNORECASE,
-    )
-
-    if spanish is None or int(spanish.group(2)) != months:
+    """Check supported English or Spanish duration wording and percentage agreement."""
+    text = " ".join(quote.strip().split())
+    if _CONDITIONAL_RE.search(text) or _FULL_TERM_CONFLICT_RE.search(text):
         return False
 
-    if spanish.group(1) is not None:
-        inline_percent = Decimal(spanish.group(1).replace(",", "."))
-        if inline_percent != discount_percent:
-            return False
+    duration_patterns = (
+        r".*?\bfor the first\s+([a-z0-9-]+(?:\s+[a-z0-9-]+)?)\s+months?\.?",
+        r".*?\bdurante los primeros\s+([a-záéíóú0-9-]+(?:\s+y\s+[a-záéíóú]+|\s+[a-záéíóú0-9-]+)?)\s+meses\.?",
+    )
+    parsed_months = None
+    for pattern in duration_patterns:
+        match = re.fullmatch(pattern, text, flags=re.IGNORECASE)
+        if match is not None:
+            parsed_months = _parse_supported_int_token(match.group(1))
+            break
 
-    # For this Spanish case, require a matching percentage quote as well.
-    # Wording that includes additional conditions remains unknown.
+    if parsed_months != months:
+        return False
+
+    # If the duration quote also states a percentage, it must match discount_percent.
+    inline_percents = _percents_in_quote(text)
+    if inline_percents is None:
+        return False
+    if inline_percents and inline_percents != {discount_percent}:
+        return False
+
     if discount_source is None:
         return False
 
-    percent_match = re.fullmatch(
-        r"(?:con un descuento del\s+)?(\d+(?:[.,]\d+)?)\s*%(?:\s+durante los primeros (\d+) meses)?",
-        discount_source.quote.strip(),
-        flags=re.IGNORECASE,
-    )
-
-    if percent_match is None:
+    disc_text = " ".join(discount_source.quote.strip().split())
+    if _CONDITIONAL_RE.search(disc_text):
         return False
 
-    if (
-        percent_match.group(2) is not None
-        and int(percent_match.group(2)) != months
-    ):
-        return False
-
-    quoted_percent = Decimal(percent_match.group(1).replace(",", "."))
-    return quoted_percent == discount_percent
+    return _quote_matches_percent(disc_text, discount_percent)
 
 
 def derive_discount_end_date(document, index, start_date, discount_percent):
@@ -328,11 +404,9 @@ def derive_discount_end_date(document, index, start_date, discount_percent):
         document, f"line_items[{index}].discount_percent"
     )
 
-    # A month duration alongside these full-term phrases needs review.
-    if discount_source is not None and re.search(
-        r"\b(?:full\s+term|todo\s+el\s+(?:plazo|per[ií]odo))\b",
-        discount_source.quote,
-        flags=re.IGNORECASE,
+    # A month duration alongside full-term phrases needs review.
+    if discount_source is not None and _FULL_TERM_CONFLICT_RE.search(
+        discount_source.quote
     ):
         return SourcedDate(value=None, status="unknown")
 

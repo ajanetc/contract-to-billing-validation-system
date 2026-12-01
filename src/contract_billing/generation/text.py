@@ -55,7 +55,6 @@ L = {
         sign="Accepted and agreed by the authorized representatives of both parties.",
         unchanged="All other terms of the Order Form remain unchanged.",
         notice_date="Date of Notice", term_date="Termination Date",
-        currency_names={"USD": "USD", "EUR": "EUR"},
         boiler=[
             "1. Definitions. Capitalized terms not defined in this document have the meanings given in the Master Subscription Agreement between the parties.",
             "2. Confidentiality. Each party will protect the other party's confidential information with at least reasonable care and will use it only to perform under this agreement.",
@@ -85,7 +84,6 @@ L = {
         sign="Aceptado y acordado por los representantes autorizados de ambas partes.",
         unchanged="Las demás condiciones del Formulario de Pedido permanecen sin cambios.",
         notice_date="Fecha del Aviso", term_date="Fecha de Terminación",
-        currency_names={"USD": "USD", "EUR": "EUR"},
         boiler=[
             "1. Definiciones. Los términos en mayúscula no definidos en este documento tienen el significado establecido en el Contrato Marco de Suscripción entre las partes.",
             "2. Confidencialidad. Cada parte protegerá la información confidencial de la otra parte con un cuidado razonable y la utilizará únicamente para cumplir este contrato.",

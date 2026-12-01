@@ -1,7 +1,8 @@
-"""Early billing comparison prototype.
+"""Compare effective-dated recurring contract terms against billing setup rows.
 
-Coverage is always checked. Callers explicitly select which supported fields
-to compare. An empty result does not mean the complete setup is validated.
+Coverage is always checked across segment date boundaries. Callers explicitly
+select which recurring fields to compare; unknown values produce ``needs_review``
+findings rather than silent matches.
 """
 
 import re
@@ -18,11 +19,13 @@ DEFAULT_FIELDS = ("quantity", "unit_price")
 SUPPORTED_FIELDS = {
     "quantity",
     "unit_price",
+    "currency",
     "billing_frequency",
     "discount_percent",
     "discount_end_date",
 }
 SUPPORTED_FREQUENCIES = {"monthly", "quarterly", "annual"}
+SUPPORTED_CURRENCIES = {"USD", "EUR"}
 
 
 @dataclass(frozen=True)
@@ -92,6 +95,17 @@ def _frequency_value(raw):
         return value if value else None
 
     # Preserve an unsupported value for the review result.
+    return str(raw)
+
+
+def _currency_value(raw):
+    if raw is None:
+        return None
+
+    if isinstance(raw, str):
+        value = raw.strip()
+        return value.upper() if value else None
+
     return str(raw)
 
 
@@ -171,6 +185,8 @@ def _prepare(rows, fields):
                 prepared[field] = _quantity_value(raw)
             elif field == "unit_price":
                 prepared[field] = _price_value(raw)
+            elif field == "currency":
+                prepared[field] = _currency_value(raw)
             elif field == "billing_frequency":
                 prepared[field] = _frequency_value(raw)
             elif field == "discount_percent":
@@ -292,6 +308,11 @@ def compare_billing_setup(expected_rows, configured_rows, fields=None):
                 elif field == "billing_frequency" and (
                     expected_value not in SUPPORTED_FREQUENCIES
                     or actual_value not in SUPPORTED_FREQUENCIES
+                ):
+                    status = "needs_review"
+                elif field == "currency" and (
+                    expected_value not in SUPPORTED_CURRENCIES
+                    or actual_value not in SUPPORTED_CURRENCIES
                 ):
                     status = "needs_review"
                 elif expected_value != actual_value:

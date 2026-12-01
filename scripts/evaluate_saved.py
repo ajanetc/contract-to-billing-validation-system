@@ -12,7 +12,7 @@ from contract_billing.record_evaluation import (
     score_one_time_charges,
 )
 from contract_billing.review_extraction import review_saved_extraction
-from contract_billing.validate_extraction import validate_saved_extraction
+from contract_billing.validate_extraction import parse_saved_extraction
 
 
 def show_scores(title, scores):
@@ -40,14 +40,19 @@ def show_records(title, result):
             print(f"  {category}: {result[category]}")
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(
         description="Evaluate saved responses for one pilot document."
     )
     parser.add_argument("document_id")
     parser.add_argument("--revision", required=True)
     parser.add_argument("--model", required=True)
-    args = parser.parse_args()
+    parser.add_argument(
+        "--results-dir",
+        default="results/extractions",
+        help="Directory containing saved extraction JSON files.",
+    )
+    args = parser.parse_args(argv)
 
     answer_key = json.loads(
         Path("data/answer_key.json").read_text(encoding="utf-8")
@@ -65,7 +70,7 @@ def main():
     pages = read_pdf_pages(Path("data") / document["file"])
 
     saved = []
-    for path in Path("results/extractions").glob("*.json"):
+    for path in sorted(Path(args.results_dir).glob("*.json")):
         result = json.loads(path.read_text(encoding="utf-8"))
         if (
             result.get("document_id") == args.document_id
@@ -92,12 +97,16 @@ def main():
 
         print("Input tokens:", usage.get("input_tokens"))
         print("Output tokens:", usage.get("output_tokens"))
-        print("Validation passed:", review["validation_passed"])
+        print("Parse passed:", review["parse_passed"])
+        print("Strict conversion passed:", review["strict_conversion_passed"])
 
-        if not review["validation_passed"]:
-            print("Incomplete or invalid:", review["validation_error"])
+        if not review["parse_passed"]:
+            print("Parse error:", review["parse_error"])
             print("Field scoring unavailable for this response.")
             continue
+
+        if not review["strict_conversion_passed"]:
+            print("Strict conversion note:", review["strict_conversion_error"])
 
         checks = review["evidence_checks"]
         found = sum(check["quote_found"] for check in checks)
@@ -111,7 +120,7 @@ def main():
                 )
                 print(f"    Quote: {check['quote']!r}")
 
-        extracted = validate_saved_extraction(result)
+        extracted = parse_saved_extraction(result)
         header_scores = score_header_fields(extracted, answer)
 
         show_scores("Document fields", header_scores)

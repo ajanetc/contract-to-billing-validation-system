@@ -268,12 +268,14 @@ def test_gross_family_gap_does_not_let_families_offset():
 
 # --- Blocking rules (pipeline stubbed; no PDFs or API calls) -----------------
 
-def _run(monkeypatch, exc):
-    def _raise(**kwargs):
-        raise exc
+def _run(monkeypatch, outcome):
+    def _stub(**kwargs):
+        if isinstance(outcome, BaseException):
+            raise outcome
+        return outcome
 
     monkeypatch.setattr(ev, "read_pdf_pages", lambda path: {})
-    monkeypatch.setattr(ev, "validate_family_extractions", _raise)
+    monkeypatch.setattr(ev, "validate_family_extractions", _stub)
     return ev.evaluate_end_to_end_vs_truth(
         data_dir="data", results_dir=FIXTURES_DIR, model=FIXTURE_MODEL,
         prompt_revision=FIXTURE_REVISION, prompt_version="A",
@@ -282,8 +284,13 @@ def _run(monkeypatch, exc):
 
 
 def test_evidence_gate_failure_blocks_and_routes(monkeypatch):
-    e2e = _run(monkeypatch, ValueError("Evidence check failed for X: 1 quote(s)"))
+    blocked_rep = SimpleNamespace(
+        status="blocked_evidence",
+        status_reason="Evidence check failed for X: 1 quote(s) not found on stated page",
+    )
+    e2e = _run(monkeypatch, blocked_rep)
     assert "F008" in e2e.blocked_families
+    assert "Evidence check failed" in e2e.blocked_families["F008"]
     for mode in (e2e.without_human_review, e2e.with_human_review):
         assert mode.planted_errors_caught == 0
         assert set(mode.routed_to_review_not_detected) == {"E003", "E028"}

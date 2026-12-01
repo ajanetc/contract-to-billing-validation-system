@@ -80,7 +80,6 @@ N_DROPPED_CREDITS = 4
 def build_billing_setup(families: list[Family], seed: int):
     """Plant errors round-robin across types so each type is represented."""
     rng = random.Random(seed + 1)
-    fam_by_id = {f.family_id: f for f in families}
     ordered = []  # (setup_id, term, family)
     for fam in families:
         for t in fam.terms:  # same order as expected_terms.csv

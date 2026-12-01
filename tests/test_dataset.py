@@ -137,27 +137,33 @@ def test_term_segments_do_not_overlap():
         assert all(s <= e for s, e in v), k
 
 
-def test_full_month_undiscounted_monthly_charge_equals_quantity_times_price():
+def test_full_unsplit_undiscounted_cycle_equals_months_times_quantity_times_price():
     terms = defaultdict(list)
     for t in rows("expected_terms.csv"):
         terms[(t["family_id"], t["sku"])].append(t)
+    freq_months = {"monthly": 1, "quarterly": 3, "annual": 12}
     checked = 0
+    mid_month_checked = 0
     for line in rows("expected_schedule.csv"):
         if line["charge_type"] != "recurring":
             continue
         ps, pe = date.fromisoformat(line["period_start"]), date.fromisoformat(line["period_end"])
-        if ps.day != 1 or add_months(ps, 1).toordinal() - 1 != pe.toordinal():
-            continue
         covering = [t for t in terms[(line["family_id"], line["sku"])]
                     if date.fromisoformat(t["start_date"]) <= ps and date.fromisoformat(t["end_date"]) >= pe]
         if len(covering) != 1:
             continue
         t = covering[0]
+        months = freq_months[t["billing_frequency"]]
+        if add_months(ps, months).toordinal() - 1 != pe.toordinal():
+            continue
         if Decimal(t["discount_percent"]) and t["discount_end_date"] and date.fromisoformat(t["discount_end_date"]) >= ps:
             continue
-        assert Decimal(line["amount"]) == int(t["quantity"]) * Decimal(t["unit_price"]), line
+        assert Decimal(line["amount"]) == months * int(t["quantity"]) * Decimal(t["unit_price"]), line
         checked += 1
-    assert checked > 100
+        if ps.day != 1:
+            mid_month_checked += 1
+    assert checked > 200
+    assert mid_month_checked > 50
 
 
 def test_planted_errors_match_billing_setup_and_clean_rows_match_truth():
