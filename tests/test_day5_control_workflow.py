@@ -644,9 +644,15 @@ def test_streamlit_control_workbench_headless_workflow(tmp_path, monkeypatch):
     at.run()
     assert not at.exception
 
-    # Enter reviewer identity in sidebar and filter directly to F008.
-    at.sidebar.text_input[0].set_value("E. Rivera (RevOps)")
-    at.sidebar.text_input[1].set_value("F008")
+    # Verify Audit history renders cleanly even before a family is selected.
+    at.sidebar.radio[0].set_value("audit_history")
+    at.run()
+    assert not at.exception
+
+    # Switch to Review queue, filter to F008, and enter reviewer identity in sidebar.
+    at.sidebar.radio[0].set_value("review_queue")
+    at.sidebar.text_input[0].set_value("F008")
+    at.sidebar.text_input[1].set_value("E. Rivera (RevOps)")
     at.run()
     assert not at.exception
 
@@ -668,7 +674,7 @@ def test_streamlit_control_workbench_headless_workflow(tmp_path, monkeypatch):
     assert not at.exception
 
     # Switch sidebar user to a distinct Controller and approve the variance in the UI!
-    at.sidebar.text_input[0].set_value("A. Patel (Controller)")
+    at.sidebar.text_input[1].set_value("A. Patel (Controller)")
     at.run()
     assert not at.exception
 
@@ -779,7 +785,9 @@ def test_day5_control_store_and_ui_handle_missing_setup_customer_mismatch_and_cu
     for fid in ("F003", "F004", "F008"):
         at = AppTest.from_file(APP_PATH, default_timeout=30)
         at.run()
-        at.sidebar.text_input[1].set_value(fid)
+        assert not at.exception
+        at.sidebar.radio[0].set_value("review_queue")
+        at.sidebar.text_input[0].set_value(fid)
         at.run()
         assert not at.exception, (
             f"Streamlit UI raised exception on {fid}: {at.exception}"

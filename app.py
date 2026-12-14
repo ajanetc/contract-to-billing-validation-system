@@ -112,25 +112,32 @@ def _rows_to_csv_bytes(rows: list[dict]) -> bytes:
     return buf.getvalue().encode("utf-8")
 
 
-def _render_sidebar(store: ControlReviewStore) -> tuple[str, str, str, str]:
-    st.sidebar.markdown("## Pre-Invoice Billing Control")
-    st.sidebar.caption(
-        "Verify contract evidence, reconcile refreshed setup snapshots, enforce "
-        "two-person variance approvals, and record immutable release sign-offs."
+def _render_sidebar(
+    store: ControlReviewStore,
+) -> tuple[str, str, str, str, str]:
+    st.sidebar.markdown("### Navigation")
+    nav_labels = {
+        "overview": "Overview",
+        "review_queue": "Review queue",
+        "audit_history": "Audit history",
+    }
+    page = st.sidebar.radio(
+        "Navigation",
+        options=["overview", "review_queue", "audit_history"],
+        format_func=lambda k: nav_labels[k],
+        label_visibility="collapsed",
+        key="sidebar_nav_page",
     )
-
-    reviewer = st.sidebar.text_input(
-        "Controller / Reviewer Name",
-        value=st.session_state.get("reviewer_name", ""),
-        placeholder="e.g. J. Alvarez (RevOps)",
-        help="Required to record exception decisions, variance approvals, overrides, and billing release sign-offs.",
-    )
-    st.session_state["reviewer_name"] = reviewer
 
     st.sidebar.divider()
-    st.sidebar.markdown("### Queue Filters")
+    st.sidebar.markdown("### Filters")
+    search_query = st.sidebar.text_input(
+        "Search customer",
+        placeholder="e.g. Sagebrush or F008",
+        help="Filter by customer name or contract family ID.",
+    )
     queue_filter = st.sidebar.selectbox(
-        "Control Gate Status",
+        "Review status",
         options=[
             "action_needed",
             "all",
@@ -142,30 +149,35 @@ def _render_sidebar(store: ControlReviewStore) -> tuple[str, str, str, str]:
             "released_to_billing",
         ],
         format_func=lambda k: (
-            "Action Needed (Blocked + Open + Hold + Approval)"
+            "Action needed"
             if k == "action_needed"
-            else ("All Families (48)" if k == "all" else STATUS_LABELS[k])
+            else ("All families" if k == "all" else STATUS_LABELS[k])
         ),
     )
     currency_filter = st.sidebar.selectbox(
         "Currency", options=["ALL", "USD", "EUR"]
     )
-    search_query = st.sidebar.text_input(
-        "Search Family or Customer", placeholder="e.g. F008 or Sagebrush"
-    )
 
     st.sidebar.divider()
-    st.sidebar.markdown("### Billing Setup Snapshot")
-    active_snap = store.get_active_snapshot()
-    if active_snap:
-        st.sidebar.caption(
-            f"**Active Snapshot:** `{active_snap['snapshot_id']}` "
-            f"(Run `#{active_snap['latest_run_id']}`)\n\n"
-            f"Source: `{active_snap['source_label']}` | "
-            f"Approval Threshold: `${store.approval_threshold:,.2f}`"
-        )
+    st.sidebar.markdown("### Reviewer")
+    reviewer = st.sidebar.text_input(
+        "Reviewer name",
+        value=st.session_state.get("reviewer_name", ""),
+        placeholder="e.g. J. Alvarez",
+        help="Required to record exception decisions, variance approvals, overrides, and billing release sign-offs.",
+    )
+    st.session_state["reviewer_name"] = reviewer
 
-    with st.sidebar.expander("Import Corrected Setup Snapshot"):
+    st.sidebar.divider()
+    st.sidebar.markdown("### System")
+    if st.sidebar.button("Refresh data", width="stretch"):
+        synced = store.sync_all_families(
+            actor=reviewer.strip() or "system", use_active_snapshot=True
+        )
+        st.sidebar.success(f"Refreshed {synced} families against active snapshot.")
+        st.rerun()
+
+    with st.sidebar.expander("Import setup snapshot"):
         up_setup = st.file_uploader(
             "Updated billing_setup.csv",
             type=["csv"],
@@ -177,7 +189,7 @@ def _render_sidebar(store: ControlReviewStore) -> tuple[str, str, str, str]:
             key="upload_one_time_csv",
         )
         if st.button(
-            "Import Snapshot & Re-Run Comparison",
+            "Import snapshot & re-run",
             type="primary",
             width="stretch",
         ):
@@ -206,58 +218,89 @@ def _render_sidebar(store: ControlReviewStore) -> tuple[str, str, str, str]:
             except ValueError as err:
                 st.sidebar.error(str(err))
 
-    if st.sidebar.button("Re-sync Extractions & Active Setup", width="stretch"):
-        synced = store.sync_all_families(
-            actor=reviewer.strip() or "system", use_active_snapshot=True
-        )
-        st.sidebar.success(f"Re-evaluated {synced} families against active snapshot.")
-        st.rerun()
+    with st.sidebar.expander("System information"):
+        active_snap = store.get_active_snapshot()
+        if active_snap:
+            st.caption(
+                f"**Active snapshot:** `{active_snap['snapshot_id']}` "
+                f"(Run `#{active_snap['latest_run_id']}`)\n\n"
+                f"**Source:** `{active_snap['source_label']}`\n\n"
+                f"**Approval threshold:** `${store.approval_threshold:,.2f}`"
+            )
+        st.caption(f"**SQLite database:** `{store.db_path}`")
 
-    st.sidebar.caption(f"SQLite Ledger: `{store.db_path}`")
-    return reviewer, queue_filter, currency_filter, search_query
+    return page, reviewer, queue_filter, currency_filter, search_query
 
 
 def _render_portfolio_strip(summary: dict) -> None:
     counts = summary["status_counts"]
-    open_exp = summary["open_exposure_by_currency"]
-    ctrl_exp = summary["controlled_exposure_by_currency"]
+    exposure = summary["open_exposure_by_currency"]
+    controlled = summary["controlled_exposure_by_currency"]
 
-    c1, c2, c3, c4, c5 = st.columns(5)
+    st.subheader("Portfolio overview")
+    st.caption(f"{summary['total_families']} contract families in active snapshot")
+
+    c1, c2, c3, c4 = st.columns(4)
     c1.metric(
-        "Blocked (Evidence Gate)",
+        "Evidence blocked",
         counts.get("blocked_evidence", 0),
         help="Families held prior to comparison due to an unverified PDF quote.",
     )
     c2.metric(
-        "Open Exceptions",
+        "Open exceptions",
         counts.get("open_exceptions", 0),
-        help="Families with pending billing mismatches or actionable term ambiguities.",
+        help="Families with pending billing mismatches or term ambiguities.",
     )
     c3.metric(
-        "Held / Pending Approval",
-        f"{counts.get('held_for_remediation', 0)} / {counts.get('pending_approval', 0)}",
-        help="Families held pending Billing Ops setup fix vs. awaiting 2nd-person variance approval.",
+        "Billing holds",
+        counts.get("held_for_remediation", 0),
+        help="Families held pending a corrected billing setup snapshot.",
     )
     c4.metric(
-        "Ready / Released",
-        f"{counts.get('ready_for_release', 0)} / {counts.get('released_to_billing', 0)}",
-        help="Ready for controller sign-off vs. formally released to invoicing.",
+        "Pending approval",
+        counts.get("pending_approval", 0),
+        help="Accepted variances awaiting second-person controller approval.",
     )
+
+    c5, c6, c7, c8 = st.columns(4)
     c5.metric(
-        "Open Quantified Exposure",
-        f"${open_exp.get('USD', Decimal('0.00')):,.2f}",
-        delta=f"€{open_exp.get('EUR', Decimal('0.00')):,.2f} EUR open | "
-        f"${ctrl_exp.get('USD', Decimal('0.00')):,.0f} + €{ctrl_exp.get('EUR', Decimal('0.00')):,.0f} controlled",
-        delta_color="off",
+        "Ready for release",
+        counts.get("ready_for_release", 0),
+        help="All checks, remediations, and approvals complete.",
+    )
+    c6.metric(
+        "Released",
+        counts.get("released_to_billing", 0),
+        help="Formally signed off and released to invoicing.",
+    )
+    c7.metric(
+        "Open exposure · USD",
+        f"${exposure.get('USD', Decimal('0.00')):,.2f}",
+        help=f"Quantified open USD exposure (${controlled.get('USD', Decimal('0.00')):,.2f} controlled).",
+    )
+    c8.metric(
+        "Open exposure · EUR",
+        f"€{exposure.get('EUR', Decimal('0.00')):,.2f}",
+        help=f"Quantified open EUR exposure (€{controlled.get('EUR', Decimal('0.00')):,.2f} controlled).",
     )
 
 
-def _select_family(
+def _unresolved_count(fam: dict) -> int:
+    return (
+        fam["open_blocker_count"]
+        + fam["open_mismatch_count"]
+        + fam["open_review_count"]
+        + fam.get("held_remediation_count", 0)
+        + fam.get("pending_approval_count", 0)
+    )
+
+
+def _filter_families(
     families: list[dict],
     queue_filter: str,
     currency_filter: str,
     search_query: str,
-) -> dict | None:
+) -> list[dict]:
     filtered = []
     q = search_query.strip().lower()
     for fam in families:
@@ -291,19 +334,57 @@ def _select_family(
             f["family_id"],
         )
     )
+    return filtered
 
+
+def _render_overview_table(
+    families: list[dict],
+    queue_filter: str,
+    currency_filter: str,
+    search_query: str,
+) -> None:
+    st.subheader("Contract families")
+    filtered = _filter_families(
+        families, queue_filter, currency_filter, search_query
+    )
+    if not filtered:
+        st.info("No contract families match the current sidebar filters.")
+        return
+
+    rows = [
+        {
+            "Family": fam["family_id"],
+            "Customer": fam["customer_name"],
+            "Status": STATUS_LABELS[fam["control_status"]],
+            "Currency": fam["currency"],
+            "Unresolved": _unresolved_count(fam),
+            "Open exposure": _fmt_money(
+                fam["charge_exposure"], fam["currency"]
+            ),
+            "Net variance": _fmt_signed_variance(
+                fam["net_charge_variance"], fam["currency"]
+            ),
+        }
+        for fam in filtered
+    ]
+    st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
+
+
+def _select_family(
+    families: list[dict],
+    queue_filter: str,
+    currency_filter: str,
+    search_query: str,
+) -> dict | None:
+    filtered = _filter_families(
+        families, queue_filter, currency_filter, search_query
+    )
     if not filtered:
         st.info("No contract families match the current sidebar filters.")
         return None
 
     def _fam_label(fam: dict) -> str:
-        open_total = (
-            fam["open_blocker_count"]
-            + fam["open_mismatch_count"]
-            + fam["open_review_count"]
-            + fam.get("held_remediation_count", 0)
-            + fam.get("pending_approval_count", 0)
-        )
+        open_total = _unresolved_count(fam)
         exp_str = _fmt_money(fam["charge_exposure"], fam["currency"])
         return (
             f"{fam['family_id']} — {fam['customer_name']} | "
@@ -1080,17 +1161,24 @@ def _render_reconciliation_tab(bundle) -> None:
         )
 
 
-def _render_audit_tab(store: ControlReviewStore, family_id: str) -> None:
-    scope = st.radio(
-        "Audit Ledger Scope",
-        options=["selected_family", "full_portfolio"],
-        format_func=lambda s: (
-            f"Selected Family ({family_id})"
-            if s == "selected_family"
-            else "Full Portfolio Audit Ledger"
-        ),
-        horizontal=True,
-    )
+def _render_audit_tab(
+    store: ControlReviewStore, family_id: str | None = None
+) -> None:
+    st.subheader("Audit history")
+    if family_id:
+        scope = st.radio(
+            "Audit Ledger Scope",
+            options=["selected_family", "full_portfolio"],
+            format_func=lambda s: (
+                f"Selected Family ({family_id})"
+                if s == "selected_family"
+                else "Full Portfolio Audit Ledger"
+            ),
+            horizontal=True,
+        )
+    else:
+        scope = "full_portfolio"
+        st.caption("Showing full portfolio audit ledger.")
     events = store.list_audit_events(
         family_id=family_id if scope == "selected_family" else None
     )
@@ -1150,21 +1238,32 @@ def _render_audit_tab(store: ControlReviewStore, family_id: str) -> None:
 
 def main() -> None:
     st.set_page_config(
-        page_title="Contract-to-Billing Control Workbench",
+        page_title="Billing Control Center",
         layout="wide",
     )
-    st.title("Pre-Invoice Contract-to-Billing Control System")
+    st.title("Billing Control Center")
     st.caption(
-        "Identify billing setup exceptions before first invoice, inspect verbatim "
-        "contract PDF evidence, verify snapshot-driven remediations, enforce two-person "
-        "variance approvals, and preserve an immutable SQLite audit trail."
+        "Review contract discrepancies and authorize billing and invoicing."
     )
 
     store = _get_store()
-    reviewer, queue_filter, currency_filter, search_query = _render_sidebar(store)
-    _render_portfolio_strip(store.portfolio_summary())
+    page, reviewer, queue_filter, currency_filter, search_query = (
+        _render_sidebar(store)
+    )
 
-    st.divider()
+    if page == "overview":
+        _render_portfolio_strip(store.portfolio_summary())
+        st.divider()
+        _render_overview_table(
+            store.list_families(), queue_filter, currency_filter, search_query
+        )
+        return
+
+    if page == "audit_history":
+        _render_audit_tab(store, st.session_state.get("selected_family_id"))
+        return
+
+    st.subheader("Review queue")
     selected_fam = _select_family(
         store.list_families(), queue_filter, currency_filter, search_query
     )
@@ -1174,19 +1273,16 @@ def main() -> None:
     bundle = store.build_family_runtime_bundle(selected_fam["family_id"])
     _render_family_release_banner(store, selected_fam, bundle, reviewer)
 
-    tab1, tab2, tab3 = st.tabs(
+    tab1, tab2 = st.tabs(
         [
             "1. Exception Review & Evidence Workbench",
             "2. Reconstructed Terms, Setup & Schedule",
-            "3. Immutable Audit Trail & Export",
         ]
     )
     with tab1:
         _render_exception_workbench(store, selected_fam, bundle, reviewer)
     with tab2:
         _render_reconciliation_tab(bundle)
-    with tab3:
-        _render_audit_tab(store, selected_fam["family_id"])
 
 
 if __name__ == "__main__":
