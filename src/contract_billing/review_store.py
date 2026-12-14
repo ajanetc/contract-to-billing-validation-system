@@ -119,6 +119,14 @@ ApprovalStatus = Literal[
     "rejected",
 ]
 
+ExposureState = Literal[
+    "confirmed_zero",
+    "quantified",
+    "partially_quantified",
+    "unquantified",
+    "comparison_blocked",
+]
+
 VALID_DISPOSITIONS: frozenset[str] = frozenset(
     {
         "pending",
@@ -163,6 +171,8 @@ CREATE TABLE IF NOT EXISTS families (
     charge_exposure TEXT NOT NULL,
     net_charge_variance TEXT NOT NULL,
     cadence_exposure TEXT NOT NULL,
+    comparison_completed INTEGER NOT NULL DEFAULT 1,
+    unquantified_finding_count INTEGER NOT NULL DEFAULT 0,
     open_blocker_count INTEGER NOT NULL,
     open_mismatch_count INTEGER NOT NULL,
     open_review_count INTEGER NOT NULL,
@@ -366,6 +376,37 @@ def _requires_variance_approval(ex_row: dict, threshold: Decimal) -> bool:
         else ZERO
     )
     return max(exp_abs, var_abs) >= threshold
+
+
+def classify_family_exposure(fam: dict) -> ExposureState:
+    """Classify family financial exposure strictly from underlying calculation state.
+
+    Never infers unknown exposure merely from ``control_status``; instead inspects
+    whether billing comparison executed (``comparison_completed``), whether any
+    findings or skipped checks left unquantified items
+    (``unquantified_finding_count``), and the calculated ``Decimal`` exposure
+    totals (``charge_exposure`` and ``cadence_exposure``).
+    """
+    if "comparison_completed" in fam and fam["comparison_completed"] is not None:
+        completed = bool(fam["comparison_completed"])
+    else:
+        completed = int(fam.get("open_blocker_count", 0)) == 0
+
+    if not completed:
+        return "comparison_blocked"
+
+    charge_exp = Decimal(str(fam.get("charge_exposure", "0.00")))
+    cadence_exp = Decimal(str(fam.get("cadence_exposure", "0.00")))
+    unquant_count = int(fam.get("unquantified_finding_count", 0))
+    has_quantified = charge_exp > ZERO or cadence_exp > ZERO
+
+    if has_quantified and unquant_count > 0:
+        return "partially_quantified"
+    if has_quantified:
+        return "quantified"
+    if unquant_count > 0:
+        return "unquantified"
+    return "confirmed_zero"
 
 
 def _format_setup_field_value(raw_row: dict, field_name: str) -> str | None:
@@ -593,6 +634,55 @@ class ControlReviewStore:
                             f"{non_init_events} recorded decision(s); archive or specify a new db_path."
                         )
             conn.executescript(SCHEMA_SQL)
+            post_cols = {
+                r["name"]
+                for r in conn.execute("PRAGMA table_info(families)").fetchall()
+            }
+            migrated_exposure_cols = False
+            if "comparison_completed" not in post_cols:
+                conn.execute(
+                    "ALTER TABLE families ADD COLUMN comparison_completed INTEGER NOT NULL DEFAULT 1"
+                )
+                migrated_exposure_cols = True
+            if "unquantified_finding_count" not in post_cols:
+                conn.execute(
+                    "ALTER TABLE families ADD COLUMN unquantified_finding_count INTEGER NOT NULL DEFAULT 0"
+                )
+                migrated_exposure_cols = True
+            if migrated_exposure_cols:
+                conn.execute(
+                    """
+                    UPDATE families
+                    SET comparison_completed = CASE
+                            WHEN EXISTS (
+                                SELECT 1 FROM exceptions e
+                                WHERE e.family_id = families.family_id
+                                  AND e.pipeline_state = 'active'
+                                  AND e.category = 'evidence_gate_hold'
+                            ) THEN 0
+                            ELSE 1
+                        END,
+                        unquantified_finding_count = CASE
+                            WHEN EXISTS (
+                                SELECT 1 FROM exceptions e
+                                WHERE e.family_id = families.family_id
+                                  AND e.pipeline_state = 'active'
+                                  AND e.category = 'evidence_gate_hold'
+                            ) THEN 0
+                            ELSE (
+                                SELECT COUNT(*) FROM exceptions e
+                                WHERE e.family_id = families.family_id
+                                  AND e.pipeline_state = 'active'
+                                  AND e.category != 'evidence_gate_hold'
+                                  AND (
+                                      e.exposure_basis = 'unknown'
+                                      OR e.exposure_amount IS NULL
+                                      OR e.exposure_amount = ''
+                                  )
+                            )
+                        END
+                    """
+                )
         finally:
             conn.close()
 
@@ -2070,17 +2160,40 @@ class ControlReviewStore:
                 None
             )
 
+        comparison_completed = 0 if parse_or_quote_blocked else 1
+        if not comparison_completed or report is None:
+            unquantified_finding_count = 0
+        else:
+            active_unquantified = sum(
+                1
+                for r in active_rows
+                if r["category"] != "evidence_gate_hold"
+                and (
+                    r.get("exposure_basis") == "unknown"
+                    or r.get("exposure_amount") in (None, "")
+                )
+            )
+            skipped_or_halted = (
+                1
+                if report.status == "customer_mismatch"
+                else len(report.skipped_recurring_fields)
+            )
+            unquantified_finding_count = max(
+                active_unquantified, skipped_or_halted
+            )
+
         conn.execute(
             """
             INSERT INTO families (
                 family_id, customer_name, currency, document_ids_json,
                 control_status, current_snapshot_id, current_run_id,
                 charge_exposure, net_charge_variance, cadence_exposure,
+                comparison_completed, unquantified_finding_count,
                 open_blocker_count, open_mismatch_count, open_review_count,
                 held_remediation_count, pending_approval_count, resolved_exception_count,
                 released_by, released_at, release_note,
                 released_snapshot_id, released_run_id, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(family_id) DO UPDATE SET
                 customer_name = excluded.customer_name,
                 currency = excluded.currency,
@@ -2091,6 +2204,8 @@ class ControlReviewStore:
                 charge_exposure = excluded.charge_exposure,
                 net_charge_variance = excluded.net_charge_variance,
                 cadence_exposure = excluded.cadence_exposure,
+                comparison_completed = excluded.comparison_completed,
+                unquantified_finding_count = excluded.unquantified_finding_count,
                 open_blocker_count = excluded.open_blocker_count,
                 open_mismatch_count = excluded.open_mismatch_count,
                 open_review_count = excluded.open_review_count,
@@ -2115,6 +2230,8 @@ class ControlReviewStore:
                 f"{charge_exp:.2f}",
                 f"{net_variance:.2f}",
                 f"{cadence_exp:.2f}",
+                comparison_completed,
+                unquantified_finding_count,
                 open_blockers,
                 open_mismatches,
                 open_reviews,
@@ -2185,7 +2302,7 @@ class ControlReviewStore:
             current_run_id=run_id,
             actor=actor,
         )
-        updated = dict(
+        updated = self._row_to_family_dict(
             conn.execute(
                 "SELECT * FROM families WHERE family_id = ?", (family_id,)
             ).fetchone()
@@ -2649,7 +2766,7 @@ class ControlReviewStore:
                 """,
                 (actor, now, note, snap_id, run_id, now, family_id),
             )
-            after = dict(
+            after = self._row_to_family_dict(
                 conn.execute(
                     "SELECT * FROM families WHERE family_id = ?", (family_id,)
                 ).fetchone()
@@ -2818,6 +2935,16 @@ class ControlReviewStore:
             conn.close()
         return [dict(r) for r in rows]
 
+    @staticmethod
+    def _row_to_family_dict(row: sqlite3.Row) -> dict:
+        item = dict(row)
+        item["comparison_completed"] = int(item.get("comparison_completed", 1))
+        item["unquantified_finding_count"] = int(
+            item.get("unquantified_finding_count", 0)
+        )
+        item["exposure_state"] = classify_family_exposure(item)
+        return item
+
     def list_families(self) -> list[dict]:
         conn = self._connect()
         try:
@@ -2826,7 +2953,7 @@ class ControlReviewStore:
             ).fetchall()
         finally:
             conn.close()
-        return [dict(r) for r in rows]
+        return [self._row_to_family_dict(r) for r in rows]
 
     def get_family(self, family_id: str) -> dict:
         conn = self._connect()
@@ -2838,7 +2965,7 @@ class ControlReviewStore:
             conn.close()
         if row is None:
             raise ValueError(f"Unknown family_id: {family_id}")
-        return dict(row)
+        return self._row_to_family_dict(row)
 
     def list_exceptions(
         self,
@@ -2957,12 +3084,23 @@ class ControlReviewStore:
             "ready_for_release": 0,
             "released_to_billing": 0,
         }
+        exposure_state_counts: dict[str, int] = {
+            "confirmed_zero": 0,
+            "quantified": 0,
+            "partially_quantified": 0,
+            "unquantified": 0,
+            "comparison_blocked": 0,
+        }
         open_exposure: dict[str, Decimal] = {"USD": ZERO, "EUR": ZERO}
         controlled_exposure: dict[str, Decimal] = {"USD": ZERO, "EUR": ZERO}
 
         for fam in families:
             st = fam["control_status"]
             status_counts[st] = status_counts.get(st, 0) + 1
+            exp_state = fam.get("exposure_state") or classify_family_exposure(fam)
+            exposure_state_counts[exp_state] = (
+                exposure_state_counts.get(exp_state, 0) + 1
+            )
             curr = fam["currency"]
             exp = Decimal(fam["charge_exposure"])
             if st in ("open_exceptions", "blocked_evidence", "pending_approval"):
@@ -2975,6 +3113,7 @@ class ControlReviewStore:
         return {
             "total_families": len(families),
             "status_counts": status_counts,
+            "exposure_state_counts": exposure_state_counts,
             "open_exposure_by_currency": open_exposure,
             "controlled_exposure_by_currency": controlled_exposure,
             "active_snapshot": self.get_active_snapshot(),
