@@ -792,3 +792,519 @@ def test_day5_control_store_and_ui_handle_missing_setup_customer_mismatch_and_cu
         assert not at.exception, (
             f"Streamlit UI raised exception on {fid}: {at.exception}"
         )
+
+
+def test_phase1_exposure_state_distinctions_and_calculation_state_checks(tmp_path):
+    """Verify confirmed zero, quantified, partially quantified, unquantified, and comparison-blocked states."""
+    import pandas as pd
+
+    from app import (
+        _build_currency_overview_df,
+        _family_exposure_label,
+        _family_exposure_summary_text,
+        _family_numeric_amounts,
+    )
+    from contract_billing.review_store import classify_family_exposure
+
+    db_file = tmp_path / "phase1_states.db"
+    store = ControlReviewStore(db_path=db_file, data_dir="data", results_dir=None)
+    store.sync_all_families(
+        actor="system",
+        family_ids=["F001", "F002", "F003", "F005", "F008", "F013", "F034"],
+    )
+
+    # 1. Comparison blocked by insufficient evidence (F001, F013): never presented as $0.00.
+    f001 = store.get_family("F001")
+    assert f001["comparison_completed"] == 0
+    assert f001["exposure_state"] == "comparison_blocked"
+    assert _family_numeric_amounts(f001) == (None, None, None)
+    assert "insufficient evidence" in _family_exposure_label(f001).lower()
+    assert "$0.00" not in _family_exposure_summary_text(f001)
+
+    # Rejecting F001's quote moves control_status to held_for_remediation,
+    # yet comparison_completed remains 0 -> still comparison_blocked!
+    f001_ex = store.list_exceptions(family_id="F001")[0]
+    f001_held = store.record_exception_decision(
+        exception_key=f001_ex["exception_key"],
+        disposition="hold_billing_fix_setup",
+        reviewer="S. Gomez",
+        decision_note="Holding billing until quote discrepancy is resolved.",
+    )
+    assert f001_held["control_status"] == "held_for_remediation"
+    assert f001_held["comparison_completed"] == 0
+    assert f001_held["exposure_state"] == "comparison_blocked"
+    assert _family_numeric_amounts(f001_held) == (None, None, None)
+
+    # 2. Confirmed zero exposure (F003): comparison completed, 0 unquantified items, $0.00 amounts.
+    f003 = store.get_family("F003")
+    assert f003["comparison_completed"] == 1
+    assert f003["unquantified_finding_count"] == 0
+    assert f003["exposure_state"] == "confirmed_zero"
+    assert _family_numeric_amounts(f003) == (0.0, 0.0, 0.0)
+    assert _family_exposure_label(f003) == "Confirmed zero exposure"
+
+    # 3. Quantified financial exposure: charge variance (F008) & cadence-only variance (F002).
+    f008 = store.get_family("F008")
+    assert f008["comparison_completed"] == 1
+    assert f008["unquantified_finding_count"] == 0
+    assert f008["exposure_state"] == "quantified"
+    assert _family_numeric_amounts(f008) == (7792.0, 7792.0, 0.0)
+    assert _family_exposure_label(f008) == "Quantified exposure"
+
+    # F002 has $0.00 full-term charge variance but $2,821.50 quantified 1st-period cadence variance.
+    f002 = store.get_family("F002")
+    assert f002["comparison_completed"] == 1
+    assert f002["unquantified_finding_count"] == 0
+    assert f002["exposure_state"] == "quantified"
+    assert _family_numeric_amounts(f002) == (0.0, 0.0, 2821.5)
+    assert "cadence" in _family_exposure_label(f002).lower()
+
+    # 4. Unquantified exposure (F005): comparison completed, 0.00 stored, unquantified items > 0.
+    f005 = store.get_family("F005")
+    assert f005["comparison_completed"] == 1
+    assert f005["unquantified_finding_count"] > 0
+    assert f005["exposure_state"] == "unquantified"
+    assert _family_numeric_amounts(f005) == (None, None, None)
+    assert _family_exposure_label(f005) == "Unquantified exposure"
+    assert "€0.00" not in _family_exposure_summary_text(f005)
+
+    # 5. Partially quantified exposure (F034): preserves valid €1,152.00 amount while flagging unquantified items.
+    f034 = store.get_family("F034")
+    assert f034["comparison_completed"] == 1
+    assert f034["unquantified_finding_count"] == 2
+    assert f034["exposure_state"] == "partially_quantified"
+    assert _family_numeric_amounts(f034) == (1152.0, 1152.0, None)
+    assert "partially quantified" in _family_exposure_label(f034).lower()
+    assert "€1,152.00" in _family_exposure_summary_text(f034)
+
+    # Unlocking F013's evidence quote transitions comparison_blocked -> unquantified
+    # (narrative OF-2025-0013 has unstated discount_percent=None on mismatched SKUs),
+    # and confirming 0% discount then transitions unquantified -> quantified!
+    f013_blocker = store.list_exceptions(family_id="F013")[0]
+    f013_unlocked = store.adjudicate_document_override(
+        family_id="F013",
+        doc_id=f013_blocker["doc_id"],
+        action_type="verify_evidence_quote",
+        field_path=f013_blocker["field_name"],
+        reviewer="S. Gomez",
+        rationale="Verified multi-line quote on PDF.",
+        exception_key=f013_blocker["exception_key"],
+    )
+    assert f013_unlocked["comparison_completed"] == 1
+    assert f013_unlocked["exposure_state"] == "unquantified"
+
+    for disc_ex in [
+        ex
+        for ex in store.list_exceptions(
+            family_id="F013", include_resolved_by_override=False
+        )
+        if ex["category"] == "term_ambiguity_review"
+        and ex["field_name"] == "discount_percent"
+    ]:
+        f013_unlocked = store.adjudicate_document_override(
+            family_id="F013",
+            doc_id=disc_ex["doc_id"],
+            action_type="confirm_zero_discount",
+            field_path=disc_ex["sku"],
+            reviewer="S. Gomez",
+            rationale="Confirmed OF-2025-0013 narrative grants no discount (0%).",
+            exception_key=disc_ex["exception_key"],
+        )
+    assert f013_unlocked["exposure_state"] == "quantified"
+    assert Decimal(f013_unlocked["charge_exposure"]) > Decimal("0.00")
+
+    # 6. Never infer unknown exposure solely from blocked control_status when calculation state is present.
+    assert (
+        classify_family_exposure(
+            {
+                "control_status": "blocked_evidence",
+                "comparison_completed": 1,
+                "unquantified_finding_count": 0,
+                "charge_exposure": "1500.00",
+                "cadence_exposure": "0.00",
+            }
+        )
+        == "quantified"
+    )
+    assert (
+        classify_family_exposure(
+            {
+                "control_status": "held_for_remediation",
+                "comparison_completed": 1,
+                "unquantified_finding_count": 0,
+                "charge_exposure": "0.00",
+                "cadence_exposure": "0.00",
+            }
+        )
+        == "confirmed_zero"
+    )
+
+    # 7. Overview DataFrame keeps NaN for blocked/unquantified and 0.0 for confirmed zero.
+    usd_df = _build_currency_overview_df([f001_held, f003, f008])
+    assert usd_df["Charge exposure"].dtype == "float64"
+    assert pd.isna(usd_df.loc[usd_df["Family"] == "F001", "Charge exposure"].iloc[0])
+    assert usd_df.loc[usd_df["Family"] == "F003", "Charge exposure"].iloc[0] == 0.0
+    assert usd_df.loc[usd_df["Family"] == "F008", "Charge exposure"].iloc[0] == 7792.0
+
+    # 8. Opening a pre-migration SQLite DB without exposure-state columns backfills accurately.
+    legacy_db = tmp_path / "legacy_pre_phase1.db"
+    shutil.copy2(db_file, legacy_db)
+    with sqlite3.connect(str(legacy_db)) as conn:
+        conn.execute(
+            "UPDATE families SET comparison_completed = 1, unquantified_finding_count = 0"
+        )
+        # Drop the two new columns via SQLite 3.35+ ALTER TABLE DROP COLUMN to simulate pre-Phase-1 DB.
+        conn.execute("ALTER TABLE families DROP COLUMN comparison_completed")
+        conn.execute("ALTER TABLE families DROP COLUMN unquantified_finding_count")
+
+    migrated_store = ControlReviewStore(
+        db_path=legacy_db, data_dir="data", results_dir=None
+    )
+    assert migrated_store.get_family("F001")["exposure_state"] == "comparison_blocked"
+    assert migrated_store.get_family("F003")["exposure_state"] == "confirmed_zero"
+    assert migrated_store.get_family("F005")["exposure_state"] == "unquantified"
+    assert migrated_store.get_family("F008")["exposure_state"] == "quantified"
+    assert migrated_store.get_family("F034")["exposure_state"] == "partially_quantified"
+
+
+def test_phase2_overview_usability_currency_separation_sorting_and_navigation_persistence(
+    tmp_path, monkeypatch
+):
+    """Verify Overview counts, USD/EUR separation, numeric sorting, and stateful navigation to Review queue."""
+    import pandas as pd
+
+    db_file = tmp_path / "phase2_overview.db"
+    monkeypatch.setenv("CONTRACT_BILLING_DB_PATH", str(db_file))
+
+    seed_store = ControlReviewStore(db_path=db_file, data_dir="data", results_dir=None)
+    seed_store.sync_all_families(
+        family_ids=[
+            "F001",  # USD blocked_evidence
+            "F002",  # USD cadence quantified ($2,821.50)
+            "F003",  # USD confirmed_zero ($0.00)
+            "F005",  # EUR unquantified
+            "F006",  # EUR blocked_evidence
+            "F008",  # USD quantified (+$7,792.00)
+            "F018",  # EUR quantified (+€2,177.34)
+            "F034",  # EUR partially_quantified (+€1,152.00)
+            "F047",  # USD quantified (-$1,440.00 net variance)
+        ]
+    )
+
+    at = AppTest.from_file(APP_PATH, default_timeout=30)
+    at.run()
+    assert not at.exception
+
+    # Default view is Overview with portfolio-wide summary + filtered contract families.
+    subheaders = [s.value for s in at.subheader]
+    assert "Portfolio-wide summary" in subheaders
+    assert "Filtered contract families" in subheaders
+
+    captions_text = "\n".join(c.value for c in at.caption)
+    # 8 of 9 seeded families need action (F003 is ready_for_release): 4 USD + 4 EUR.
+    assert "Showing 8 of 9 portfolio contract families" in captions_text
+    assert "4 of 5 USD" in captions_text
+    assert "4 of 4 EUR" in captions_text
+
+    # Separate USD and EUR tables are rendered with float64 numeric columns.
+    assert len(at.dataframe) == 2
+    usd_df = at.dataframe[0].value
+    eur_df = at.dataframe[1].value
+    assert set(usd_df["Family"]) == {"F001", "F002", "F008", "F047"}
+    assert set(eur_df["Family"]) == {"F005", "F006", "F018", "F034"}
+
+    for df in (usd_df, eur_df):
+        for num_col in ("Charge exposure", "Net variance", "1st-period cadence"):
+            assert str(df[num_col].dtype) == "float64"
+
+    # Blocked & unquantified rows are NaN (never 0.0), while quantified amounts sort numerically.
+    assert pd.isna(usd_df.loc[usd_df["Family"] == "F001", "Charge exposure"].iloc[0])
+    assert pd.isna(eur_df.loc[eur_df["Family"] == "F005", "Charge exposure"].iloc[0])
+    assert pd.isna(eur_df.loc[eur_df["Family"] == "F006", "Charge exposure"].iloc[0])
+    assert eur_df.loc[eur_df["Family"] == "F034", "Charge exposure"].iloc[0] == 1152.0
+    assert usd_df.loc[usd_df["Family"] == "F047", "Net variance"].iloc[0] == -1440.0
+
+    usd_sorted_by_net = usd_df.sort_values("Net variance", na_position="last")
+    assert list(usd_sorted_by_net["Family"]) == ["F047", "F002", "F008", "F001"]
+
+    # Concise financial status labels replace technical pipeline terms.
+    assert set(usd_df["Review status"]).issubset(
+        {"Evidence blocked", "Open exceptions", "Billing hold", "Pending approval", "Ready for release", "Released to billing"}
+    )
+
+    # Set reviewer, filter to Open exceptions + EUR, select F034 on Overview, and navigate directly to Review queue.
+    at.sidebar.text_input[1].set_value("J. Alvarez")
+    at.sidebar.selectbox[0].set_value("open_exceptions")
+    at.sidebar.selectbox[1].set_value("EUR")
+    at.run()
+    assert not at.exception
+
+    # Only EUR dataframe renders when filtered to EUR (3 of 9 portfolio / 3 of 4 EUR).
+    assert len(at.dataframe) == 1
+    filtered_captions = "\n".join(c.value for c in at.caption)
+    assert "Showing 3 of 9 portfolio contract families" in filtered_captions
+
+    overview_picker = [
+        s for s in at.selectbox if "open in Review queue" in s.label
+    ][0]
+    overview_picker.set_value("F034")
+    at.run()
+    assert not at.exception
+
+    open_btn = [b for b in at.button if b.label == "Open in Review queue"][0]
+    open_btn.click()
+    at.run()
+    assert not at.exception
+
+    # Verify navigation switched to Review queue and preserved selected family, filters, currency, and reviewer!
+    assert at.sidebar.radio[0].value == "review_queue"
+    assert at.sidebar.text_input[1].value == "J. Alvarez"
+    assert at.sidebar.selectbox[0].value == "open_exceptions"
+    assert at.sidebar.selectbox[1].value == "EUR"
+
+    queue_picker = [
+        s for s in at.selectbox if s.label.startswith("Contract family (")
+    ][0]
+    assert queue_picker.value == "F034"
+    markdown_blob = "\n".join(m.value for m in at.markdown)
+    assert "F034:" in markdown_blob
+    assert "Partially quantified" in markdown_blob
+
+
+def test_steps11_12_timing_vs_full_term_variance_warnings_and_humanized_labels(
+    tmp_path,
+):
+    """Verify timing-only vs full-term over/underbilling, multi-discrepancy isolation, and zero-omitting warnings."""
+    from app import (
+        _build_exception_impact_summary,
+        _build_family_gate_message,
+        _format_exception_value,
+        _format_exception_variance_cell,
+        _format_family_selector_option,
+        _humanize_exception_description,
+        _humanize_exception_title,
+        _status_badge_markdown,
+    )
+
+    store = ControlReviewStore(
+        db_path=tmp_path / "steps11_12.db",
+        data_dir="data",
+        results_dir=None,
+    )
+    target_fams = [
+        "F001",
+        "F002",
+        "F003",
+        "F005",
+        "F008",
+        "F013",
+        "F020",
+        "F021",
+        "F026",
+        "F034",
+    ]
+    store.sync_all_families(actor="system", family_ids=target_fams)
+
+    # 1. Timing-only discrepancies (F002 & F020): never labeled generic Overbilling/Underbilling,
+    #    never combined with full-term charge exposure, and explicitly note unchanged full-term charges.
+    for fid in ("F002", "F020"):
+        fam = store.get_family(fid)
+        bundle = store.build_family_runtime_bundle(fid)
+        exs = store.list_exceptions(family_id=fid)
+        assert len(exs) == 1
+        ex = exs[0]
+        assert ex["exposure_basis"] == "first_period_cadence"
+        assert Decimal(fam["charge_exposure"]) == Decimal("0.00")
+        assert Decimal(fam["cadence_exposure"]) > Decimal("0.00")
+
+        cell_txt = _format_exception_variance_cell(ex)
+        assert "1st-period timing" in cell_txt
+        assert "Overbilling" not in cell_txt
+        assert "Underbilling" not in cell_txt
+
+        impact = _build_exception_impact_summary(ex, fam, bundle)
+        assert impact["heading"] == "First-period billing timing impact"
+        assert "timing" in impact["classification"].lower()
+        assert "overbilling" not in impact["classification"].lower()
+        assert "Configured first-period charge exceeds the expected contractual charge" in impact["explanation"]
+        assert "Total contractual charges across the full term remain unchanged" in impact["explanation"]
+
+    # 2. Multi-discrepancy family (simultaneous cadence + full-term charge error on F008):
+    #    first-period cadence exposure is NOT double-counted into charge_exposure, and
+    #    timing impact does NOT falsely state full-term charges remain unchanged!
+    with Path("data/billing_setup.csv").open(newline="", encoding="utf-8") as fh:
+        setup_rows = list(csv.DictReader(fh))
+        setup_fields = list(setup_rows[0].keys())
+    multi_rows = [
+        {**r, "billing_frequency": "quarterly"}
+        if r["setup_id"] == "S0028"
+        else r
+        for r in setup_rows
+    ]
+    multi_store = ControlReviewStore(
+        db_path=tmp_path / "multi_disc.db",
+        data_dir="data",
+        results_dir=None,
+    )
+    multi_store.sync_all_families(actor="system", family_ids=["F008"])
+    multi_store.import_setup_snapshot(
+        setup_csv_text=_rows_to_csv_text(multi_rows, setup_fields),
+        actor="test",
+    )
+    f008_multi = multi_store.get_family("F008")
+    f008_multi_bundle = multi_store.build_family_runtime_bundle("F008")
+    # Full-term charge exposure remains $7,792.00 ($5,292 price + $2,500 credit), NOT combined with cadence!
+    assert Decimal(f008_multi["charge_exposure"]) == Decimal("7792.00")
+    assert Decimal(f008_multi["cadence_exposure"]) > Decimal("0.00")
+    cad_ex = next(
+        e
+        for e in multi_store.list_exceptions(family_id="F008")
+        if e["exposure_basis"] == "first_period_cadence"
+    )
+    multi_impact = _build_exception_impact_summary(
+        cad_ex, f008_multi, f008_multi_bundle
+    )
+    assert "remain unchanged" not in multi_impact["explanation"]
+    assert "kept separate" in multi_impact["explanation"]
+
+    # Also verify unquantified siblings prevent claiming full-term charges are unchanged.
+    unquant_impact = _build_exception_impact_summary(
+        cad_ex,
+        {
+            **f008_multi,
+            "charge_exposure": "0.00",
+            "net_charge_variance": "0.00",
+            "unquantified_finding_count": 1,
+        },
+        None,
+    )
+    assert "remain unchanged" not in unquant_impact["explanation"]
+    assert "unquantified" in unquant_impact["explanation"].lower()
+
+    # 3. Full-term financial discrepancies retain Overbilling / Underbilling classification.
+    f008 = store.get_family("F008")
+    f008_bundle = store.build_family_runtime_bundle("F008")
+    for ex in store.list_exceptions(family_id="F008"):
+        assert "Overbilling" in _format_exception_variance_cell(ex)
+        imp = _build_exception_impact_summary(ex, f008, f008_bundle)
+        assert imp["classification"] == "Potential overbilling"
+
+    f021 = store.get_family("F021")
+    f021_bundle = store.build_family_runtime_bundle("F021")
+    f021_ex = store.list_exceptions(family_id="F021")[0]
+    assert "Underbilling" in _format_exception_variance_cell(f021_ex)
+    assert (
+        _build_exception_impact_summary(f021_ex, f021, f021_bundle)[
+            "classification"
+        ]
+        == "Potential underbilling"
+    )
+
+    # 4. Warning messages omit zero-count categories and use grammatical singular/plural forms.
+    msg_f001 = _build_family_gate_message(store.get_family("F001"))
+    assert "1 unverified contract quote" in msg_f001
+    assert "0 " not in msg_f001 and "(s)" not in msg_f001
+
+    msg_f002 = _build_family_gate_message(store.get_family("F002"))
+    assert msg_f002 == "Release blocked — Resolve 1 open billing discrepancy before release."
+
+    msg_f008 = _build_family_gate_message(f008)
+    assert msg_f008 == "Release blocked — Resolve 2 open billing discrepancies before release."
+
+    msg_f005 = _build_family_gate_message(store.get_family("F005"))
+    assert "1 open billing discrepancy and 2 contract term reviews" in msg_f005
+    assert "0 " not in msg_f005
+
+    # 5. Customer selector, status badge colors, and humanized titles/descriptions free of snake_case.
+    for fid in target_fams:
+        fam = store.get_family(fid)
+        sel_txt = _format_family_selector_option(fam)
+        assert fam["family_id"] in sel_txt and fam["customer_name"] in sel_txt
+        assert "Confirmed zero" not in sel_txt and "Partially quantified" not in sel_txt
+
+        badge_md = _status_badge_markdown(fam["control_status"])
+        if fam["control_status"] != "released_to_billing":
+            assert ":green-badge[" not in badge_md
+
+        bundle = store.build_family_runtime_bundle(fid)
+        for ex in store.list_exceptions(family_id=fid):
+            title = _humanize_exception_title(ex)
+            desc = _humanize_exception_description(ex)
+            c_val = _format_exception_value(ex, "contract")
+            b_val = _format_exception_value(ex, "configured")
+            for text in (title, desc, c_val, b_val):
+                assert "unit_price" not in text
+                assert "billing_frequency" not in text
+                assert "discount_percent" not in text
+                assert "line_items[" not in text
+                assert "one_time." not in text
+                assert "<BillingFrequency" not in text
+
+    f026_titles = [
+        _humanize_exception_title(e)
+        for e in store.list_exceptions(family_id="F026")
+    ]
+    assert all("Unexpected billing item" in t for t in f026_titles)
+
+
+def test_steps11_12_headless_ui_across_key_families(tmp_path, monkeypatch):
+    """Verify headless Streamlit rendering, 5-column exception table, tabs, and customer switching."""
+    db_file = tmp_path / "ui_steps11_12.db"
+    monkeypatch.setenv("CONTRACT_BILLING_DB_PATH", str(db_file))
+
+    fids = ["F001", "F002", "F003", "F005", "F008", "F013", "F020", "F034"]
+    seed_store = ControlReviewStore(
+        db_path=db_file, data_dir="data", results_dir=None
+    )
+    seed_store.sync_all_families(family_ids=fids)
+
+    at = AppTest.from_file(APP_PATH, default_timeout=30)
+    at.run()
+    assert not at.exception
+
+    # Navigate from Overview directly to F008 in Review queue with "all" filter enabled.
+    at.sidebar.selectbox[0].set_value("all")
+    at.sidebar.text_input[1].set_value("E. Rivera")
+    at.run()
+    assert not at.exception
+
+    overview_picker = [
+        s for s in at.selectbox if "open in Review queue" in s.label
+    ][0]
+    overview_picker.set_value("F008")
+    at.run()
+    open_btn = [b for b in at.button if b.label == "Open in Review queue"][0]
+    open_btn.click()
+    at.run()
+    assert not at.exception
+
+    # Verify shortened customer review tabs.
+    assert [t.label for t in at.tabs] == [
+        "Exceptions & evidence",
+        "Billing reconciliation",
+    ]
+
+    # Verify F008 renders compact 5-column exception table without raw snake_case columns.
+    ex_df_f008 = at.dataframe[0].value
+    assert list(ex_df_f008.columns) == [
+        "Issue",
+        "Contract value",
+        "Configured billing value",
+        "Modeled variance",
+        "Review status",
+    ]
+    assert len(ex_df_f008) == 2
+    assert all("Overbilling" in v for v in ex_df_f008["Modeled variance"])
+
+    # Cycle through every requested verification family in Review queue and confirm clean render.
+    for fid in fids:
+        queue_picker = [
+            s for s in at.selectbox if s.label.startswith("Contract family (")
+        ][0]
+        queue_picker.set_value(fid)
+        at.run()
+        assert not at.exception, f"UI error on {fid}: {at.exception}"
+        if fid in ("F002", "F020"):
+            timing_df = at.dataframe[0].value
+            assert "1st-period timing" in timing_df["Modeled variance"].iloc[0]
+            assert "Overbilling" not in timing_df["Modeled variance"].iloc[0]
